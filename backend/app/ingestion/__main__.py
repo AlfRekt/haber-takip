@@ -12,13 +12,15 @@ from ..config import settings
 from ..db import SessionLocal, engine, ensure_columns
 from ..indicators import backfill_from_raw
 from ..models import Base
+from .house_ptr_pdf import apply_pdf_limit
 from .runner import build_adapters, failures, make_http_factory, run_all, run_due
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Canlı veri kaynaklarından toplama")
-    ap.add_argument("--providers", help="virgülle: sec_edgar,eia,official_rss,finnhub,alpha_vantage,gdelt,gnews,house_fd_index (varsayılan: hepsi)")
+    ap.add_argument("--providers", help="virgülle: sec_edgar,eia,official_rss,finnhub,alpha_vantage,gdelt,gnews,house_fd_index,house_fd_pdf (varsayılan: hepsi)")
     ap.add_argument("--days", type=int, default=settings.ingest_lookback_days)
+    ap.add_argument("--limit", type=int, help="house_fd_pdf: bu çalıştırmada en çok N PDF (ayar ve kod tavanını aşamaz)")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--force", action="store_true", help="en az-aralık korumasını atla (kotaya dikkat)")
     mode.add_argument("--due", action="store_true", help="yalnızca aralığı dolmuş kaynaklar (zamanlanmış görev)")
@@ -31,6 +33,8 @@ def main() -> int:
         backfill_from_raw(_db)  # M2.7: ağsız, idempotent
     only = set(args.providers.split(",")) if args.providers else None
     adapters = build_adapters(settings, make_http_factory(settings.http_timeout_seconds))
+    if args.limit is not None:
+        apply_pdf_limit(adapters, args.limit)
     with SessionLocal() as db:
         if args.due:
             adapters = [a for a in adapters if not only or a.name in only]

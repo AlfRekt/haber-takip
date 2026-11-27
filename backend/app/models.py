@@ -240,10 +240,14 @@ class CongressFiling(Base):
     parse_status: Mapped[str] = mapped_column(String(30), default="not_parsed")
     parse_notes: Mapped[str | None] = mapped_column(String(500))
     retrieved_at: Mapped[datetime] = mapped_column(DateTime)  # last time index data for this row was written
+    # M5.3: PDF processing state. The PDF itself is never stored; only its hash.
+    content_sha256: Mapped[str | None] = mapped_column(String(64))
+    parser_version: Mapped[str | None] = mapped_column(String(20))
+    parsed_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
 class CongressTrade(Base):
-    """M5.2: schema only (filled by M5.3 from electronic PTR PDFs; never for scanned PDFs). Amount range is kept
+    """M5.2 schema, filled by M5.3 from electronic PTR PDFs only (never for scanned PDFs). Amount range is kept
     verbatim; no midpoint. Transaction and notification dates are separate and never derived from each other."""
     __tablename__ = "congress_trades"
     __table_args__ = (UniqueConstraint("filing_id", "row_index", name="uq_congress_trade_row"),)

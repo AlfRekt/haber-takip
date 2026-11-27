@@ -79,10 +79,12 @@ def test_unconfigured_providers_are_disabled_with_clear_message_and_no_requests(
         finnhub_api_key, finnhub_tickers, finnhub_max_items = None, "NVDA", 10
         gnews_enabled, gnews_api_key, gnews_tickers, gnews_max_requests = False, None, "NVDA", 3
         house_fd_enabled, house_fd_year = False, None
+        house_fd_pdf_enabled, house_fd_pdf_max_per_run = False, 10
 
     reports = run_all(live_db, build_adapters(S(), http_factory=None), now_fn=lambda: NOW)
-    assert [r.provider for r in reports] == ["sec_edgar", "eia", "official_rss", "finnhub", "alpha_vantage", "gdelt", "gnews", "house_fd_index"]
-    assert [r.status for r in reports] == ["disabled"] * 8
+    assert [r.provider for r in reports] == ["sec_edgar", "eia", "official_rss", "finnhub", "alpha_vantage", "gdelt",
+                                             "gnews", "house_fd_index", "house_fd_pdf"]
+    assert [r.status for r in reports] == ["disabled"] * 9
     msgs = {r.provider: r.message for r in reports}
     assert "SEC_USER_AGENT" in msgs["sec_edgar"] and "EIA_API_KEY" in msgs["eia"]
     assert "OFFICIAL_RSS_ENABLED" in msgs["official_rss"]
@@ -90,8 +92,8 @@ def test_unconfigured_providers_are_disabled_with_clear_message_and_no_requests(
     assert "GDELT_ENABLED" in msgs["gdelt"]
     assert "FINNHUB_API_KEY" in msgs["finnhub"]
     assert "GNEWS_ENABLED" in msgs["gnews"] and "GNEWS_API_KEY" in msgs["gnews"]
-    assert "HOUSE_FD_ENABLED" in msgs["house_fd_index"]
-    assert count(live_db, Event) == 0 and count(live_db, IngestionRun) == 8
+    assert "HOUSE_FD_ENABLED" in msgs["house_fd_index"] and "HOUSE_FD_PDF_ENABLED" in msgs["house_fd_pdf"]
+    assert count(live_db, Event) == 0 and count(live_db, IngestionRun) == 9
 
 
 class Exploding(SourceAdapter):

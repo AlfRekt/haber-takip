@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from ..grouping_service import apply_grouping
 from ..models import IngestionRun, RawRecord as RawRow
-from . import alpha_vantage, eia, finnhub, gdelt, gnews, house_fd_index, official_rss, sec_edgar
+from . import alpha_vantage, eia, finnhub, gdelt, gnews, house_fd_index, house_ptr_pdf, official_rss, sec_edgar
 from ..indicators import record_observations, summarize
 from .base import SourceAdapter, Window
 from .errors import ProviderError
@@ -57,6 +57,7 @@ def build_adapters(settings, http_factory=None) -> list[SourceAdapter]:
         gdelt.build(settings, http_factory),
         gnews.build(settings, http_factory),
         house_fd_index.build(settings, http_factory),
+        house_ptr_pdf.build(settings, http_factory),  # after the index: works on the filings it wrote
     ]
 
 

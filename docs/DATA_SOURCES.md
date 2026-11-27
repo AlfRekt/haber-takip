@@ -520,7 +520,7 @@ Kaynak: House Ethics talimatı, PTR sütun açıklamaları (s. 15, yukarıdaki P
 - `id`, `filing_id` → `CongressFiling`, `row_index` (belge içi sıra)
 - `owner_code_raw` (PDF "Owner" sütunu: `SP`/`DC`/`JT` veya boş) → `owner` (`self` yalnızca sütun boşsa varsayım olarak — `owner_inferred=true`; `spouse` | `dependent_child` | `joint` | `unknown`)
 - `asset_name_raw` (birebir, ör. `Amazon.com, Inc. - Common Stock (AMZN) [ST]`), `ticker` (yalnızca varlık adında parantez içinde yazıyorsa), `ticker_source` (`document` | `derived` | `null`), `asset_type_code` (köşeli parantezdeki kod, ör. `ST`; kod listesi `https://fd.house.gov/reference/asset-type-codes.aspx` — **not verified**, açılmadı)
-- `transaction_type_raw` (ör. `S (partial)`) → `transaction_type` (`purchase` | `sale_full` | `sale_partial` | `exchange` | `other`); yalnızca `S (partial)` gözlendi, diğer ham değerler **not verified**
+- `transaction_type_raw` (ör. `S (partial)`) → `transaction_type` (M5.3 uygulaması: `purchase` | `sale` | `partial_sale` | `exchange` | `other`); M5.3'te `P`, `S`, `S (partial)` gözlendi, `E` **not verified**
 - `transaction_date`, `notified_date` (PDF `MM/DD/YYYY`; ayrı alanlar, **asla birbirinden türetilmez**)
 - `amount_range_label` (birebir, ör. `$1,001 - $15,000`), `amount_min`, `amount_max` (null olabilir); tek "tutar" alanı yok, orta nokta hesaplanmaz
 - `cap_gains_over_200_raw` (PDF "Cap. Gains > $200?" sütunu; bu örnekte boş — dolu değer biçimi **not verified**)
@@ -602,6 +602,16 @@ Taranmış PDF'lerden veri çıkarılmadı (kurul kararı: OCR yok).
 - Canlı (1 istek): HTTP 200, `ETag "17bc3d80ae7ddd1:0"` (M5.1 ile aynı), 483 PTR yazıldı. 304 desteği hâlâ **not verified** (ikinci istek atılmadı).
 - **Sınırlamalar:** taranmış PTR PDF'leri elle kontrol gerektirir (OCR yok); bildirimler gecikmeli ve eksik olabilir, kişinin gerçek zamanlı portföyü değildir, yatırım sinyali değildir.
 
+### 9) M5.3 — `house_fd_pdf` PTR PDF ayrıştırma (2026-11-27, HABA-29)
+
+- Kod: `backend/app/ingestion/house_ptr_pdf.py`. İstek: `GET {document_url}` (yalnızca `https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/`), genel UA `HaberTakip/1.0 (personal market research; PTR PDF)`, `HTTP_TIMEOUT_SECONDS`, en çok 2 yeniden deneme (5xx/ağ), 429/401/403'te çalıştırma durur, istekler arası ≥2 sn, sıralı. Yanıt `%PDF-` ile başlamalı, ≤5 MB, ≤50 sayfa. PDF saklanmaz; `content_sha256` saklanır.
+- Bayrak `HOUSE_FD_PDF_ENABLED=false` (indeks bayrağından ayrı), `HOUSE_FD_PDF_MAX_PER_RUN=10` (kod tavanı 25), CLI `--limit N`. Aralık 360 dk, bayatlık 72 sa. Seçim: en yeni `filed_date` önce; hiç işlenmemiş veya başka parser sürümüyle işlenmiş PTR'ler; taranmışlar tekrar indirilmez.
+- **pypdf metin gözlemleri (5 canlı PDF):** `extraction_mode="layout"` bir belgede **hiç metin vermedi**, diğerlerinde 1. sayfa başlığını düşürdü → düz metin kullanılıyor. Düz metinde gömülü yazı tipli etiketler harf kaybıyla ve NUL baytlarıyla çıkıyor (`F\x00\x00 S\x00: New`); 1. sayfadaki "Filing ID #" rakamları kayboluyor, sonraki sayfaların altbilgisinde tam görünüyor. Taranmış örnekte metin 1 karakter.
+- **Satır düzeni (düz metin):** `[SP|JT|DC ]varlık satır 1` / `varlık satır 2 … (SEMBOL) [XX]` / `TÜR AA/GG/YYYY AA/GG/YYYY TUTAR` (varlık tek satıra sığarsa aynı satırda başında) / tutar `-` ile bitiyorsa üst sınır ayrı satırda (`$50,000`) / alt alanlar `F S: New`, `S O: …` (Subholding Of), `L: …` (Location), `D: …` (Description). Tablo `$200?` başlığından sonra başlar, `* For the complete list` ile biter; sayfa başı başlık satırları atlanır.
+- **Gözlenen ham değerler:** tür `P`, `S`, `S (partial)` (`E` görülmedi; kodda `exchange`, diğerleri `other`); sahip `SP`, `JT`, boş; tutar etiketleri `$1,001 - $15,000` … `$250,001 - $500,000` (5 dilim); varlık türü kodları `ST`, `GS`, `CS`; sembolde `$` olabilir (`USB$N`).
+- **Kurallar:** `amount_min/max` yalnızca §13104(d)(1) (A)–(I) dilimlerinin form etiketiyle tam eşleşmede (`$1,001 - $15,000` … `$25,000,001 - $50,000,000`); "Over …" ve diğerleri boş. Tutar üst sınırı eksik, tarih/tutar biçimi tanınmayan, varlık bloğu >3 satır veya önceki satırın uzun (≥40 karakter) açıklaması taşmış olabilecek satırlar **kaydedilmez**; belge `needs_manual_review` + neden. Belgedeki `State/District` veya "Filing ID #" indeksle uyuşmazsa hiçbir satır yazılmaz.
+- Canlı sonuç ve elle karşılaştırma: `docs/PROJECT_STATUS.md` M5.3.
+
 ### Açık sorular (kurul / CEO)
 1. ~~House tek-ZIP incelemesi~~ → onaylandı ve yapıldı (HABA-24/25, §7).
 2. ~~Senate~~ → kurul kararıyla ertelendi.
@@ -609,6 +619,6 @@ Taranmış PDF'lerden veri çıkarılmadı (kurul kararı: OCR yok).
 4. ~~Tarama PDF'ler~~ → kurul kararı: yalnızca bağlantı + "elle kontrol gerekli", OCR yok.
 
 ### Not verified listesi
-- House (M5.1 sonrası): `P` dışındaki `FilingType` kodlarının anlamı; resmî alan sözlüğü; `P` dışı türlerin PDF URL kalıbı; DocID önekinin biçimi her durumda belirlediği (3 örnek); varlık türü kod listesi; `Owner`, `ID`, `Cap. Gains` dolu değer biçimleri; `S (partial)` dışındaki işlem türü ham değerleri; değişiklik (amendment) PTR'lerinin görünümü; ZIP güncelleme sıklığı ve 304 desteği; resmî hız limiti/otomasyon şartı (yayımlanmamış/bulunamadı).
+- House (M5.1 sonrası): `P` dışındaki `FilingType` kodlarının anlamı; resmî alan sözlüğü; `P` dışı türlerin PDF URL kalıbı; DocID önekinin biçimi her durumda belirlediği (3 örnek); varlık türü kod listesi; `ID`, `Cap. Gains` dolu değer biçimleri (`Owner`: `SP`/`JT`/boş M5.3'te görüldü, `DC` görülmedi); `E` (exchange) ham değeri ve "Over …" tutar etiketleri; çok satırlı açıklamanın düz metindeki görünümü; değişiklik (amendment) PTR'lerinin görünümü; ZIP güncelleme sıklığı ve 304 desteği; resmî hız limiti/otomasyon şartı (yayımlanmamış/bulunamadı).
 - Senate: şart kabul ekranı metni; `robots.txt`; hız limiti; otomasyon izni; belge biçimleri; tüm alanların yeri.
 - Yasal: geç dosyalama yaptırımları ve bunların veriye etkisi (araştırılmadı); §13107(c) maddesinin kişisel kullanım için yorumu (hukuki görüş gerekir).

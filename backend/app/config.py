@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     # M5.2: House Clerk PTR index ({Year}FD.zip). Default OFF: no request to House until explicitly enabled.
     house_fd_enabled: bool = False
     house_fd_year: int | None = None  # empty = current UTC year
+    # M5.3: PTR PDF download + parsing. Separate flag, default OFF (index flag alone never downloads PDFs).
+    house_fd_pdf_enabled: bool = False
+    house_fd_pdf_max_per_run: int = 10  # capped in code at house_ptr_pdf.HARD_MAX_PER_RUN
 
 
 settings = Settings()

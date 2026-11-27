@@ -30,6 +30,7 @@ SCHEDULE: dict[str, SourceSchedule] = {
     "alpha_vantage": SourceSchedule(240, None),
     "gdelt": SourceSchedule(60, None),
     "house_fd_index": SourceSchedule(1440, 72),  # index updated ~daily; 72h tolerates a weekend gap
+    "house_fd_pdf": SourceSchedule(360, 72),  # <=10 PDFs per run, 4 runs/day: keeps up with ~1.5 new PTRs/day + backlog
 }
 DEFAULT_MIN_INTERVAL_MIN = 15  # adapters not in SCHEDULE (tests, new sources before review)
 

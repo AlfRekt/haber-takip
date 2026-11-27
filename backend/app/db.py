@@ -38,6 +38,11 @@ _NEW_COLUMNS = {
         ("kind", "VARCHAR(20) NOT NULL DEFAULT 'event'"),
         ("classification_note", "VARCHAR(400)"),
     ],
+    "congress_filings": [  # M5.3
+        ("content_sha256", "VARCHAR(64)"),
+        ("parser_version", "VARCHAR(20)"),
+        ("parsed_at", "DATETIME"),
+    ],
 }
 
 # events.kind ilk kez eklendiğinde mevcut CANLI kayıtlar türüne göre bir kez sınıflandırılır (demo dokunulmaz).
