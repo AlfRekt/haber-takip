@@ -115,7 +115,6 @@ class EiaAdapter(SourceAdapter):
     name = "eia"
     display_name = "EIA Open Data"
     terms_url = "https://www.eia.gov/opendata/"
-    min_run_interval_minutes = 60
     config_hint = "EIA_API_KEY ayarlanmadı. Ücretsiz anahtar: https://www.eia.gov/opendata/"
 
     def __init__(self, api_key: str | None, http: HttpClient | None, series: list[Series] | None = None,

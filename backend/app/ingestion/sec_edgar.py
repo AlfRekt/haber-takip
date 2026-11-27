@@ -95,7 +95,6 @@ class SecEdgarAdapter(SourceAdapter):
     name = "sec_edgar"
     display_name = "SEC EDGAR"
     terms_url = "https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data"
-    min_run_interval_minutes = 15
     config_hint = "SEC_USER_AGENT ayarlanmadı (örn. 'Ad Soyad iletisim@ornek.com'). SEC tanımlayıcı User-Agent ister."
 
     def __init__(self, user_agent: str | None, tickers: list[str], http: HttpClient | None,

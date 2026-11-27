@@ -158,3 +158,9 @@ class SourceStatus(BaseModel):
     terms_url: str
     min_run_interval_minutes: int
     last_run: RunOut | None
+    # M4.2 güncellik (kural: app/ingestion/schedule.py). Zamanlar UTC; son TOPLAMA zamanıdır, yayın tarihi değildir.
+    freshness: str  # fresh | stale | never_run | failing | disabled
+    stale_after_hours: int | None  # None: bu kaynak için bayatlık uyarısı yok
+    last_success_at: datetime | None
+    last_error_at: datetime | None
+    last_error_message: str | None  # runner'da maskelenmiş; anahtar içermez

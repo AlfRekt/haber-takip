@@ -19,6 +19,7 @@ from ..indicators import record_observations, summarize
 from .base import SourceAdapter, Window
 from .errors import ProviderError
 from .http import HttpClient, redact, scrub
+from .schedule import NON_ATTEMPT_STATUSES, SUCCESS_STATUSES
 
 log = logging.getLogger("ingestion")
 
@@ -156,3 +157,36 @@ def run_all(db: Session, adapters: list[SourceAdapter], *, days: int = 14, force
     window = Window(since=until - timedelta(days=days), until=until)
     return [run_adapter(db, a, window, force=force, now_fn=now_fn)
             for a in adapters if not only or a.name in only]
+
+
+def _is_due(db: Session, adapter: SourceAdapter, now: datetime) -> bool:
+    """Due = no real attempt (success OR failure) within the interval. Counting failures too means a
+    rate-limited/erroring source is not hammered on every scheduler tick."""
+    last = db.scalar(
+        select(IngestionRun.finished_at)
+        .where(IngestionRun.provider == adapter.name, IngestionRun.status.not_in(NON_ATTEMPT_STATUSES))
+        .order_by(IngestionRun.finished_at.desc())
+        .limit(1)
+    )
+    return last is None or now - last >= timedelta(minutes=adapter.min_run_interval_minutes)
+
+
+def run_due(db: Session, adapters: list[SourceAdapter], *, days: int = 14,
+            now_fn=_now) -> list[ProviderReport]:
+    """Scheduled mode (M4.3): runs only configured sources whose interval has elapsed. Disabled and
+    not-due sources are reported but NOT written to ingestion_runs (a 15-min tick would flood the table)."""
+    until = now_fn()
+    window = Window(since=until - timedelta(days=days), until=until)
+    reports = []
+    for a in adapters:
+        if not a.is_configured():
+            reports.append(ProviderReport(a.name, "disabled", a.config_hint))
+        elif not _is_due(db, a, until):
+            reports.append(ProviderReport(a.name, "not_due", f"aralık {a.min_run_interval_minutes} dk dolmadı"))
+        else:
+            reports.append(run_adapter(db, a, window, now_fn=now_fn))
+    return reports
+
+
+def failures(reports: list[ProviderReport]) -> list[ProviderReport]:
+    return [r for r in reports if r.status not in SUCCESS_STATUSES + NON_ATTEMPT_STATUSES + ("not_due",)]

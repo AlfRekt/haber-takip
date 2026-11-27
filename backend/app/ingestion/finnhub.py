@@ -35,7 +35,6 @@ class FinnhubAdapter(SourceAdapter):
     name = "finnhub"
     display_name = "Finnhub (şirket haberleri, toplayıcı)"
     terms_url = "https://finnhub.io/terms-of-service"
-    min_run_interval_minutes = 30
     config_hint = ("FINNHUB_API_KEY ayarlanmadı. Ücretsiz anahtarı SİZ almalısınız (finnhub.io; kişisel/ticari olmayan kullanım "
                    "şartı; verinin paylaşılması yasak).")
 

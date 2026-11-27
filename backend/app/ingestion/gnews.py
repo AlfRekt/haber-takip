@@ -56,7 +56,6 @@ class GNewsAdapter(SourceAdapter):
     name = "gnews"
     display_name = "GNews (haber toplayıcı; ücretsiz planda 12 saat gecikmeli)"
     terms_url = "https://gnews.io/legal/terms-of-service"
-    min_run_interval_minutes = 60  # 100 istek/gün kotası: çalıştırma başına en çok `max_requests` istek
     config_hint = ("GNEWS_ENABLED=true ve GNEWS_API_KEY gerekir (varsayılan kapalı). Ücretsiz plan: yalnızca kişisel/ticari olmayan "
                    "kullanım, 100 istek/gün, saniyede 1 istek, 12 saat gecikme. Anahtarı SİZ alırsınız; yalnızca backend/.env.")
 

@@ -55,6 +55,22 @@ cd backend
 ..\.venv\Scripts\python -m app.ingestion --force               # en az-aralık korumasını atlar (kotaya dikkat)
 ```
 
+   **Zamanlanmış toplama (M4.3):** `--due` yalnızca aralığı dolmuş kaynakları çalıştırır (aralıklar: `backend/app/ingestion/schedule.py`).
+   Son denemesi (başarılı ya da hatalı) aralık içinde olan kaynak `not_due`, kapalı kaynak (ör. GNews) `disabled` olarak atlanır ve
+   `ingestion_runs`'a yazılmaz; çalışan kaynakların sonucu yazılır. Bir kaynağın hatası diğerlerini durdurmaz; herhangi biri hata
+   verirse çıkış kodu `1`, aksi halde `0`. Art arda çalıştırmak güvenlidir.
+
+```powershell
+cd backend
+..\.venv\Scripts\python -m app.ingestion --due
+```
+
+   Windows Görev Zamanlayıcı örneği (15 dakikada bir; **yalnızca örnek**, kaydetmek size kalmış — yolu kendi klasörünüze göre düzeltin):
+
+```powershell
+schtasks /Create /TN "HaberTakip\Toplama" /SC MINUTE /MO 15 /TR "cmd /c cd /d \"C:\Users\Alf\Desktop\Haber Takip Paperclip\backend\" && \"..\.venv\Scripts\python.exe\" -m app.ingestion --due >> ingest.log 2>&1"
+```
+
 3. Arayüzde "Veri → Canlı kaynaklar" seçin; alttaki "Veri kaynakları ve durumları" panelinde son çalışmayı görün.
    EIA için yalnızca canlı doğrulanmış seri (`WCESTUS1`, haftalık ham petrol stoku) çekilir; sonuç **gösterge** olarak `kind=indicator` altında görünür, olay listesine girmez. Seri başına çekilen dönem sayısı `EIA_FETCH_ROWS` (varsayılan 6).
    **Revizyonlar (M2.7):** EIA aynı dönem için sonradan farklı değer/birim dönerse eski değer silinmez; `indicator_observations` (güncel) ve `indicator_revisions` (geçmiş) tablolarında izlenir ve gösterge detayında "Veri revizyonu" bölümünde görünür. Birim değişimi ayrı bir veri kalitesi uyarısıdır. Ayrıntı: `docs/DATA_SOURCES.md`.

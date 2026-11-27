@@ -149,7 +149,6 @@ class OfficialRssAdapter(SourceAdapter):
     name = "official_rss"
     display_name = "Resmî duyuru akışları (SEC, Federal Reserve, şirket IR/basın odaları)"
     terms_url = "https://www.sec.gov/about/privacy-information"
-    min_run_interval_minutes = 30
     config_hint = "OFFICIAL_RSS_ENABLED=true ile açılır (varsayılan kapalı). SEC akışı için ayrıca SEC_USER_AGENT gerekir."
 
     def __init__(self, enabled: bool, clients: dict[str, HttpClient | None], feeds: list[Feed] | None = None,

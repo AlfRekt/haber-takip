@@ -1,6 +1,6 @@
 # Veri Kaynakları
 
-_Son güncelleme: 2026-11-27 (M4-1c: bağımsız editoryal kaynak araştırması + GNews kayıtlı veri analizi)._ Bilgiler resmî sayfalardan o tarihte okunmuştur; koşullar değişebilir, canlıya almadan önce yeniden kontrol edin. Hukuki görüş değildir._
+_Son güncelleme: 2026-11-27 (M4.1: kaynak ritmi ve bayatlık eşikleri; M4-1c: bağımsız editoryal kaynak araştırması + GNews kayıtlı veri analizi)._ Bilgiler resmî sayfalardan o tarihte okunmuştur; koşullar değişebilir, canlıya almadan önce yeniden kontrol edin. Hukuki görüş değildir._
 
 **Etiketler:** ✅ resmî dokümandan doğrulandı · 🟡 bilgi tabanından / dolaylı kaynaktan, resmî sayfada teyit edilemedi · ❌ doğrulanamadı.
 **Canlı doğrulama durumu (2026-10-13):** **SEC EDGAR**, **EIA (yalnızca `WCESTUS1`)**, **resmî duyuru akışları (SEC basın bültenleri, Federal Reserve)** ve **5 şirket haber odası/IR akışı (NVIDIA, AMD, Microsoft, Google, Apple)** gerçek istekle doğrulandı. **Alpha Vantage `NEWS_SENTIMENT` ücretsiz anahtarla ÇALIŞMIYOR** (canlı kanıtlandı: premium). **GDELT üç denemede de HTTP 429 verdi; hiç makale alınamadı.** Haber kaynağı araştırması: "M3.0" ve "M3.2" bölümleri. **M3.2 sonucu: bağımsız editoryal haber kaynağı HÂLÂ ÇALIŞMIYOR** (Guardian şartları otomasyona izin vermiyor). **M3.4: Finnhub canlı doğrulandı (HTTP 200, şema doküman ile uyumlu) ama yayıncı sayısı/`related` kalitesi ve URL'nin Finnhub yönlendirmesi olması nedeniyle sınırlı; harici AI için YASAK**.
@@ -346,6 +346,47 @@ AI sağlayıcısına yalnızca zaten saklanan **başlık / URL / yayıncı / tü
 2. **NewsAPI.ai ücretsiz planı:** "dolaylı da olsa ticari veya kurumsal değer" yasağı kişisel yatırım takibini kapsar mı — hukuki yorum gerekir; ayrıca hesabı kurulun açması gerekir. Kabul edilirse bile kaynak `news_aggregated` kalır (bağımsız teyit değil); harici AI izni şartlarda var ama `permissions.py` değişikliği ayrı bir kurul/mühendislik kararıdır.
 3. **NYT Developer şartları:** kurul tarayıcıyla okuyup metni paylaşırsa yeniden değerlendiririm; aksi hâlde aday dışı.
 4. **NewsAPI.org ücretli plan ($449/ay)**: önerim **hayır** (maliyet, yine toplayıcı).
+
+## M4.1 — Kaynak ritmi ve bayatlık eşikleri (2026-11-27, HABA-19)
+
+**Kapsam:** `backend/app/ingestion/runner.py::build_adapters` içinde kayıtlı her adaptör. Kaynak anahtarı = adaptörün `name` alanı (`ingestion_runs.provider` ile aynı). `official_rss` alt akış anahtarları `official_rss.py` içindeki `Feed` kimlikleridir. Bu turda **canlı API çağrısı yapılmadı**; yalnızca resmî belge sayfaları okundu. "Kodda" sütunu bugünkü `min_run_interval_minutes` değeridir (bilgi amaçlı).
+
+**Tanımlar (öneri):** *Asgari toplama aralığı* = aynı sağlayıcı bu süreden sık çalıştırılmaz. *Bayat eşiği* = son başarılı (`ok` veya `partial`) `ingestion_runs` kaydından bu yana geçen süre bu değeri aşarsa arayüz "bayat" uyarısı gösterir. Yalnızca `is_configured()` doğru olan (açık) sağlayıcılar için uyarı verilmelidir; kapalı kaynak "bayat" değil "kapalı" gösterilir. Eşik, son *yayının* değil son *toplamanın* yaşıdır.
+
+| Kaynak anahtarı | Beklenen yayın ritmi | Bilinen gecikme | Hız limiti / zorunlu başlıklar | Kodda | **Önerilen asgari aralık** | **Bayat eşiği** | Resmî kaynak | Kontrol |
+|---|---|---|---|---|---|---|---|---|
+| `sec_edgar` | Sürekli; bildirimler yayımlandıkça ("updated throughout the day, in real time, as submissions are disseminated") ✅. Başvuru/yayın saatleri bu turda okunan sayfalarda **not verified** | Submissions API: "typical processing delay of less than a second" ✅ | 10 istek/sn (kullanıcı başına, tüm makineler toplamı) ✅; **ad + e-posta içeren `User-Agent` zorunlu** (bölüm 1, önceki kontrol; bu turda okunan iki sayfada geçmiyor, Developer FAQ'ya yönlendiriyor) | 15 dk | **60 dk** — haftalık rapor için dakikalık tazelik gerekmez; şirket başına 1 istek kotayı zorlamaz | **48 saat** — hafta sonu/tatilde yeni bildirim olmaz ama toplama çalışabilir; 2 gün kaçan çalışma görünür olmalı | <https://www.sec.gov/search-filings/edgar-application-programming-interfaces>, <https://www.sec.gov/about/developer-resources> | 2026-11-27 |
+| `eia` (`WCESTUS1`) | **Haftalık**: WPSR "10:30 a.m. eastern time on Wednesday"; tatil haftalarında **Perşembe 12:00 ET** (takvim tablosunda) ✅. Veri haftası Cuma ile biter (takvim tarihlerinden çıkarım 🟡) | Rapor yayını ile API güncellemesi arasındaki süre **not verified** (belgelerde yok) | Sayısal limit yayımlanmamış; aşılırsa anahtar "automatically but temporarily suspended" ✅. Anahtar URL sorgusunda | 60 dk | **360 dk** (6 saat) — veri haftada bir değişir; Çarşamba yayınını aynı gün yakalamaya yeter | **192 saat** (8 gün) — 7 günlük ritim + tatil kayması (1 gün) | <https://www.eia.gov/petroleum/supply/weekly/schedule.php>, <https://www.eia.gov/opendata/documentation.php> | 2026-11-27 |
+| `official_rss` → `sec_press` | Düzensiz (SEC basın bültenleri); güncelleme sıklığı **not verified** ("not stated") | **not verified** | Akış sayfasında limit/başlık yok; kod SEC kuralı gereği `SEC_USER_AGENT` gönderir (10 istek/sn SEC geneli ✅) | 30 dk (sağlayıcı geneli) | **60 dk** | **48 saat** | <https://www.sec.gov/about/rss-feeds> | 2026-11-27 |
+| `official_rss` → `fed_monetary`, `fed_enforcement` | Düzensiz (FOMC/uygulama duyuruları); sıklık **not verified** ("not stated") | **not verified** | Limit/başlık/otomasyon şartı **not stated**; kod e-postasız genel `User-Agent`, ≥1 sn aralık | 30 dk | **60 dk** | **48 saat** | <https://www.federalreserve.gov/feeds/feeds.htm> | 2026-11-27 |
+| `official_rss` → `nvidia_newsroom`, `amd_ir`, `microsoft_source`, `google_blog`, `apple_newsroom` | Düzensiz (şirket duyuruları) — resmî ritim yok | **not verified**; Apple akışında yayın tarihi yok (yalnızca `updated`) | Limit yayımlanmamış ❌ (M3.1); `microsoft_source` `Crawl-delay: 10` ✅ (kodda uygulanıyor) | 30 dk | **60 dk** — M3.1'deki "≥30 dk" korumacı alt sınırının iki katı; izinsiz bot yasağı olan sitelerde (NVIDIA/Apple) isteği azaltır | **48 saat** | M3.1 tablosundaki robots/ToS bağlantıları | 2026-10-13 (M3.1) |
+| `finnhub` | Sürekli (toplayıcı); resmî ritim **not verified** | **not verified** (canlıda en yeni haber "son birkaç saat" içindeydi, M3.4; resmî değer değil) | 60 çağrı/dk + 30/sn ✅; anahtar `X-Finnhub-Token` başlığında | 30 dk | **60 dk** — şirket başına 1 çağrı; kotaya uzak | **48 saat** | <https://finnhub.io/terms-of-service>; API belgesi bölüm M3.2 | 2026-10-15 (M3.4) |
+| `gnews` (varsayılan **kapalı**) | Sürekli (toplayıcı) | Ücretsiz planda **12 saat gecikme** ✅ | 100 istek/gün, 1 istek/sn ✅; anahtar `X-Api-Key` başlığında | 60 dk | **360 dk** — 12 saat gecikmeli veride sık çalışma değer katmaz; çalıştırma başına ≤3 istekle günde ≤12 istek | **36 saat** (12 saat gecikme + 24 saat) | <https://gnews.io/pricing>, <https://docs.gnews.io> | 2026-11-17 (M4) |
+| `alpha_vantage` (fiilen çalışmıyor) | — (ücretsiz anahtarda premium kapılı) | **not verified** | 25 istek/gün ✅ | 240 dk | **240 dk** (koddaki gibi) | **Uyarı yok** önerilir; açılırsa 48 saat | Bölüm 3 | 2026-10-13 |
+| `gdelt` (varsayılan kapalı, 429) | **not verified** | **not verified** | "5 sn'de 1 istek" yalnızca 429 mesajından 🟡 | 15 dk | **60 dk** | **Uyarı yok** önerilir; açılırsa 48 saat | Bölüm 4 | 2026-10-13 |
+
+**Varsayılan gerekçesi (`not verified` hücreler için):** resmî ritim/gecikme belgesi olmayan olay akışlarında (SEC/Fed duyuruları, şirket akışları, toplayıcılar) **60 dk aralık / 48 saat eşik** önerildi: ürün haftalık rapor üretir, dolayısıyla günlük tazelik yeterlidir; 48 saat bir hafta sonunu veya bir kaçan günü tolere eder ama iki günlük kesintiyi görünür kılar. Aralıklar mevcut kod değerlerinden **daha seyrek** (asla daha sık değil) seçildi.
+
+**Doğrulanamayanlar:** SEC EDGAR başvuru/yayın saatleri; EIA API'nin rapordan ne kadar sonra güncellendiği; SEC/Fed RSS güncelleme sıklığı ve otomasyon şartları; şirket akışlarının ritmi; Finnhub haber gecikmesi; EIA'nın Kasım 2026 Şükran Günü haftası istisnası (takvim tablosunda listelenmemiş — normal Çarşamba yayını varsayılmamalı, 8 günlük eşik bunu karşılar).
+
+### Backend Engineer için not (tek yapılandırma)
+Değerleri tek bir sözlükte toplayın (anahtar = `adapter.name`; dakika / saat):
+
+```
+sec_edgar:     min_interval_min=60,  stale_after_h=48
+eia:           min_interval_min=360, stale_after_h=192
+official_rss:  min_interval_min=60,  stale_after_h=48
+finnhub:       min_interval_min=60,  stale_after_h=48
+gnews:         min_interval_min=360, stale_after_h=36
+alpha_vantage: min_interval_min=240, stale_after_h=None  # uyarı yok
+gdelt:         min_interval_min=60,  stale_after_h=None  # uyarı yok
+```
+
+- Eşik sağlayıcı düzeyindedir; `official_rss` alt akışları ayrı eşik gerektirmez (bir akışın başarısızlığı zaten `partial` olarak raporlanıyor). Akış bazında uyarı istenirse aynı 48 saat kullanılabilir.
+- Uyarı yalnızca `is_configured()` doğru olan sağlayıcılar için gösterilmeli; `disabled` durumu bayatlık değildir.
+- **Uygulandı (M4.2, HABA-20):** değerler `backend/app/ingestion/schedule.py::SCHEDULE` içinde; durum `GET /api/sources/status` → `freshness`.
+- `min_run_interval_minutes` değerlerini yükseltmek bir davranış değişikliğidir (`--force` yine aşar); zamanlanmış toplama bu aralıkları alt sınır olarak kullanmalı.
+- **Uygulandı (M4.3, HABA-21):** `python -m app.ingestion --due` bu aralıkları son gerçek denemeden (başarılı veya hatalı) itibaren alt sınır olarak uygular; kapalı kaynakları açmaz.
 
 ## M2.6 sonrası kayıt anlamları (özet)
 

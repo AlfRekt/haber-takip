@@ -104,6 +104,12 @@ export interface SourceStatus {
   terms_url: string
   min_run_interval_minutes: number
   last_run: SourceRun | null
+  // M4.2: zamanlar verinin sisteme son ALINMA zamanıdır (UTC), haber yayım tarihi değildir.
+  freshness: 'fresh' | 'stale' | 'never_run' | 'failing' | 'disabled'
+  stale_after_hours: number | null
+  last_success_at: string | null
+  last_error_at: string | null
+  last_error_message: string | null
 }
 
 export interface Revision {

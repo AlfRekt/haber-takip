@@ -63,7 +63,9 @@ def test_min_interval_protects_quota_unless_forced(live_db):
     assert r.status == "skipped_recent"
     (r,) = run_all(live_db, [sec_adapter()], now_fn=lambda: NOW + timedelta(minutes=1), force=True)
     assert r.status == "ok"
-    (r,) = run_all(live_db, [sec_adapter()], now_fn=lambda: NOW + timedelta(minutes=30))
+    (r,) = run_all(live_db, [sec_adapter()], now_fn=lambda: NOW + timedelta(minutes=60))  # 59 dk < 60 dk aralık (M4.2)
+    assert r.status == "skipped_recent"
+    (r,) = run_all(live_db, [sec_adapter()], now_fn=lambda: NOW + timedelta(minutes=61))
     assert r.status == "ok"
 
 

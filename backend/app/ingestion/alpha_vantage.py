@@ -39,7 +39,6 @@ class AlphaVantageAdapter(SourceAdapter):
     name = "alpha_vantage"
     display_name = "Alpha Vantage (haber)"
     terms_url = "https://www.alphavantage.co/terms_of_service/"
-    min_run_interval_minutes = 240  # günlük 25 istek kotasını korur
     config_hint = ("Alpha Vantage NEWS_SENTIMENT ücretsiz anahtarda PREMIUM kapılı (canlı doğrulandı: 'This is a premium endpoint'). "
                    "Premium plan varsa ALPHA_VANTAGE_API_KEY ve ALPHA_VANTAGE_ENABLED=true ayarlayın.")
 

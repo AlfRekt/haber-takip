@@ -42,7 +42,6 @@ class GdeltAdapter(SourceAdapter):
     name = "gdelt"
     display_name = "GDELT (haber keşfi)"
     terms_url = "https://www.gdeltproject.org/about.html"
-    min_run_interval_minutes = 15
     config_hint = "GDELT_ENABLED=true ile açılır (varsayılan kapalı; hız limiti dokümante edilmemiş)."
 
     def __init__(self, enabled: bool, http: HttpClient | None, max_records: int = 25,

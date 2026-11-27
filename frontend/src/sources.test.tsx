@@ -14,17 +14,19 @@ const sources: SourceStatus[] = [
     name: 'sec_edgar', display_name: 'SEC EDGAR', configured: true, config_hint: null,
     terms_url: 'https://www.sec.gov/', min_run_interval_minutes: 15,
     last_run: { status: 'ok', finished_at: '2026-01-01T10:00:00', fetched: 3, new_events: 3, attached: 0, duplicates: 0, skipped: 0, message: '' },
+    freshness: 'fresh', stale_after_hours: 48, last_success_at: '2026-01-01T10:00:00', last_error_at: null, last_error_message: null,
   },
   {
     name: 'eia', display_name: 'EIA Open Data', configured: false, config_hint: 'EIA_API_KEY ayarlanmadı.',
     terms_url: 'https://www.eia.gov/opendata/', min_run_interval_minutes: 60, last_run: null,
+    freshness: 'disabled', stale_after_hours: 192, last_success_at: null, last_error_at: null, last_error_message: null,
   },
 ]
 
-function mockFetch() {
+function mockFetch(list: SourceStatus[] = sources) {
   return vi.fn().mockImplementation(async (url: string) => ({
     ok: true,
-    json: async () => (url.startsWith('/api/sources/status') ? sources : report),
+    json: async () => (url.startsWith('/api/sources/status') ? list : report),
   }))
 }
 
@@ -66,5 +68,39 @@ describe('kaynak durum paneli', () => {
     render(<App />)
     await screen.findByText('Özet')
     expect(screen.queryByText('Veri kaynakları ve durumları')).not.toBeInTheDocument()
+  })
+})
+
+describe('kaynak güncellik uyarıları (M4.2)', () => {
+  const base = sources[0]
+  const list: SourceStatus[] = [
+    { ...base, name: 'sec_edgar', display_name: 'SEC EDGAR', freshness: 'stale', last_success_at: '2026-01-01T10:00:00' },
+    { ...base, name: 'eia', display_name: 'EIA', freshness: 'failing', last_error_at: '2026-01-03T09:00:00', last_error_message: 'istek sınırı aşıldı' },
+    { ...base, name: 'official_rss', display_name: 'Resmî akışlar', freshness: 'never_run', last_run: null, last_success_at: null },
+    { ...base, name: 'finnhub', display_name: 'Finnhub', freshness: 'fresh' },
+    { ...sources[1] },
+  ]
+
+  it('bayat, hatalı ve hiç çalışmamış kaynaklar için Türkçe uyarı gösterir; güncel ve kapalı kaynakta uyarı yok', async () => {
+    vi.stubGlobal('fetch', mockFetch(list))
+    render(<App />)
+    expect(await screen.findByText(/3 kaynakta güncellik uyarısı/)).toBeInTheDocument()
+    expect(screen.getByText(/Bayat veri: son başarılı alınma .*48 saatlik eşik aşıldı/)).toBeInTheDocument()
+    expect(screen.getByText(/Son toplama denemesi başarısız .*: istek sınırı aşıldı/)).toBeInTheDocument()
+    expect(screen.getByText(/henüz hiç veri alınmadı/)).toBeInTheDocument()
+    expect(document.querySelectorAll('div.source-warning')).toHaveLength(3) // fresh + disabled: uyarı yok
+  })
+
+  it('alınma zamanını yayım tarihinden açıkça ayırır', async () => {
+    vi.stubGlobal('fetch', mockFetch(list))
+    render(<App />)
+    expect(await screen.findByText(/son alınma zamanıdır; haberlerin yayım tarihi değildir/)).toBeInTheDocument()
+  })
+
+  it('uyarı yoksa özet satırında uyarı sayısı görünmez', async () => {
+    vi.stubGlobal('fetch', mockFetch())
+    render(<App />)
+    await screen.findByText('Veri kaynakları ve durumları')
+    expect(screen.queryByText(/güncellik uyarısı/)).not.toBeInTheDocument()
   })
 })

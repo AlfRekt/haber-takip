@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from ..grouping import ArticleCandidate
+from .schedule import DEFAULT_MIN_INTERVAL_MIN, SCHEDULE
 
 
 @dataclass
@@ -28,8 +29,13 @@ class SourceAdapter(ABC):
     name: str
     display_name: str
     terms_url: str
-    min_run_interval_minutes: int = 15  # kota/nezaket: bu süreden sık çalıştırılmaz (--force ile aşılır)
     config_hint: str = ""
+
+    @property
+    def min_run_interval_minutes(self) -> int:
+        """Kota/nezaket: bu süreden sık çalıştırılmaz (--force ile aşılır). Değer tek noktada: schedule.SCHEDULE."""
+        s = SCHEDULE.get(self.name)
+        return s.min_interval_min if s else DEFAULT_MIN_INTERVAL_MIN
 
     def __init__(self) -> None:
         self.warnings: list[str] = []  # kısmi hatalar (ör. tek şirket başarısız); anahtar içermez

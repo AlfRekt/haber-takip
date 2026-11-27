@@ -172,7 +172,10 @@
 - [x] Hata kaydı (`ingestion_runs`), tekrar deneme ve hız limiti yönetimi (M2.5).
 - [x] Her olay için "Kaynağın son alınma zamanı" göstergesi (olay listesi + ayrıntı; `source_last_ingested_at` = bağlı kaynakların `ingested_at` en yenisi; yayın ve olay tarihinden ayrı; kaynak yoksa boş). Testleri çalıştırıldı (2026-11-17): backend tam paketi 737 geçti / 7 seçilmedi; frontend Vitest 71 geçti (9 dosya); `tsc -b` başarılı; Vite build ve lint o koşuda çalıştırılmadı (2026-11-27'de çalıştırıldı, bkz. aşağı).
 - [x] M4 sağlamlaştırma 1. dalga — test temeli (HABA-6, 2026-11-27): test fixture'ı (`conftest.py` `session_factory`) paylaşılan tek SQLite bağlantısı yerine geçici dosya SQLite kullanıyor + regresyon testi. Ölçülen: backend tam paketi **778 geçti, 0 başarısız, 7 seçilmedi**; Vitest **71 geçti (9 dosya)**; `tsc -b`, `vite build` başarılı; `oxlint` 0 hata, 1 önceden var olan uyarı. GNews takılması bu makinede yeniden üretilemedi.
-- [~] Kaynak durum paneli ve son çalışma zamanı arayüzde var; kaynak bazında tazelik uyarısı/eşiği yok (yalnızca son alınma zamanı gösteriliyor).
+- [x] Kaynak ritmi ve bayatlık eşiği tablosu (HABA-19, 2026-11-27): `docs/DATA_SOURCES.md` "M4.1"; doğrulanamayan değerler `not verified` + muhafazakâr varsayılan.
+- [x] Kaynak güncellik durumu (HABA-20, 2026-11-27): tek yapılandırma `backend/app/ingestion/schedule.py`, `GET /api/sources/status` içinde `fresh / stale / never_run / failing / disabled`, Kaynaklar panelinde Türkçe uyarı. Şema değişmedi (değerler `ingestion_runs`'tan türetiliyor).
+- [x] Zamanlanmış toplama komutu (HABA-21, 2026-11-27): `python -m app.ingestion --due`; README'de örnek `schtasks` (kaydedilmedi). Testler yalnızca sahte adaptörlerle.
+- [ ] Açık: komut gerçek DB/ağ ile hiç çalıştırılmadı; eşzamanlı çalıştırma kilidi yok; `official_rss` alt akışları için ayrı uyarı yok; Görev Zamanlayıcı kaydı kurulda.
 
 ## M5 — ABD Kongresi İşlemleri
 

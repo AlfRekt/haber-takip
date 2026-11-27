@@ -3,6 +3,7 @@ body { margin: 0; }
 main { max-width: 860px; margin: 0 auto; padding: 16px; }
 h1 { margin-bottom: 0; }
 .muted { opacity: 0.7; font-size: 0.9em; }
+.source-warning { color: #b45309; }
 .error { color: #c62828; }
 .banner { background: #fff3cd; color: #5c4400; border: 1px solid #e0b100; padding: 8px 12px; border-radius: 6px; margin: 12px 0; font-weight: 600; }
 .exec { border-left: 4px solid #3b6fd4; padding-left: 12px; margin: 16px 0; }
