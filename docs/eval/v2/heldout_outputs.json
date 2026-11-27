@@ -1,0 +1,2046 @@
+{
+ "19": {
+  "title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the September 15-16 FOMC meeting",
+  "source_types": [
+   "regulator"
+  ],
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "prompt_version": "ollama-5/ctx4096",
+  "support_level": "limited",
+  "support_reason": "Bağımsız kaynak sayısı: 1. Resmî belge/veri kaynağında bulundu. Bu, belgenin VARLIĞINI gösterir; belgedeki beyanlar şirketin veya kurumun kendi açıklamasıdır ve bağımsız olarak doğrulanmamıştır.",
+  "sources": [
+   {
+    "ref": "S1",
+    "publisher": "Board of Governors of the Federal Reserve System",
+    "source_type": "regulator",
+    "title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the September 15-16 FOMC meeting",
+    "published_at": "2026-09-16T18:00:00",
+    "contradicts": false,
+    "note": null
+   }
+  ],
+  "status": "ok",
+  "seconds": 7.43,
+  "model_raw_text": "{\n  \"interpretations\": [\n    {\n      \"kind\": \"why_it_matters\",\n      \"text\": \"Eğer S1 doğruysa, ABD'nin ekonomik öngörülerinin açıklanması, yatırımcıların gelecekteki faiz oranları ve ekonomik büyüme beklentilerini etkileyebilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Federal Reserve Board and Federal Open Market Committee release economic projections from the Septem\"\n    },\n    {\n      \"kind\": \"affected\",\n      \"text\": \"Eğer S1 doğruysa, ABD'de faiz oranları ve para politikaları ile ilgili kararlar alacak olan bankalar ve yatırımcılar bu öngörülerden etkilenebilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Federal Reserve Board and Federal Open Market\"\n    },\n    {\n      \"kind\": \"mechanism\",\n      \"text\": \"Eğer S1 doğruysa, bu öngörüler ABD'nin ekonomik büyüme hızı ve enflasyon oranları üzerindeki etkisini belirlemek için kullanılabilebilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Federal Reserve Board and Federal Open Market Committee release economic projections\"\n    }\n  ],\n  \"watch_items\": [\n    \"ABD'nin ekonomik büyüme beklentileri\",\n    \"Faiz oranları ve para politikaları\",\n    \"Yatırımcılar ve bankaların tepkileri\"\n  ]\n}",
+  "draft": {
+   "facts": [
+    {
+     "text": "Board of Governors of the Federal Reserve System (2026-09-16 tarihli) «Federal Reserve Board and Federal Open Market Committee release economic projections from the September 15-16 FOMC meeting» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «Federal Reserve Board and Federal Open Market Committee release economic projections from the September 15-16 FOMC meeting»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "Board of Governors of the Federal Reserve System",
+     "verified": false
+    }
+   ],
+   "interpretations": [
+    {
+     "kind": "why_it_matters",
+     "text": "Eğer S1 doğruysa, ABD'nin ekonomik öngörülerinin açıklanması, yatırımcıların gelecekteki faiz oranları ve ekonomik büyüme beklentilerini etkileyebilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Federal Reserve Board and Federal Open Market Committee release economic projections from the Septem",
+     "generic": false
+    },
+    {
+     "kind": "affected",
+     "text": "Eğer S1 doğruysa, ABD'de faiz oranları ve para politikaları ile ilgili kararlar alacak olan bankalar ve yatırımcılar bu öngörülerden etkilenebilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Federal Reserve Board and Federal Open Market",
+     "generic": false
+    },
+    {
+     "kind": "mechanism",
+     "text": "Eğer S1 doğruysa, bu öngörüler ABD'nin ekonomik büyüme hızı ve enflasyon oranları üzerindeki etkisini belirlemek için kullanılabilebilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Federal Reserve Board and Federal Open Market Committee release economic projections",
+     "generic": false
+    }
+   ],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (Board of Governors of the Federal Reserve System (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Kararın/verinin ayrıntıları ve piyasa beklentisiyle farkı nedir?",
+     "reason": "İncelenen kaynakların üst verisinde (başlık, yayıncı, tarih, tür, sistem notu) bu bilgi yok; bu, bilginin başka kaynaklarda bulunmadığı anlamına gelmez.",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    }
+   ],
+   "watch_items": [
+    "ABD'nin ekonomik büyüme beklentileri",
+    "Faiz oranları ve para politikaları",
+    "Yatırımcılar ve bankaların tepkileri"
+   ]
+  },
+  "removed": [
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, bu öngörüler ABD'nin ekonomik büyüme hızı ve enflasyon oranları üzerindeki etkisini belirlemek için kullanılabilebilir.",
+    "code": "intent",
+    "reason": "niyet/amaç/strateji ifadesi var ama alıntıda amaç belirten bir dayanak yok; kaynakta açık dayanak olmadığı için çıkarıldı."
+   }
+  ],
+  "final": {
+   "facts": [
+    {
+     "text": "Board of Governors of the Federal Reserve System (2026-09-16 tarihli) «Federal Reserve Board and Federal Open Market Committee release economic projections from the September 15-16 FOMC meeting» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «Federal Reserve Board and Federal Open Market Committee release economic projections from the September 15-16 FOMC meeting»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "Board of Governors of the Federal Reserve System",
+     "verified": false
+    }
+   ],
+   "interpretations": [
+    {
+     "kind": "why_it_matters",
+     "text": "Eğer S1 doğruysa, ABD'nin ekonomik öngörülerinin açıklanması, yatırımcıların gelecekteki faiz oranları ve ekonomik büyüme beklentilerini etkileyebilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Federal Reserve Board and Federal Open Market Committee release economic projections from the Septem",
+     "generic": false
+    },
+    {
+     "kind": "affected",
+     "text": "Eğer S1 doğruysa, ABD'de faiz oranları ve para politikaları ile ilgili kararlar alacak olan bankalar ve yatırımcılar bu öngörülerden etkilenebilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Federal Reserve Board and Federal Open Market",
+     "generic": false
+    }
+   ],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (Board of Governors of the Federal Reserve System (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Kararın/verinin ayrıntıları ve piyasa beklentisiyle farkı nedir?",
+     "reason": "İncelenen kaynakların üst verisinde (başlık, yayıncı, tarih, tür, sistem notu) bu bilgi yok; bu, bilginin başka kaynaklarda bulunmadığı anlamına gelmez.",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    },
+    {
+     "question": "Dayanaksız niyet/neden-sonuç ifadesi: «Eğer S1 doğruysa, bu öngörüler ABD'nin ekonomik büyüme hızı ve enflasyon oranları üzerindeki etkisini belirlemek için ku»",
+     "reason": "niyet/amaç/strateji ifadesi var ama alıntıda amaç belirten bir dayanak yok; kaynakta açık dayanak olmadığı için çıkarıldı.",
+     "origin": "guard"
+    }
+   ],
+   "watch_items": [
+    "ABD'nin ekonomik büyüme beklentileri",
+    "Faiz oranları ve para politikaları",
+    "Yatırımcılar ve bankaların tepkileri"
+   ]
+  }
+ },
+ "22": {
+  "title": "Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank",
+  "source_types": [
+   "regulator"
+  ],
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "prompt_version": "ollama-5/ctx4096",
+  "support_level": "limited",
+  "support_reason": "Bağımsız kaynak sayısı: 1. Resmî belge/veri kaynağında bulundu. Bu, belgenin VARLIĞINI gösterir; belgedeki beyanlar şirketin veya kurumun kendi açıklamasıdır ve bağımsız olarak doğrulanmamıştır.",
+  "sources": [
+   {
+    "ref": "S1",
+    "publisher": "Board of Governors of the Federal Reserve System",
+    "source_type": "regulator",
+    "title": "Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank",
+    "published_at": "2026-09-24T15:00:00",
+    "contradicts": false,
+    "note": null
+   }
+  ],
+  "status": "ok",
+  "seconds": 7.92,
+  "model_raw_text": "{\n  \"interpretations\": [\n    {\n      \"kind\": \"why_it_matters\",\n      \"text\": \"Eğer S1 doğruysa, Federal Reserve Board, Sandy Spring Bank'ın eski çalışanına yönelik yaptırım işlemi ile finansal düzenlemeyi tekrar vurgulayabilir. Bu, bankacılık sektöründe uygunluk standartlarını artırmaya yönelik olabilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank\"\n    },\n    {\n      \"kind\": \"affected\",\n      \"text\": \"Eğer S1 doğruysa, Sandy Spring Bank'ın eski çalışanı, bu icra işlemi sonucunda kariyerinde olumsuz etkiler yaşayabilir. Bu durum, çalışanların gelecekteki iş arayışlarını etkileyebilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank\"\n    },\n    {\n      \"kind\": \"mechanism\",\n      \"text\": \"Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründe çalışanların davranışlarını denetlemek için bu tür yaptırımları kullanabilir. Bu, finansal düzenin korunmasına yardımcı olabilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank\"\n    }\n  ],\n  \"watch_items\": [\n    \"Sandy Spring Bank'ın eski çalışanının gelecekteki iş hayatına olan etkisi\",\n    \"Federal Reserve Board'ın bu tür yaptırımlarla ilgili daha fazla açıklama yapması\",\n    \"Bankacılık sektöründe benzer yaptırımların artması\"\n  ]\n}",
+  "draft": {
+   "facts": [
+    {
+     "text": "Board of Governors of the Federal Reserve System (2026-09-24 tarihli) «Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "Board of Governors of the Federal Reserve System",
+     "verified": false
+    }
+   ],
+   "interpretations": [
+    {
+     "kind": "why_it_matters",
+     "text": "Eğer S1 doğruysa, Federal Reserve Board, Sandy Spring Bank'ın eski çalışanına yönelik yaptırım işlemi ile finansal düzenlemeyi tekrar vurgulayabilir. Bu, bankacılık sektöründe uygunluk standartlarını artırmaya yönelik olabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank",
+     "generic": false
+    },
+    {
+     "kind": "affected",
+     "text": "Eğer S1 doğruysa, Sandy Spring Bank'ın eski çalışanı, bu icra işlemi sonucunda kariyerinde olumsuz etkiler yaşayabilir. Bu durum, çalışanların gelecekteki iş arayışlarını etkileyebilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank",
+     "generic": false
+    },
+    {
+     "kind": "mechanism",
+     "text": "Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründe çalışanların davranışlarını denetlemek için bu tür yaptırımları kullanabilir. Bu, finansal düzenin korunmasına yardımcı olabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank",
+     "generic": false
+    }
+   ],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (Board of Governors of the Federal Reserve System (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Sürecin aşaması, sonucu ve ilgili ayrıntılar nelerdir?",
+     "reason": "İncelenen kaynakların üst verisinde (başlık, yayıncı, tarih, tür, sistem notu) bu bilgi yok; bu, bilginin başka kaynaklarda bulunmadığı anlamına gelmez.",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    }
+   ],
+   "watch_items": [
+    "Sandy Spring Bank'ın eski çalışanının gelecekteki iş hayatına olan etkisi",
+    "Federal Reserve Board'ın bu tür yaptırımlarla ilgili daha fazla açıklama yapması",
+    "Bankacılık sektöründe benzer yaptırımların artması"
+   ]
+  },
+  "removed": [
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, Sandy Spring Bank'ın eski çalışanı, bu icra işlemi sonucunda kariyerinde olumsuz etkiler yaşayabilir. Bu durum, çalışanların gelecekteki iş arayışlarını etkileyebilir.",
+    "code": "intent",
+    "reason": "açıklayıcı neden-sonuç ifadesi var ama alıntıda neden belirten bir dayanak yok; kaynakta açık dayanak olmadığı için çıkarıldı."
+   },
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründe çalışanların davranışlarını denetlemek için bu tür yaptırımları kullanabilir. Bu, finansal düzenin korunmasına yardımcı olabilir.",
+    "code": "intent",
+    "reason": "niyet/amaç/strateji ifadesi var ama alıntıda amaç belirten bir dayanak yok; kaynakta açık dayanak olmadığı için çıkarıldı."
+   }
+  ],
+  "final": {
+   "facts": [
+    {
+     "text": "Board of Governors of the Federal Reserve System (2026-09-24 tarihli) «Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "Board of Governors of the Federal Reserve System",
+     "verified": false
+    }
+   ],
+   "interpretations": [
+    {
+     "kind": "why_it_matters",
+     "text": "Eğer S1 doğruysa, Federal Reserve Board, Sandy Spring Bank'ın eski çalışanına yönelik yaptırım işlemi ile finansal düzenlemeyi tekrar vurgulayabilir. Bu, bankacılık sektöründe uygunluk standartlarını artırmaya yönelik olabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank",
+     "generic": false
+    }
+   ],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (Board of Governors of the Federal Reserve System (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Sürecin aşaması, sonucu ve ilgili ayrıntılar nelerdir?",
+     "reason": "İncelenen kaynakların üst verisinde (başlık, yayıncı, tarih, tür, sistem notu) bu bilgi yok; bu, bilginin başka kaynaklarda bulunmadığı anlamına gelmez.",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    },
+    {
+     "question": "Dayanaksız niyet/neden-sonuç ifadesi: «Eğer S1 doğruysa, Sandy Spring Bank'ın eski çalışanı, bu icra işlemi sonucunda kariyerinde olumsuz etkiler yaşayabilir. »",
+     "reason": "açıklayıcı neden-sonuç ifadesi var ama alıntıda neden belirten bir dayanak yok; kaynakta açık dayanak olmadığı için çıkarıldı.",
+     "origin": "guard"
+    },
+    {
+     "question": "Dayanaksız niyet/neden-sonuç ifadesi: «Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründe çalışanların davranışlarını denetlemek için bu tür yaptır»",
+     "reason": "niyet/amaç/strateji ifadesi var ama alıntıda amaç belirten bir dayanak yok; kaynakta açık dayanak olmadığı için çıkarıldı.",
+     "origin": "guard"
+    }
+   ],
+   "watch_items": [
+    "Sandy Spring Bank'ın eski çalışanının gelecekteki iş hayatına olan etkisi",
+    "Federal Reserve Board'ın bu tür yaptırımlarla ilgili daha fazla açıklama yapması",
+    "Bankacılık sektöründe benzer yaptırımların artması"
+   ]
+  }
+ },
+ "24": {
+  "title": "Federal Reserve Board issues enforcement actions with former employee of Northstar Bank, former employee of American Express Travel Related Services Company, Inc., and former employee of Regions Bank",
+  "source_types": [
+   "regulator"
+  ],
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "prompt_version": "ollama-5/ctx4096",
+  "support_level": "limited",
+  "support_reason": "Bağımsız kaynak sayısı: 1. Resmî belge/veri kaynağında bulundu. Bu, belgenin VARLIĞINI gösterir; belgedeki beyanlar şirketin veya kurumun kendi açıklamasıdır ve bağımsız olarak doğrulanmamıştır.",
+  "sources": [
+   {
+    "ref": "S1",
+    "publisher": "Board of Governors of the Federal Reserve System",
+    "source_type": "regulator",
+    "title": "Federal Reserve Board issues enforcement actions with former employee of Northstar Bank, former employee of American Express Travel Related Services Company, Inc., and former employee of Regions Bank",
+    "published_at": "2026-09-18T15:00:00",
+    "contradicts": false,
+    "note": null
+   }
+  ],
+  "status": "ok",
+  "seconds": 8.05,
+  "model_raw_text": "{\n  \"interpretations\": [\n    {\n      \"kind\": \"why_it_matters\",\n      \"text\": \"Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründe çalışan kişilerin davranışlarını düzenlemek için yaptırım işlemi uygulayabilir. Bu, finansal düzenin korunmasına yardımcı olabilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Federal Reserve Board issues enforcement actions\"\n    },\n    {\n      \"kind\": \"affected\",\n      \"text\": \"Eğer S1 doğruysa, Northstar Bank, American Express Travel Related Services Company, Inc. ve Regions Bank eski çalışanları, yaptırım işlemi nedeniyle kariyerlerini etkileyebilir. Bu, çalışanların gelecekteki iş arayışlarını olumsuz etkileyebilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"former employee of Northstar Bank, former employee of American Express Travel Related Services\"\n    },\n    {\n      \"kind\": \"mechanism\",\n      \"text\": \"Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründeki ihlallerin tespiti ve cezalandırılması için mevcut düzenlemeleri uygulayabilir. Bu, finansal sistemin güvenliğini artırmak için mevcut mekanizmaları kullanabilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Federal Reserve Board issues enforcement actions\"\n    }\n  ],\n  \"watch_items\": [\n    \"Federal Reserve Board'nın gelecekteki yaptırım işlemleri\",\n    \"Northstar Bank, American Express Travel Related Services ve Regions Bank çalışanlarının kariyerleri\",\n    \"Bankacılık sektöründe yeni düzenleyici adımlar\"\n  ]\n}",
+  "draft": {
+   "facts": [
+    {
+     "text": "Board of Governors of the Federal Reserve System (2026-09-18 tarihli) «Federal Reserve Board issues enforcement actions with former employee of Northstar Bank, former employee of American Express Travel Related Services Company, Inc., and former employee of Regions Bank» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «Federal Reserve Board issues enforcement actions with former employee of Northstar Bank, former employee of American Express Travel Related Services Company, Inc., and former employee of Regions Bank»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "Board of Governors of the Federal Reserve System",
+     "verified": false
+    }
+   ],
+   "interpretations": [
+    {
+     "kind": "why_it_matters",
+     "text": "Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründe çalışan kişilerin davranışlarını düzenlemek için yaptırım işlemi uygulayabilir. Bu, finansal düzenin korunmasına yardımcı olabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Federal Reserve Board issues enforcement actions",
+     "generic": false
+    },
+    {
+     "kind": "affected",
+     "text": "Eğer S1 doğruysa, Northstar Bank, American Express Travel Related Services Company, Inc. ve Regions Bank eski çalışanları, yaptırım işlemi nedeniyle kariyerlerini etkileyebilir. Bu, çalışanların gelecekteki iş arayışlarını olumsuz etkileyebilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "former employee of Northstar Bank, former employee of American Express Travel Related Services",
+     "generic": false
+    },
+    {
+     "kind": "mechanism",
+     "text": "Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründeki ihlallerin tespiti ve cezalandırılması için mevcut düzenlemeleri uygulayabilir. Bu, finansal sistemin güvenliğini artırmak için mevcut mekanizmaları kullanabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Federal Reserve Board issues enforcement actions",
+     "generic": false
+    }
+   ],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (Board of Governors of the Federal Reserve System (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Sürecin aşaması, sonucu ve ilgili ayrıntılar nelerdir?",
+     "reason": "İncelenen kaynakların üst verisinde (başlık, yayıncı, tarih, tür, sistem notu) bu bilgi yok; bu, bilginin başka kaynaklarda bulunmadığı anlamına gelmez.",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    }
+   ],
+   "watch_items": [
+    "Federal Reserve Board'nın gelecekteki yaptırım işlemleri",
+    "Northstar Bank, American Express Travel Related Services ve Regions Bank çalışanlarının kariyerleri",
+    "Bankacılık sektöründe yeni düzenleyici adımlar"
+   ]
+  },
+  "removed": [
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründe çalışan kişilerin davranışlarını düzenlemek için yaptırım işlemi uygulayabilir. Bu, finansal düzenin korunmasına yardımcı olabilir.",
+    "code": "intent",
+    "reason": "niyet/amaç/strateji ifadesi var ama alıntıda amaç belirten bir dayanak yok; kaynakta açık dayanak olmadığı için çıkarıldı."
+   },
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, Northstar Bank, American Express Travel Related Services Company, Inc. ve Regions Bank eski çalışanları, yaptırım işlemi nedeniyle kariyerlerini etkileyebilir. Bu, çalışanların gelecekteki iş arayışlarını olumsuz etkileyebilir.",
+    "code": "intent",
+    "reason": "açıklayıcı neden-sonuç ifadesi var ama alıntıda neden belirten bir dayanak yok; kaynakta açık dayanak olmadığı için çıkarıldı."
+   },
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründeki ihlallerin tespiti ve cezalandırılması için mevcut düzenlemeleri uygulayabilir. Bu, finansal sistemin güvenliğini artırmak için mevcut mekanizmaları kullanabilir.",
+    "code": "concept",
+    "reason": "Kaynak başlıklarında/üst verisinde karşılığı olmayan kavram içeriyor (suçlama, ihlal); kaynakta açık dayanak olmadığı için çıkarıldı."
+   }
+  ],
+  "final": {
+   "facts": [
+    {
+     "text": "Board of Governors of the Federal Reserve System (2026-09-18 tarihli) «Federal Reserve Board issues enforcement actions with former employee of Northstar Bank, former employee of American Express Travel Related Services Company, Inc., and former employee of Regions Bank» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «Federal Reserve Board issues enforcement actions with former employee of Northstar Bank, former employee of American Express Travel Related Services Company, Inc., and former employee of Regions Bank»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "Board of Governors of the Federal Reserve System",
+     "verified": false
+    }
+   ],
+   "interpretations": [],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (Board of Governors of the Federal Reserve System (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Sürecin aşaması, sonucu ve ilgili ayrıntılar nelerdir?",
+     "reason": "İncelenen kaynakların üst verisinde (başlık, yayıncı, tarih, tür, sistem notu) bu bilgi yok; bu, bilginin başka kaynaklarda bulunmadığı anlamına gelmez.",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    },
+    {
+     "question": "Dayanaksız niyet/neden-sonuç ifadesi: «Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründe çalışan kişilerin davranışlarını düzenlemek için yaptırım»",
+     "reason": "niyet/amaç/strateji ifadesi var ama alıntıda amaç belirten bir dayanak yok; kaynakta açık dayanak olmadığı için çıkarıldı.",
+     "origin": "guard"
+    },
+    {
+     "question": "Dayanaksız niyet/neden-sonuç ifadesi: «Eğer S1 doğruysa, Northstar Bank, American Express Travel Related Services Company, Inc. ve Regions Bank eski çalışanlar»",
+     "reason": "açıklayıcı neden-sonuç ifadesi var ama alıntıda neden belirten bir dayanak yok; kaynakta açık dayanak olmadığı için çıkarıldı.",
+     "origin": "guard"
+    },
+    {
+     "question": "Kaynakta dayanağı olmayan kavram: «Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründeki ihlallerin tespiti ve cezalandırılması için mevcut düze»",
+     "reason": "Kaynak başlıklarında/üst verisinde karşılığı olmayan kavram içeriyor (suçlama, ihlal); kaynakta açık dayanak olmadığı için çıkarıldı.",
+     "origin": "guard"
+    },
+    {
+     "question": "Yapay zekâ yorumu var mı?",
+     "reason": "Model yorum üretmedi veya ürettiği yorumların tümü denetimde çıkarıldı (bkz. 'Dayanak bulunamadı' kayıtları).",
+     "origin": "guard"
+    }
+   ],
+   "watch_items": [
+    "Federal Reserve Board'nın gelecekteki yaptırım işlemleri",
+    "Northstar Bank, American Express Travel Related Services ve Regions Bank çalışanlarının kariyerleri",
+    "Bankacılık sektöründe yeni düzenleyici adımlar"
+   ]
+  }
+ },
+ "27": {
+  "title": "From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA",
+  "source_types": [
+   "company_pr"
+  ],
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "prompt_version": "ollama-5/ctx4096",
+  "support_level": "limited",
+  "support_reason": "Bağımsız kaynak sayısı: 0. Şirketin KENDİ açıklaması (resmî şirket kaynağı); bağımsız editoryal teyit yok. Şirketin iddiasını doğrulamaz.",
+  "sources": [
+   {
+    "ref": "S1",
+    "publisher": "NVIDIA Newsroom (şirket açıklamaları)",
+    "source_type": "company_pr",
+    "title": "From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA",
+    "published_at": "2026-10-13T05:00:31",
+    "contradicts": false,
+    "note": null
+   }
+  ],
+  "status": "ok",
+  "seconds": 7.77,
+  "model_raw_text": "{\n  \"interpretations\": [\n    {\n      \"kind\": \"why_it_matters\",\n      \"text\": \"Eğer S1 doğruysa, NVIDIA'nın Fransa ekosistemiyle agentic computing'in ölçeklenebilir şekilde sunulması, bu alanın teknolojik gelişimine olumlu katkı sağlayabilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA\"\n    },\n    {\n      \"kind\": \"affected\",\n      \"text\": \"Eğer S1 doğruysa, NVIDIA'nın bu alanda liderlik etmesi, Fransa'nın teknolojik altyapısına ve ekosistemine olumlu etkiler yaratabilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA\"\n    },\n    {\n      \"kind\": \"mechanism\",\n      \"text\": \"Eğer S1 doğruysa, NVIDIA'nın Fransa'daki ekosistemle iş birliği yapması, agentic computing'in yaygınlaşmasına ve uygulamalara geçişine yardımcı olabilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA\"\n    }\n  ],\n  \"watch_items\": [\n    \"NVIDIA'nın Fransa'daki ekosistemle iş birliği sürecinin ilerlemesi\",\n    \"Agentic computing'in uygulama alanlarında yaygınlaşması\",\n    \"NVIDIA'nın bu alanda rekabetçi avantajı\"\n  ]\n}",
+  "draft": {
+   "facts": [
+    {
+     "text": "NVIDIA Newsroom (şirket açıklamaları) (2026-10-13 tarihli) «From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "NVIDIA Newsroom (şirket açıklamaları)",
+     "verified": false
+    }
+   ],
+   "interpretations": [
+    {
+     "kind": "why_it_matters",
+     "text": "Eğer S1 doğruysa, NVIDIA'nın Fransa ekosistemiyle agentic computing'in ölçeklenebilir şekilde sunulması, bu alanın teknolojik gelişimine olumlu katkı sağlayabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA",
+     "generic": false
+    },
+    {
+     "kind": "affected",
+     "text": "Eğer S1 doğruysa, NVIDIA'nın bu alanda liderlik etmesi, Fransa'nın teknolojik altyapısına ve ekosistemine olumlu etkiler yaratabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA",
+     "generic": false
+    },
+    {
+     "kind": "mechanism",
+     "text": "Eğer S1 doğruysa, NVIDIA'nın Fransa'daki ekosistemle iş birliği yapması, agentic computing'in yaygınlaşmasına ve uygulamalara geçişine yardımcı olabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA",
+     "generic": false
+    }
+   ],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (NVIDIA Newsroom (şirket açıklamaları) (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "NVIDIA Newsroom (şirket açıklamaları) (S1) şirketin KENDİ açıklamasıdır; şirket kendi gelişmesini olumlu çerçeveleyebilir ve bu çerçeve bağımsız bir kaynakla sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    }
+   ],
+   "watch_items": [
+    "NVIDIA'nın Fransa'daki ekosistemle iş birliği sürecinin ilerlemesi",
+    "Agentic computing'in uygulama alanlarında yaygınlaşması",
+    "NVIDIA'nın bu alanda rekabetçi avantajı"
+   ]
+  },
+  "removed": [
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, NVIDIA'nın Fransa ekosistemiyle agentic computing'in ölçeklenebilir şekilde sunulması, bu alanın teknolojik gelişimine olumlu katkı sağlayabilir.",
+    "code": "name",
+    "reason": "Kaynak başlıklarında/üst verisinde bulunmayan özel isim içerdiği için çıkarıldı (Fransa); model bilgisi olgu olarak sunulmaz."
+   },
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, NVIDIA'nın bu alanda liderlik etmesi, Fransa'nın teknolojik altyapısına ve ekosistemine olumlu etkiler yaratabilir.",
+    "code": "name",
+    "reason": "Kaynak başlıklarında/üst verisinde bulunmayan özel isim içerdiği için çıkarıldı (Fransa); model bilgisi olgu olarak sunulmaz."
+   },
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, NVIDIA'nın Fransa'daki ekosistemle iş birliği yapması, agentic computing'in yaygınlaşmasına ve uygulamalara geçişine yardımcı olabilir.",
+    "code": "name",
+    "reason": "Kaynak başlıklarında/üst verisinde bulunmayan özel isim içerdiği için çıkarıldı (Fransa); model bilgisi olgu olarak sunulmaz."
+   },
+   {
+    "layer": "watch_items",
+    "text": "NVIDIA'nın Fransa'daki ekosistemle iş birliği sürecinin ilerlemesi",
+    "code": "name",
+    "reason": "Kaynak başlıklarında/üst verisinde bulunmayan özel isim içerdiği için çıkarıldı (Fransa); model bilgisi olgu olarak sunulmaz."
+   }
+  ],
+  "final": {
+   "facts": [
+    {
+     "text": "NVIDIA Newsroom (şirket açıklamaları) (2026-10-13 tarihli) «From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "NVIDIA Newsroom (şirket açıklamaları)",
+     "verified": false
+    }
+   ],
+   "interpretations": [],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (NVIDIA Newsroom (şirket açıklamaları) (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "NVIDIA Newsroom (şirket açıklamaları) (S1) şirketin KENDİ açıklamasıdır; şirket kendi gelişmesini olumlu çerçeveleyebilir ve bu çerçeve bağımsız bir kaynakla sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": [
+      "KENDİ"
+     ]
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    },
+    {
+     "question": "Kaynakta olmayan özel isim: «Eğer S1 doğruysa, NVIDIA'nın Fransa ekosistemiyle agentic computing'in ölçeklenebilir şekilde sunulması, bu alanın tekno»",
+     "reason": "Kaynak başlıklarında/üst verisinde bulunmayan özel isim içerdiği için çıkarıldı (Fransa); model bilgisi olgu olarak sunulmaz.",
+     "origin": "guard"
+    },
+    {
+     "question": "Kaynakta olmayan özel isim: «Eğer S1 doğruysa, NVIDIA'nın bu alanda liderlik etmesi, Fransa'nın teknolojik altyapısına ve ekosistemine olumlu etkiler»",
+     "reason": "Kaynak başlıklarında/üst verisinde bulunmayan özel isim içerdiği için çıkarıldı (Fransa); model bilgisi olgu olarak sunulmaz.",
+     "origin": "guard"
+    },
+    {
+     "question": "Kaynakta olmayan özel isim: «Eğer S1 doğruysa, NVIDIA'nın Fransa'daki ekosistemle iş birliği yapması, agentic computing'in yaygınlaşmasına ve uygulam»",
+     "reason": "Kaynak başlıklarında/üst verisinde bulunmayan özel isim içerdiği için çıkarıldı (Fransa); model bilgisi olgu olarak sunulmaz.",
+     "origin": "guard"
+    },
+    {
+     "question": "Çıkarıldı (izleme maddesi): «NVIDIA'nın Fransa'daki ekosistemle iş birliği sürecinin ilerlemesi»",
+     "reason": "Kaynak başlıklarında/üst verisinde bulunmayan özel isim içerdiği için çıkarıldı (Fransa); model bilgisi olgu olarak sunulmaz.",
+     "origin": "guard"
+    },
+    {
+     "question": "Yapay zekâ yorumu var mı?",
+     "reason": "Model yorum üretmedi veya ürettiği yorumların tümü denetimde çıkarıldı (bkz. 'Dayanak bulunamadı' kayıtları).",
+     "origin": "guard"
+    }
+   ],
+   "watch_items": [
+    "Agentic computing'in uygulama alanlarında yaygınlaşması",
+    "NVIDIA'nın bu alanda rekabetçi avantajı"
+   ]
+  }
+ },
+ "34": {
+  "title": "Simulating student learning for better AI tutoring",
+  "source_types": [
+   "company_pr"
+  ],
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "prompt_version": "ollama-5/ctx4096",
+  "support_level": "limited",
+  "support_reason": "Bağımsız kaynak sayısı: 0. Şirketin KENDİ açıklaması (resmî şirket kaynağı); bağımsız editoryal teyit yok. Şirketin iddiasını doğrulamaz.",
+  "sources": [
+   {
+    "ref": "S1",
+    "publisher": "Microsoft Source (şirket haber sitesi)",
+    "source_type": "company_pr",
+    "title": "Simulating student learning for better AI tutoring",
+    "published_at": "2026-10-12T17:47:28",
+    "contradicts": false,
+    "note": null
+   }
+  ],
+  "status": "ok",
+  "seconds": 5.6,
+  "model_raw_text": "{\n  \"interpretations\": [\n    {\n      \"kind\": \"why_it_matters\",\n      \"text\": \"Eğer S1 doğruysa, AI eğitmenlerinin etkinliği artabilir olası.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Simulating student learning for better AI tutoring\"\n    },\n    {\n      \"kind\": \"affected\",\n      \"text\": \"Eğer S1 doğruysa, öğrencilerin öğrenme deneyimi olası olarak etkilenir olabilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Simulating student learning for better AI tutoring\"\n    },\n    {\n      \"kind\": \"mechanism\",\n      \"text\": \"Eğer S1 doğruysa, AI sistemlerinin daha iyi öğrenme modelleri oluşturması olasıdır.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Simulating student learning for better AI tutoring\"\n    }\n  ],\n  \"watch_items\": [\n    \"AI eğitmenlerinin etkinliği nasıl değişir olabilir\",\n    \"Öğrenci deneyiminin nasıl etkilenir olabilir\",\n    \"Yeni öğrenme modellerinin nasıl geliştirilir olabilir\"\n  ]\n}",
+  "draft": {
+   "facts": [
+    {
+     "text": "Microsoft Source (şirket haber sitesi) (2026-10-12 tarihli) «Simulating student learning for better AI tutoring» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «Simulating student learning for better AI tutoring»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "Microsoft Source (şirket haber sitesi)",
+     "verified": false
+    }
+   ],
+   "interpretations": [
+    {
+     "kind": "why_it_matters",
+     "text": "Eğer S1 doğruysa, AI eğitmenlerinin etkinliği artabilir olası.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Simulating student learning for better AI tutoring",
+     "generic": false
+    },
+    {
+     "kind": "affected",
+     "text": "Eğer S1 doğruysa, öğrencilerin öğrenme deneyimi olası olarak etkilenir olabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Simulating student learning for better AI tutoring",
+     "generic": false
+    },
+    {
+     "kind": "mechanism",
+     "text": "Eğer S1 doğruysa, AI sistemlerinin daha iyi öğrenme modelleri oluşturması olasıdır.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Simulating student learning for better AI tutoring",
+     "generic": false
+    }
+   ],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (Microsoft Source (şirket haber sitesi) (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Microsoft Source (şirket haber sitesi) (S1) şirketin KENDİ açıklamasıdır; şirket kendi gelişmesini olumlu çerçeveleyebilir ve bu çerçeve bağımsız bir kaynakla sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    }
+   ],
+   "watch_items": [
+    "AI eğitmenlerinin etkinliği nasıl değişir olabilir",
+    "Öğrenci deneyiminin nasıl etkilenir olabilir",
+    "Yeni öğrenme modellerinin nasıl geliştirilir olabilir"
+   ]
+  },
+  "removed": [
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, AI eğitmenlerinin etkinliği artabilir olası.",
+    "code": "language",
+    "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe."
+   }
+  ],
+  "final": {
+   "facts": [
+    {
+     "text": "Microsoft Source (şirket haber sitesi) (2026-10-12 tarihli) «Simulating student learning for better AI tutoring» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «Simulating student learning for better AI tutoring»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "Microsoft Source (şirket haber sitesi)",
+     "verified": false
+    }
+   ],
+   "interpretations": [
+    {
+     "kind": "affected",
+     "text": "Eğer S1 doğruysa, öğrencilerin öğrenme deneyimi olası olarak etkilenir olabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Simulating student learning for better AI tutoring",
+     "generic": false
+    },
+    {
+     "kind": "mechanism",
+     "text": "Eğer S1 doğruysa, AI sistemlerinin daha iyi öğrenme modelleri oluşturması olasıdır.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Simulating student learning for better AI tutoring",
+     "generic": false
+    }
+   ],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (Microsoft Source (şirket haber sitesi) (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Microsoft Source (şirket haber sitesi) (S1) şirketin KENDİ açıklamasıdır; şirket kendi gelişmesini olumlu çerçeveleyebilir ve bu çerçeve bağımsız bir kaynakla sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": [
+      "KENDİ"
+     ]
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    },
+    {
+     "question": "Terminoloji/dil denetimi: «Eğer S1 doğruysa, AI eğitmenlerinin etkinliği artabilir olası.»",
+     "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe.",
+     "origin": "guard"
+    }
+   ],
+   "watch_items": [
+    "AI eğitmenlerinin etkinliği nasıl değişir olabilir",
+    "Öğrenci deneyiminin nasıl etkilenir olabilir",
+    "Yeni öğrenme modellerinin nasıl geliştirilir olabilir"
+   ]
+  }
+ },
+ "36": {
+  "title": "Today we are announcing our biggest bet yet on our own silicon. [Read more]",
+  "source_types": [
+   "company_pr"
+  ],
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "prompt_version": "ollama-5/ctx4096",
+  "support_level": "limited",
+  "support_reason": "Bağımsız kaynak sayısı: 0. Şirketin KENDİ açıklaması (resmî şirket kaynağı); bağımsız editoryal teyit yok. Şirketin iddiasını doğrulamaz.",
+  "sources": [
+   {
+    "ref": "S1",
+    "publisher": "Microsoft Source (şirket haber sitesi)",
+    "source_type": "company_pr",
+    "title": "Today we are announcing our biggest bet yet on our own silicon. [Read more]",
+    "published_at": "2026-10-12T13:30:00",
+    "contradicts": false,
+    "note": null
+   }
+  ],
+  "status": "ok",
+  "seconds": 7.62,
+  "model_raw_text": "{\n  \"interpretations\": [\n    {\n      \"kind\": \"why_it_matters\",\n      \"text\": \"Eğer S1 doğruysa, Microsoft'un kendi silikonuna büyük yatırımlarda bulunması, yazılım ve bulut sektöründe rekabet avantajı sağlayabilir olabilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Today we are announcing our biggest bet yet on our own silicon.\"\n    },\n    {\n      \"kind\": \"affected\",\n      \"text\": \"Eğer S1 doğruysa, Microsoft'un bu yatırımı, yazılım ve bulut sektöründeki diğer oyunculara karşı etkileyebilir olabilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Today we are announcing our biggest bet yet on our own silicon.\"\n    },\n    {\n      \"kind\": \"mechanism\",\n      \"text\": \"Eğer S1 doğruysa, Microsoft'un kendi silikonuna yatırım yapması, şirketin teknolojik bağımsızlığını artırmak ve maliyetleri azaltmak için mekanizmalar oluşturabilir olabilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Today we are announcing our biggest bet yet on our own silicon.\"\n    }\n  ],\n  \"watch_items\": [\n    \"Microsoft'un kendi silikon üretimine yönelik yatırımlarının ilerleyen zamanlarda nasıl geliştiğini izlemek\",\n    \"Yazılım ve bulut sektöründe bu tür yatırımların rekabet etkilerini izlemek\",\n    \"Microsoft'un bu stratejisinin maliyet ve gelirler üzerindeki etkisini izlemek\"\n  ]\n}",
+  "draft": {
+   "facts": [
+    {
+     "text": "Microsoft Source (şirket haber sitesi) (2026-10-12 tarihli) «Today we are announcing our biggest bet yet on our own silicon. [Read more]» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «Today we are announcing our biggest bet yet on our own silicon. [Read more]»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "Microsoft Source (şirket haber sitesi)",
+     "verified": false
+    }
+   ],
+   "interpretations": [
+    {
+     "kind": "why_it_matters",
+     "text": "Eğer S1 doğruysa, Microsoft'un kendi silikonuna büyük yatırımlarda bulunması, yazılım ve bulut sektöründe rekabet avantajı sağlayabilir olabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Today we are announcing our biggest bet yet on our own silicon.",
+     "generic": false
+    },
+    {
+     "kind": "affected",
+     "text": "Eğer S1 doğruysa, Microsoft'un bu yatırımı, yazılım ve bulut sektöründeki diğer oyunculara karşı etkileyebilir olabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Today we are announcing our biggest bet yet on our own silicon.",
+     "generic": false
+    },
+    {
+     "kind": "mechanism",
+     "text": "Eğer S1 doğruysa, Microsoft'un kendi silikonuna yatırım yapması, şirketin teknolojik bağımsızlığını artırmak ve maliyetleri azaltmak için mekanizmalar oluşturabilir olabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Today we are announcing our biggest bet yet on our own silicon.",
+     "generic": false
+    }
+   ],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (Microsoft Source (şirket haber sitesi) (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Microsoft Source (şirket haber sitesi) (S1) şirketin KENDİ açıklamasıdır; şirket kendi gelişmesini olumlu çerçeveleyebilir ve bu çerçeve bağımsız bir kaynakla sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    }
+   ],
+   "watch_items": [
+    "Microsoft'un kendi silikon üretimine yönelik yatırımlarının ilerleyen zamanlarda nasıl geliştiğini izlemek",
+    "Yazılım ve bulut sektöründe bu tür yatırımların rekabet etkilerini izlemek",
+    "Microsoft'un bu stratejisinin maliyet ve gelirler üzerindeki etkisini izlemek"
+   ]
+  },
+  "removed": [
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, Microsoft'un kendi silikonuna büyük yatırımlarda bulunması, yazılım ve bulut sektöründe rekabet avantajı sağlayabilir olabilir.",
+    "code": "language",
+    "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe."
+   },
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, Microsoft'un bu yatırımı, yazılım ve bulut sektöründeki diğer oyunculara karşı etkileyebilir olabilir.",
+    "code": "language",
+    "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe."
+   },
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, Microsoft'un kendi silikonuna yatırım yapması, şirketin teknolojik bağımsızlığını artırmak ve maliyetleri azaltmak için mekanizmalar oluşturabilir olabilir.",
+    "code": "language",
+    "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe."
+   }
+  ],
+  "final": {
+   "facts": [
+    {
+     "text": "Microsoft Source (şirket haber sitesi) (2026-10-12 tarihli) «Today we are announcing our biggest bet yet on our own silicon. [Read more]» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «Today we are announcing our biggest bet yet on our own silicon. [Read more]»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "Microsoft Source (şirket haber sitesi)",
+     "verified": false
+    }
+   ],
+   "interpretations": [],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (Microsoft Source (şirket haber sitesi) (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Microsoft Source (şirket haber sitesi) (S1) şirketin KENDİ açıklamasıdır; şirket kendi gelişmesini olumlu çerçeveleyebilir ve bu çerçeve bağımsız bir kaynakla sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": [
+      "KENDİ"
+     ]
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    },
+    {
+     "question": "Terminoloji/dil denetimi: «Eğer S1 doğruysa, Microsoft'un kendi silikonuna büyük yatırımlarda bulunması, yazılım ve bulut sektöründe rekabet avanta»",
+     "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe.",
+     "origin": "guard"
+    },
+    {
+     "question": "Terminoloji/dil denetimi: «Eğer S1 doğruysa, Microsoft'un bu yatırımı, yazılım ve bulut sektöründeki diğer oyunculara karşı etkileyebilir olabilir.»",
+     "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe.",
+     "origin": "guard"
+    },
+    {
+     "question": "Terminoloji/dil denetimi: «Eğer S1 doğruysa, Microsoft'un kendi silikonuna yatırım yapması, şirketin teknolojik bağımsızlığını artırmak ve maliyetl»",
+     "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe.",
+     "origin": "guard"
+    },
+    {
+     "question": "Yapay zekâ yorumu var mı?",
+     "reason": "Model yorum üretmedi veya ürettiği yorumların tümü denetimde çıkarıldı (bkz. 'Dayanak bulunamadı' kayıtları).",
+     "origin": "guard"
+    }
+   ],
+   "watch_items": [
+    "Microsoft'un kendi silikon üretimine yönelik yatırımlarının ilerleyen zamanlarda nasıl geliştiğini izlemek",
+    "Yazılım ve bulut sektöründe bu tür yatırımların rekabet etkilerini izlemek",
+    "Microsoft'un bu stratejisinin maliyet ve gelirler üzerindeki etkisini izlemek"
+   ]
+  }
+ },
+ "40": {
+  "title": "A new app experience is coming to cars with Google built-in",
+  "source_types": [
+   "company_pr"
+  ],
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "prompt_version": "ollama-5/ctx4096",
+  "support_level": "limited",
+  "support_reason": "Bağımsız kaynak sayısı: 0. Şirketin KENDİ açıklaması (resmî şirket kaynağı); bağımsız editoryal teyit yok. Şirketin iddiasını doğrulamaz.",
+  "sources": [
+   {
+    "ref": "S1",
+    "publisher": "Google blog (şirket blogu; Alphabet yatırımcı duyurusu DEĞİL)",
+    "source_type": "company_pr",
+    "title": "A new app experience is coming to cars with Google built-in",
+    "published_at": "2026-10-13T17:00:00",
+    "contradicts": false,
+    "note": null
+   }
+  ],
+  "status": "ok",
+  "seconds": 7.34,
+  "model_raw_text": "{\n  \"interpretations\": [\n    {\n      \"kind\": \"why_it_matters\",\n      \"text\": \"Eğer S1 doğruysa, kullanıcı deneyimi artabilir olası. Bu, otomobil kullanıcılarının Google ekosistemine daha fazla bağlanabileceği anlamına gelebilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"A new app experience is coming to cars with Google built-in\"\n    },\n    {\n      \"kind\": \"affected\",\n      \"text\": \"Eğer S1 doğruysa, otomobil üreticileri bu değişiklikten etkilenebilir olası. Bu, mevcut sistemlerini güncellemek zorunda kalabilirler.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"A new app experience is coming to cars with Google built-in\"\n    },\n    {\n      \"kind\": \"mechanism\",\n      \"text\": \"Eğer S1 doğruysa, Google ekosistemi ile entegre edilmiş bir arayüz olabilir olası. Bu, kullanıcıların daha kolay erişim sağlayabileceği anlamına gelebilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"A new app experience is coming to cars with Google built-in\"\n    }\n  ],\n  \"watch_items\": [\n    \"Google ekosistemi ile otomobil entegrasyonunun kullanıcı tercihlerini nasıl etkileyeceği\",\n    \"Otomobil üreticilerinin mevcut sistemlerini güncellemek için ne tür adımlar atabileceği\",\n    \"Yeni arayüzün güvenlik ve veri koruma standartlarını nasıl etkileyeceği\"\n  ]\n}",
+  "draft": {
+   "facts": [
+    {
+     "text": "Google blog (şirket blogu; Alphabet yatırımcı duyurusu DEĞİL) (2026-10-13 tarihli) «A new app experience is coming to cars with Google built-in» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «A new app experience is coming to cars with Google built-in»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "Google blog (şirket blogu; Alphabet yatırımcı duyurusu DEĞİL)",
+     "verified": false
+    }
+   ],
+   "interpretations": [
+    {
+     "kind": "why_it_matters",
+     "text": "Eğer S1 doğruysa, kullanıcı deneyimi artabilir olası. Bu, otomobil kullanıcılarının Google ekosistemine daha fazla bağlanabileceği anlamına gelebilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "A new app experience is coming to cars with Google built-in",
+     "generic": false
+    },
+    {
+     "kind": "affected",
+     "text": "Eğer S1 doğruysa, otomobil üreticileri bu değişiklikten etkilenebilir olası. Bu, mevcut sistemlerini güncellemek zorunda kalabilirler.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "A new app experience is coming to cars with Google built-in",
+     "generic": false
+    },
+    {
+     "kind": "mechanism",
+     "text": "Eğer S1 doğruysa, Google ekosistemi ile entegre edilmiş bir arayüz olabilir olası. Bu, kullanıcıların daha kolay erişim sağlayabileceği anlamına gelebilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "A new app experience is coming to cars with Google built-in",
+     "generic": false
+    }
+   ],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (Google blog (şirket blogu; Alphabet yatırımcı duyurusu DEĞİL) (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Google blog (şirket blogu; Alphabet yatırımcı duyurusu DEĞİL) (S1) şirketin KENDİ açıklamasıdır; şirket kendi gelişmesini olumlu çerçeveleyebilir ve bu çerçeve bağımsız bir kaynakla sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    }
+   ],
+   "watch_items": [
+    "Google ekosistemi ile otomobil entegrasyonunun kullanıcı tercihlerini nasıl etkileyeceği",
+    "Otomobil üreticilerinin mevcut sistemlerini güncellemek için ne tür adımlar atabileceği",
+    "Yeni arayüzün güvenlik ve veri koruma standartlarını nasıl etkileyeceği"
+   ]
+  },
+  "removed": [
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, kullanıcı deneyimi artabilir olası. Bu, otomobil kullanıcılarının Google ekosistemine daha fazla bağlanabileceği anlamına gelebilir.",
+    "code": "language",
+    "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe."
+   },
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, otomobil üreticileri bu değişiklikten etkilenebilir olası. Bu, mevcut sistemlerini güncellemek zorunda kalabilirler.",
+    "code": "language",
+    "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe."
+   },
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, Google ekosistemi ile entegre edilmiş bir arayüz olabilir olası. Bu, kullanıcıların daha kolay erişim sağlayabileceği anlamına gelebilir.",
+    "code": "language",
+    "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe."
+   },
+   {
+    "layer": "watch_items",
+    "text": "Yeni arayüzün güvenlik ve veri koruma standartlarını nasıl etkileyeceği",
+    "code": "concept",
+    "reason": "Kaynakta karşılığı olmayan kavram (güvenlik/etik); çıkarıldı."
+   }
+  ],
+  "final": {
+   "facts": [
+    {
+     "text": "Google blog (şirket blogu; Alphabet yatırımcı duyurusu DEĞİL) (2026-10-13 tarihli) «A new app experience is coming to cars with Google built-in» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «A new app experience is coming to cars with Google built-in»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "Google blog (şirket blogu; Alphabet yatırımcı duyurusu DEĞİL)",
+     "verified": false
+    }
+   ],
+   "interpretations": [],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (Google blog (şirket blogu; Alphabet yatırımcı duyurusu DEĞİL) (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Google blog (şirket blogu; Alphabet yatırımcı duyurusu DEĞİL) (S1) şirketin KENDİ açıklamasıdır; şirket kendi gelişmesini olumlu çerçeveleyebilir ve bu çerçeve bağımsız bir kaynakla sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": [
+      "KENDİ"
+     ]
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    },
+    {
+     "question": "Terminoloji/dil denetimi: «Eğer S1 doğruysa, kullanıcı deneyimi artabilir olası. Bu, otomobil kullanıcılarının Google ekosistemine daha fazla bağla»",
+     "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe.",
+     "origin": "guard"
+    },
+    {
+     "question": "Terminoloji/dil denetimi: «Eğer S1 doğruysa, otomobil üreticileri bu değişiklikten etkilenebilir olası. Bu, mevcut sistemlerini güncellemek zorunda»",
+     "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe.",
+     "origin": "guard"
+    },
+    {
+     "question": "Terminoloji/dil denetimi: «Eğer S1 doğruysa, Google ekosistemi ile entegre edilmiş bir arayüz olabilir olası. Bu, kullanıcıların daha kolay erişim »",
+     "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe.",
+     "origin": "guard"
+    },
+    {
+     "question": "Çıkarıldı (izleme maddesi): «Yeni arayüzün güvenlik ve veri koruma standartlarını nasıl etkileyeceği»",
+     "reason": "Kaynakta karşılığı olmayan kavram (güvenlik/etik); çıkarıldı.",
+     "origin": "guard"
+    },
+    {
+     "question": "Yapay zekâ yorumu var mı?",
+     "reason": "Model yorum üretmedi veya ürettiği yorumların tümü denetimde çıkarıldı (bkz. 'Dayanak bulunamadı' kayıtları).",
+     "origin": "guard"
+    }
+   ],
+   "watch_items": [
+    "Google ekosistemi ile otomobil entegrasyonunun kullanıcı tercihlerini nasıl etkileyeceği",
+    "Otomobil üreticilerinin mevcut sistemlerini güncellemek için ne tür adımlar atabileceği"
+   ]
+  }
+ },
+ "45": {
+  "title": "Apple announces the next generation of HomePod mini",
+  "source_types": [
+   "company_pr"
+  ],
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "prompt_version": "ollama-5/ctx4096",
+  "support_level": "limited",
+  "support_reason": "Bağımsız kaynak sayısı: 0. Şirketin KENDİ açıklaması (resmî şirket kaynağı); bağımsız editoryal teyit yok. Şirketin iddiasını doğrulamaz.",
+  "sources": [
+   {
+    "ref": "S1",
+    "publisher": "Apple Newsroom (şirket açıklamaları)",
+    "source_type": "company_pr",
+    "title": "Apple announces the next generation of HomePod mini",
+    "published_at": null,
+    "contradicts": false,
+    "note": "Kaynak akışı yalnızca güncelleme zamanı (updated) veriyor: 2026-10-13T12:57:08.267Z; yayın tarihi akışta yok."
+   }
+  ],
+  "status": "ok",
+  "seconds": 6.16,
+  "model_raw_text": "{\n  \"interpretations\": [\n    {\n      \"kind\": \"why_it_matters\",\n      \"text\": \"Eğer S1 doğruysa, Apple Inc. için yeni HomePod mini neslinin piyasa tepkilerini etkileyebilir olabilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Apple announces the next generation of HomePod mini\"\n    },\n    {\n      \"kind\": \"affected\",\n      \"text\": \"Eğer S1 doğruysa, HomePod mini'nin yeni nesli, tüketici elektroniği sektöründe rekabeti artabilir olabilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Apple announces the next generation of HomePod mini\"\n    },\n    {\n      \"kind\": \"mechanism\",\n      \"text\": \"Eğer S1 doğruysa, yeni HomePod mini nesli, Apple Inc.'nin ürün stratejisini etkileyebilir olabilir.\",\n      \"refs\": [\"S1\"],\n      \"evidence\": \"Apple announces the next generation of HomePod mini\"\n    }\n  ],\n  \"watch_items\": [\n    \"HomePod mini'nin yeni neslinin satış performansı\",\n    \"Tüketici elektroniği sektöründeki rekabet durumu\",\n    \"Apple Inc.'nin ürün stratejisi değişiklikleri\"\n  ]\n}",
+  "draft": {
+   "facts": [
+    {
+     "text": "Apple Newsroom (şirket açıklamaları) (yayın tarihi belirtilmemiş) «Apple announces the next generation of HomePod mini» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «Apple announces the next generation of HomePod mini»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "Apple Newsroom (şirket açıklamaları)",
+     "verified": false
+    }
+   ],
+   "interpretations": [
+    {
+     "kind": "why_it_matters",
+     "text": "Eğer S1 doğruysa, Apple Inc. için yeni HomePod mini neslinin piyasa tepkilerini etkileyebilir olabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Apple announces the next generation of HomePod mini",
+     "generic": false
+    },
+    {
+     "kind": "affected",
+     "text": "Eğer S1 doğruysa, HomePod mini'nin yeni nesli, tüketici elektroniği sektöründe rekabeti artabilir olabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Apple announces the next generation of HomePod mini",
+     "generic": false
+    },
+    {
+     "kind": "mechanism",
+     "text": "Eğer S1 doğruysa, yeni HomePod mini nesli, Apple Inc.'nin ürün stratejisini etkileyebilir olabilir.",
+     "basis_refs": [
+      "S1"
+     ],
+     "confidence": "low",
+     "ungrounded_terms": [],
+     "evidence": "Apple announces the next generation of HomePod mini",
+     "generic": false
+    }
+   ],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (Apple Newsroom (şirket açıklamaları) (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Apple Newsroom (şirket açıklamaları) (S1) şirketin KENDİ açıklamasıdır; şirket kendi gelişmesini olumlu çerçeveleyebilir ve bu çerçeve bağımsız bir kaynakla sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Kaynağın gerçek yayın tarihi nedir?",
+     "reason": "Bir veya daha fazla kaynakta yayın tarihi yok (uydurulmadı).",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    }
+   ],
+   "watch_items": [
+    "HomePod mini'nin yeni neslinin satış performansı",
+    "Tüketici elektroniği sektöründeki rekabet durumu",
+    "Apple Inc.'nin ürün stratejisi değişiklikleri"
+   ]
+  },
+  "removed": [
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, Apple Inc. için yeni HomePod mini neslinin piyasa tepkilerini etkileyebilir olabilir.",
+    "code": "language",
+    "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe."
+   },
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, HomePod mini'nin yeni nesli, tüketici elektroniği sektöründe rekabeti artabilir olabilir.",
+    "code": "language",
+    "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe."
+   },
+   {
+    "layer": "interpretations",
+    "text": "Eğer S1 doğruysa, yeni HomePod mini nesli, Apple Inc.'nin ürün stratejisini etkileyebilir olabilir.",
+    "code": "language",
+    "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe."
+   },
+   {
+    "layer": "watch_items",
+    "text": "HomePod mini'nin yeni neslinin satış performansı",
+    "code": "concept",
+    "reason": "Kaynakta karşılığı olmayan kavram (performans/hız); çıkarıldı."
+   }
+  ],
+  "final": {
+   "facts": [
+    {
+     "text": "Apple Newsroom (şirket açıklamaları) (yayın tarihi belirtilmemiş) «Apple announces the next generation of HomePod mini» kaydını yayımladı.",
+     "source_refs": [
+      "S1"
+     ]
+    }
+   ],
+   "source_claims": [
+    {
+     "text": "Başlığa göre: «Apple announces the next generation of HomePod mini»",
+     "source_refs": [
+      "S1"
+     ],
+     "attributed_to": "Apple Newsroom (şirket açıklamaları)",
+     "verified": false
+    }
+   ],
+   "interpretations": [],
+   "counterarguments": [
+    {
+     "text": "Bağımsız bir kaynak bu gelişmeyi doğrulamıyor: yalnızca tek yayıncı (Apple Newsroom (şirket açıklamaları) (S1)) var; gelişmenin boyutu veya doğruluğu sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "Apple Newsroom (şirket açıklamaları) (S1) şirketin KENDİ açıklamasıdır; şirket kendi gelişmesini olumlu çerçeveleyebilir ve bu çerçeve bağımsız bir kaynakla sınanmadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": [
+      "KENDİ"
+     ]
+    },
+    {
+     "text": "Yalnızca başlık incelendi; başlığın haber/duyuru içeriğinin tamamını yansıtıp yansıtmadığı bilinmiyor.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "logical_limit",
+     "ungrounded_terms": []
+    },
+    {
+     "text": "İncelenen kaynaklarda bu gelişmeye karşıt bir kanıt bulunamadı.",
+     "source_refs": [
+      "S1"
+     ],
+     "basis": "no_counter_evidence",
+     "ungrounded_terms": []
+    }
+   ],
+   "unknowns": [
+    {
+     "question": "Olayın içeriği ve ayrıntıları nelerdir?",
+     "reason": "Analiz yalnızca başlık ve üst veriye dayanıyor; haber/duyuru metni bu sistemde saklanmıyor ve incelenmedi.",
+     "origin": "code"
+    },
+    {
+     "question": "Kaynağın gerçek yayın tarihi nedir?",
+     "reason": "Bir veya daha fazla kaynakta yayın tarihi yok (uydurulmadı).",
+     "origin": "code"
+    },
+    {
+     "question": "Gelişme bağımsız bir kaynakla doğrulandı mı?",
+     "reason": "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok.",
+     "origin": "code"
+    },
+    {
+     "question": "Piyasa/fiyat tepkisi nedir?",
+     "reason": "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz.",
+     "origin": "code"
+    },
+    {
+     "question": "Terminoloji/dil denetimi: «Eğer S1 doğruysa, Apple Inc. için yeni HomePod mini neslinin piyasa tepkilerini etkileyebilir olabilir.»",
+     "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe.",
+     "origin": "guard"
+    },
+    {
+     "question": "Terminoloji/dil denetimi: «Eğer S1 doğruysa, HomePod mini'nin yeni nesli, tüketici elektroniği sektöründe rekabeti artabilir olabilir.»",
+     "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe.",
+     "origin": "guard"
+    },
+    {
+     "question": "Terminoloji/dil denetimi: «Eğer S1 doğruysa, yeni HomePod mini nesli, Apple Inc.'nin ürün stratejisini etkileyebilir olabilir.»",
+     "reason": "Terminoloji/dil denetimi: çekince yığma ('…abilir olabilir/olası') bozuk Türkçe.",
+     "origin": "guard"
+    },
+    {
+     "question": "Çıkarıldı (izleme maddesi): «HomePod mini'nin yeni neslinin satış performansı»",
+     "reason": "Kaynakta karşılığı olmayan kavram (performans/hız); çıkarıldı.",
+     "origin": "guard"
+    },
+    {
+     "question": "Yapay zekâ yorumu var mı?",
+     "reason": "Model yorum üretmedi veya ürettiği yorumların tümü denetimde çıkarıldı (bkz. 'Dayanak bulunamadı' kayıtları).",
+     "origin": "guard"
+    }
+   ],
+   "watch_items": [
+    "Tüketici elektroniği sektöründeki rekabet durumu",
+    "Apple Inc.'nin ürün stratejisi değişiklikleri"
+   ]
+  }
+ }
+}

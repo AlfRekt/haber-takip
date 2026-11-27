@@ -25,11 +25,42 @@ def get_db():
         db.close()
 
 
+_NEW_COLUMNS = {
+    "source_articles": [
+        ("title", "VARCHAR(500)"),
+        ("provider", "VARCHAR(40)"),
+        ("external_id", "VARCHAR(300)"),
+        ("published_at_estimated", "BOOLEAN NOT NULL DEFAULT 0"),
+        ("url_is_identity", "BOOLEAN NOT NULL DEFAULT 1"),
+        ("attached_by_rule", "BOOLEAN NOT NULL DEFAULT 0"),
+    ],
+    "events": [
+        ("kind", "VARCHAR(20) NOT NULL DEFAULT 'event'"),
+        ("classification_note", "VARCHAR(400)"),
+    ],
+}
+
+# events.kind ilk kez eklendiğinde mevcut CANLI kayıtlar türüne göre bir kez sınıflandırılır (demo dokunulmaz).
+_KIND_BACKFILL = [
+    "UPDATE events SET kind='document', importance_score=0, score_factors='[]' "
+    "WHERE is_demo=0 AND event_type IN ('periodic_report','foreign_issuer_report')",
+    "UPDATE events SET kind='indicator', importance_score=0, score_factors='[]' "
+    "WHERE is_demo=0 AND event_type='energy_data'",
+]
+
+
 def ensure_columns(eng) -> None:
-    """Alembic gelene kadar: M1'de oluşmuş SQLite dosyasına yeni nullable kolonları ekler."""
+    """Alembic gelene kadar: eski SQLite dosyalarına sonradan eklenen kolonları ekler (idempotent,
+    mevcut veriyi silmez)."""
     insp = inspect(eng)
-    if "source_articles" in insp.get_table_names():
-        cols = {c["name"] for c in insp.get_columns("source_articles")}
-        if "title" not in cols:
-            with eng.begin() as conn:
-                conn.execute(text("ALTER TABLE source_articles ADD COLUMN title VARCHAR(500)"))
+    for table, columns in _NEW_COLUMNS.items():
+        if table not in insp.get_table_names():
+            continue
+        existing = {c["name"] for c in insp.get_columns(table)}
+        with eng.begin() as conn:
+            for name, ddl in columns:
+                if name not in existing:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
+                    if (table, name) == ("events", "kind"):
+                        for stmt in _KIND_BACKFILL:
+                            conn.execute(text(stmt))

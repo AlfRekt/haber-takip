@@ -34,10 +34,16 @@ class Event(Base):
     verification_status: Mapped[str] = mapped_column(String(40), default="unverified")
     verification_reason: Mapped[str] = mapped_column(Text, default="")
     is_demo: Mapped[bool] = mapped_column(default=False)
+    # M2.6: event | document | indicator. Liste/rapor varsayılanı yalnızca 'event'.
+    kind: Mapped[str] = mapped_column(String(20), default="event")
+    # M3.2: başlık sınıflandırmasının GEREKÇESİ (kural kimliği: açıklama | sınıflandırılmama nedeni); yoksa None
+    classification_note: Mapped[str | None] = mapped_column(String(400), nullable=True)
 
     sources: Mapped[list["SourceArticle"]] = relationship(
         back_populates="event", cascade="all, delete-orphan", order_by="SourceArticle.published_at"
     )
+    # M2.7: gösterge olaylarının (kind=indicator) seri/dönem gözlemi; yoksa None
+    observation: Mapped["IndicatorObservation | None"] = relationship(back_populates="event", uselist=False)
 
 
 class SourceArticle(Base):
@@ -56,6 +62,16 @@ class SourceArticle(Base):
     claim: Mapped[str | None] = mapped_column(Text, nullable=True)  # kaynağın öne sürdüğü iddia
     contradicts: Mapped[bool] = mapped_column(default=False)
     is_demo: Mapped[bool] = mapped_column(default=False)
+    # M2.5: canlı kaynak izi
+    provider: Mapped[str | None] = mapped_column(String(40), nullable=True)  # sec_edgar | eia | alpha_vantage | gdelt
+    external_id: Mapped[str | None] = mapped_column(String(300), nullable=True)  # sağlayıcının kayıt kimliği
+    # Sağlayıcı gerçek yayın zamanını vermiyorsa True (published_at yerine alınma/ilk görülme zamanı konur)
+    published_at_estimated: Mapped[bool] = mapped_column(default=False)
+    # False: URL tek başına kimlik değildir (ör. EIA'da tüm veri noktaları aynı sayfaya bağlanır)
+    url_is_identity: Mapped[bool] = mapped_column(default=True)
+    # M2.6: True ise bu kaynak olaya kural eşleşmesiyle (şirket/tür/tarih) sonradan eklenmiştir;
+    # eşleşme, kaynağın diğer kaynakların iddialarını doğruladığı anlamına gelmez.
+    attached_by_rule: Mapped[bool] = mapped_column(default=False)
 
     event: Mapped[Event] = relationship(back_populates="sources")
 
@@ -73,4 +89,112 @@ class MergeSuggestion(Base):
     event_id: Mapped[int] = mapped_column(ForeignKey("events.id"), index=True)  # makalenin açtığı olay
     other_event_id: Mapped[int] = mapped_column(ForeignKey("events.id"), index=True)  # olası eşleşme
     reasons: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class RawRecord(Base):
+    """Sağlayıcıdan alınan HAM kayıt (normalize edilmemiş). (provider, provider_id) tekildir."""
+
+    __tablename__ = "raw_records"
+    __table_args__ = (UniqueConstraint("provider", "provider_id", name="uq_raw_provider_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    provider: Mapped[str] = mapped_column(String(40), index=True)
+    provider_id: Mapped[str] = mapped_column(String(300))
+    fetched_at: Mapped[datetime] = mapped_column(DateTime)
+    payload: Mapped[dict] = mapped_column(JSON)
+    normalized: Mapped[bool] = mapped_column(default=False)  # False: normalize edilemedi/atlandı
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+
+
+class IngestionRun(Base):
+    __tablename__ = "ingestion_runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    provider: Mapped[str] = mapped_column(String(40), index=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime)
+    finished_at: Mapped[datetime] = mapped_column(DateTime)
+    status: Mapped[str] = mapped_column(String(30))  # ok | disabled | skipped_recent | error | rate_limited | quota_exceeded | auth_error | unavailable
+    fetched: Mapped[int] = mapped_column(default=0)
+    new_raw: Mapped[int] = mapped_column(default=0)
+    attached: Mapped[int] = mapped_column(default=0)
+    new_events: Mapped[int] = mapped_column(default=0)
+    duplicates: Mapped[int] = mapped_column(default=0)
+    skipped: Mapped[int] = mapped_column(default=0)
+    message: Mapped[str] = mapped_column(String(500), default="")
+
+
+class IndicatorObservation(Base):
+    """Bir göstergenin (seri) bir veri dönemindeki GÜNCEL değeri ve izleme bilgisi (M2.7).
+
+    Kaynaktan geldiği biçimde saklanır: `value_text` kaynak metnidir (ör. "424134"), `units` kaynak birimidir.
+    Geçmiş değerler `IndicatorRevision`'da durur; burası yalnızca "şu an kaynak ne diyor" özetidir.
+    """
+
+    __tablename__ = "indicator_observations"
+    __table_args__ = (UniqueConstraint("provider", "series_id", "period", name="uq_observation_series_period"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    provider: Mapped[str] = mapped_column(String(40), index=True)
+    series_id: Mapped[str] = mapped_column(String(80))
+    period: Mapped[datetime] = mapped_column(DateTime)  # veri dönemi (yalnızca tarih; UTC gece yarısı)
+    value_text: Mapped[str] = mapped_column(String(60))  # güncel kaynak değeri (metin)
+    units: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    description: Mapped[str | None] = mapped_column(String(300), nullable=True)  # kaynağın seri adı
+    source_ref: Mapped[str | None] = mapped_column(String(400), nullable=True)  # resmî API referansı (ANAHTARSIZ)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime)  # değer uygulamaya ilk ne zaman ulaştı
+    last_checked_at: Mapped[datetime] = mapped_column(DateTime)  # seri+dönem en son ne zaman başarıyla kontrol edildi
+    last_changed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)  # son revizyon tespit zamanı
+    # Kalıcı durum: "ok" | "unit_changed" (geçmişte birim değişti: eski/yeni değerler doğrudan karşılaştırılamaz)
+    data_quality: Mapped[str] = mapped_column(String(30), default="ok")
+    # Geçici sorun (son kontrolde): "unit_missing" | "invalid_value" | None
+    last_check_issue: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    event_id: Mapped[int | None] = mapped_column(ForeignKey("events.id"), nullable=True, index=True)
+
+    event: Mapped["Event | None"] = relationship(back_populates="observation")
+    revisions: Mapped[list["IndicatorRevision"]] = relationship(
+        back_populates="observation", cascade="all, delete-orphan", order_by="IndicatorRevision.seq"
+    )
+
+
+class IndicatorRevision(Base):
+    """Bir gözlemin değer/birim geçmişi. seq=0 İLK alınan değerdir; sonrakiler revizyondur. Silinmez, ezilmez."""
+
+    __tablename__ = "indicator_revisions"
+    __table_args__ = (UniqueConstraint("observation_id", "seq", name="uq_revision_seq"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    observation_id: Mapped[int] = mapped_column(ForeignKey("indicator_observations.id"), index=True)
+    seq: Mapped[int] = mapped_column()
+    value_text: Mapped[str] = mapped_column(String(60))  # bu revizyondaki kaynak değeri (metin)
+    units: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    detected_at: Mapped[datetime] = mapped_column(DateTime)  # TESPİT zamanı (kaynağın yayın tarihi DEĞİLDİR)
+    previous_value_text: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    previous_units: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    change_kind: Mapped[str] = mapped_column(String(20))  # initial | value | unit | value_and_unit
+    # TÜRETİLMİŞ (kaynak alanı değil): yeni − eski, yalnızca birim aynıysa; aksi hâlde None
+    difference_text: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    data_quality: Mapped[str] = mapped_column(String(30), default="ok")  # ok | unit_changed
+
+    observation: Mapped[IndicatorObservation] = relationship(back_populates="revisions")
+
+
+class EventAnalysisRow(Base):
+    """M3.3: önbellekli olay analizi. Anahtar: (event_id, input_hash); hash olay/kaynak içeriğini + sağlayıcı/model/sürümleri
+    kapsar → kaynaklar veya sürüm değişirse YENİ satır oluşur, eski analiz geçmiş olarak korunur. Aynı girdi için model
+    yeniden çağrılmaz."""
+    __tablename__ = "event_analyses"
+    __table_args__ = (UniqueConstraint("event_id", "input_hash", name="uq_event_analysis_input"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    event_id: Mapped[int] = mapped_column(ForeignKey("events.id"), index=True)
+    input_hash: Mapped[str] = mapped_column(String(64))
+    provider: Mapped[str] = mapped_column(String(40))
+    model: Mapped[str] = mapped_column(String(80))
+    prompt_version: Mapped[str] = mapped_column(String(40))
+    schema_version: Mapped[str] = mapped_column(String(10))
+    is_demo: Mapped[bool] = mapped_column(default=True)
+    support_level: Mapped[str] = mapped_column(String(20))
+    source_ids: Mapped[list] = mapped_column(JSON, default=list)
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)  # {sources, content, support_reason, dropped_statements, excluded_sources}
     created_at: Mapped[datetime] = mapped_column(DateTime)

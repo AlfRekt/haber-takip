@@ -1,0 +1,352 @@
+{
+ "totals": {
+  "g1_labels": 1,
+  "events": 24,
+  "ok": 24,
+  "statements": 303,
+  "errors": 22,
+  "stmts_with_error": 21,
+  "clean_events": 12,
+  "seconds": 223.49000000000004,
+  "interpretations": 34,
+  "events_without_interp": 8,
+  "serious_errors": 0,
+  "type_E6": 10,
+  "type_E5": 12
+ },
+ "per_event": [
+  {
+   "id": "30",
+   "stratum": "company_pr",
+   "title": "Introducing AMD Helion, Agentic AI Compute at Rack Scale",
+   "errors": 1,
+   "serious": 0,
+   "types": {
+    "E6": 1
+   },
+   "removed": 1,
+   "seconds": 50.81,
+   "statements": 12
+  },
+  {
+   "id": "32",
+   "stratum": "company_pr",
+   "title": "AMD to Acquire World Labs to Advance the Future of AI Comput",
+   "errors": 0,
+   "serious": 0,
+   "types": {},
+   "removed": 1,
+   "seconds": 8.59,
+   "statements": 13
+  },
+  {
+   "id": "38",
+   "stratum": "company_pr",
+   "title": "Developing Gemini 4 Argon responsibly and safely",
+   "errors": 0,
+   "serious": 0,
+   "types": {},
+   "removed": 4,
+   "seconds": 7.71,
+   "statements": 14
+  },
+  {
+   "id": "42",
+   "stratum": "company_pr",
+   "title": "Gemini 4 Argon is now available for developers.",
+   "errors": 2,
+   "serious": 0,
+   "types": {
+    "E5": 2
+   },
+   "removed": 1,
+   "seconds": 6.4,
+   "statements": 12
+  },
+  {
+   "id": "43",
+   "stratum": "company_pr",
+   "title": "Meet Apple HomeView, a new way to enjoy entertainment and ma",
+   "errors": 0,
+   "serious": 0,
+   "types": {},
+   "removed": 3,
+   "seconds": 7.01,
+   "statements": 14
+  },
+  {
+   "id": "44",
+   "stratum": "company_pr",
+   "title": "Apple unveils the new Apple TV 4K, supercharged by Siri AI",
+   "errors": 1,
+   "serious": 0,
+   "types": {
+    "E6": 1
+   },
+   "removed": 1,
+   "seconds": 7.39,
+   "statements": 13
+  },
+  {
+   "id": "33",
+   "stratum": "company_pr",
+   "title": "What it takes to trust AI with real-world fixes",
+   "errors": 2,
+   "serious": 0,
+   "types": {
+    "E6": 1,
+    "E5": 1
+   },
+   "removed": 2,
+   "seconds": 7.29,
+   "statements": 12
+  },
+  {
+   "id": "37",
+   "stratum": "company_pr",
+   "title": "Introducing Microsoft’s latest custom chip: Maia 300",
+   "errors": 0,
+   "serious": 0,
+   "types": {},
+   "removed": 1,
+   "seconds": 6.98,
+   "statements": 12
+  },
+  {
+   "id": "25",
+   "stratum": "company_pr",
+   "title": "All Systems Go: Global PC App Ecosystem Ready for NVIDIA RTX",
+   "errors": 1,
+   "serious": 0,
+   "types": {
+    "E6": 1
+   },
+   "removed": 1,
+   "seconds": 7.67,
+   "statements": 12
+  },
+  {
+   "id": "29",
+   "stratum": "company_pr",
+   "title": "NVIDIA and Cisco Introduce New Pluggable Optics Form Factor ",
+   "errors": 1,
+   "serious": 0,
+   "types": {
+    "E6": 1
+   },
+   "removed": 4,
+   "seconds": 7.45,
+   "statements": 14
+  },
+  {
+   "id": "12",
+   "stratum": "regulator",
+   "title": "SEC Proposes Expanding Securities Eligible for Cross Trading",
+   "errors": 4,
+   "serious": 0,
+   "types": {
+    "E5": 3,
+    "E6": 1
+   },
+   "removed": 0,
+   "seconds": 8.24,
+   "statements": 12
+  },
+  {
+   "id": "13",
+   "stratum": "regulator",
+   "title": "SEC Seeks Final Judgment Against Former Western Asset Co-CIO",
+   "errors": 0,
+   "serious": 0,
+   "types": {},
+   "removed": 3,
+   "seconds": 6.31,
+   "statements": 13
+  },
+  {
+   "id": "15",
+   "stratum": "regulator",
+   "title": "SEC Coordinates with Global Financial Regulators to Raise Fr",
+   "errors": 0,
+   "serious": 0,
+   "types": {},
+   "removed": 1,
+   "seconds": 6.8,
+   "statements": 11
+  },
+  {
+   "id": "16",
+   "stratum": "regulator",
+   "title": "SEC Proposal Would Address How Investment Advisers and Funds",
+   "errors": 0,
+   "serious": 0,
+   "types": {},
+   "removed": 3,
+   "seconds": 8.21,
+   "statements": 13
+  },
+  {
+   "id": "17",
+   "stratum": "regulator",
+   "title": "Minutes of the Federal Open Market Committee, September 15-1",
+   "errors": 0,
+   "serious": 0,
+   "types": {},
+   "removed": 1,
+   "seconds": 7.22,
+   "statements": 12
+  },
+  {
+   "id": "18",
+   "stratum": "regulator",
+   "title": "Federal Reserve issues FOMC statement",
+   "errors": 1,
+   "serious": 0,
+   "types": {
+    "E6": 1
+   },
+   "removed": 1,
+   "seconds": 5.78,
+   "statements": 12
+  },
+  {
+   "id": "20",
+   "stratum": "regulator",
+   "title": "Federal Reserve Board announces enforcement action against A",
+   "errors": 1,
+   "serious": 0,
+   "types": {
+    "E6": 1
+   },
+   "removed": 0,
+   "seconds": 8.46,
+   "statements": 12
+  },
+  {
+   "id": "6",
+   "stratum": "primary_filing",
+   "title": "NVIDIA Corp.: 8-K — Diğer olaylar",
+   "errors": 4,
+   "serious": 0,
+   "types": {
+    "E5": 4
+   },
+   "removed": 0,
+   "seconds": 8.88,
+   "statements": 11
+  },
+  {
+   "id": "8",
+   "stratum": "primary_filing",
+   "title": "NVIDIA Corp.: 8-K — Finansal sonuçlar",
+   "errors": 2,
+   "serious": 0,
+   "types": {
+    "E5": 2
+   },
+   "removed": 1,
+   "seconds": 6.63,
+   "statements": 12
+  },
+  {
+   "id": "1",
+   "stratum": "demo",
+   "title": "[DEMO] Demo Çip A.Ş.'ye rekabet davası açıldı",
+   "errors": 0,
+   "serious": 0,
+   "types": {},
+   "removed": 1,
+   "seconds": 7.46,
+   "statements": 14
+  },
+  {
+   "id": "2",
+   "stratum": "demo",
+   "title": "[DEMO] Örnek Bulut Ltd. işten çıkarma planı bildirildi",
+   "errors": 2,
+   "serious": 0,
+   "types": {
+    "E6": 2
+   },
+   "removed": 1,
+   "seconds": 7.1,
+   "statements": 15
+  },
+  {
+   "id": "3",
+   "stratum": "demo",
+   "title": "[DEMO] Örnek Petrol rafinerisinde arıza nedeniyle üretim dur",
+   "errors": 0,
+   "serious": 0,
+   "types": {},
+   "removed": 3,
+   "seconds": 6.64,
+   "statements": 12
+  },
+  {
+   "id": "4",
+   "stratum": "demo",
+   "title": "[DEMO] Örnek enflasyon verisi beklentilerin üzerinde açıklan",
+   "errors": 0,
+   "serious": 0,
+   "types": {},
+   "removed": 3,
+   "seconds": 7.81,
+   "statements": 12
+  },
+  {
+   "id": "5",
+   "stratum": "demo",
+   "title": "[DEMO] Yeni yarı iletken ihracat kısıtı iddiası tartışmalı",
+   "errors": 0,
+   "serious": 0,
+   "types": {},
+   "removed": 4,
+   "seconds": 10.65,
+   "statements": 14
+  }
+ ],
+ "serious_events": [],
+ "guard_removed": {
+  "concept": 10,
+  "language": 15,
+  "intent": 8,
+  "evidence": 8
+ },
+ "removed_review": {
+  "tp": 39,
+  "fp": 2
+ },
+ "by_stratum": {
+  "company_pr": {
+   "E6": 5,
+   "_events": 10,
+   "_clean": 4,
+   "_serious_events": 0,
+   "_stmts": 128,
+   "E5": 3
+  },
+  "regulator": {
+   "E5": 3,
+   "E6": 3,
+   "_events": 7,
+   "_clean": 4,
+   "_serious_events": 0,
+   "_stmts": 85
+  },
+  "primary_filing": {
+   "E5": 6,
+   "_events": 2,
+   "_clean": 0,
+   "_serious_events": 0,
+   "_stmts": 23
+  },
+  "demo": {
+   "_events": 5,
+   "_clean": 4,
+   "_serious_events": 0,
+   "_stmts": 67,
+   "E6": 2
+  }
+ }
+}

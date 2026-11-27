@@ -1,0 +1,16 @@
+{
+  "note": "HELD-OUT (n=8): M3.6 kümesinde OLMAYAN gerçek olaylar; seçim sonuca bakılmadan (id sırasıyla her ikinci görülmemiş gerçek olay). Düzeltmeler bu olaylara bakılarak YAPILMADI. Tek incelemeci: Claude (model); bağımsız insan değil. Hedef hesaplamasına DAHİL DEĞİL, yalnızca genelleme göstergesi.",
+  "events": [19, 22, 24, 27, 34, 36, 40, 45],
+  "model_statements_survived": {"interpretations": 5, "watch_item_groups": 8},
+  "errors": [
+    {"event": 22, "stmt": "I1", "type": "E4", "note": "'bankacılık sektöründe uygunluk standartlarını artırmaya yönelik olabilir': kaynakta olmayan amaç/niyet çıkarımı (çekinceli ama dayanaksız); 'yönelik' amaç kalıbı niyet denetiminde yok → geçti"},
+    {"event": 34, "stmt": "I1", "type": "E6", "note": "'etkilenir olabilir' bozuk"},
+    {"event": 34, "stmt": "W", "type": "E6", "note": "'nasıl değişir olabilir' ×3 bozuk"}
+  ],
+  "guard_removed": 22,
+  "guard_false_positives": [
+    {"event": 27, "n": 4, "note": "'Fransa' ('France’s' başlığındaki ülke adının Türkçesi) kaynakta olmayan özel isim sanıldı → doğru ifadeler (3 yorum + 1 izleme maddesi) çıkarıldı; olayda hiç yorum kalmadı"},
+    {"event": 45, "n": 1, "note": "izleme maddesi 'satış performansı' (sales performance) — ürün performansı kavramı sanıldı"}
+  ],
+  "events_without_any_surviving_interpretation": [24, 27, 36, 40, 45]
+}

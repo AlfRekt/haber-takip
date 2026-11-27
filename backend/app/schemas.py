@@ -9,13 +9,56 @@ class SourceOut(BaseModel):
     url: str
     title: str | None = None
     publisher: str
-    published_at: datetime
+    # None: kaynak gerçek yayın zamanını vermiyor (EIA) veya saklanan zaman yayın değil (GDELT ilk görülme)
+    published_at: datetime | None = None
+    first_seen_at: datetime | None = None
     ingested_at: datetime
     source_type: str
     wire_origin: str | None
     claim: str | None
     contradicts: bool
     is_demo: bool
+    provider: str | None = None
+    published_at_estimated: bool = False  # True: published_at gerçek yayın zamanı değil (alınma/ilk görülme)
+
+
+class RevisionOut(BaseModel):
+    seq: int  # 0 = ilk alınan değer
+    detected_at: datetime  # TESPİT zamanı; kaynağın revizyon yayın tarihi DEĞİLDİR
+    value: str  # kaynak metni
+    units: str | None
+    previous_value: str | None
+    previous_units: str | None
+    change_kind: str  # initial | value | unit | value_and_unit
+    difference: str | None  # TÜRETİLMİŞ (yeni − eski); yalnızca birim aynıysa
+    data_quality: str  # ok | unit_changed
+
+
+class DerivedChange(BaseModel):
+    """Uygulamanın hesapladığı haftalık değişim (kaynak alanı DEĞİL); iki dönemin GÜNCEL değerleriyle."""
+
+    value: str
+    units: str
+    vs_period: datetime
+    formula: str
+
+
+class ObservationOut(BaseModel):
+    series_id: str
+    period: datetime
+    units: str | None  # güncel kaynak birimi
+    current_value: str  # güncel kaynak değeri (metin)
+    first_value: str  # ilk alınan değer (metin)
+    first_units: str | None
+    first_seen_at: datetime
+    last_checked_at: datetime
+    last_changed_at: datetime | None
+    data_quality: str  # ok | unit_changed
+    last_check_issue: str | None  # unit_missing | invalid_value | None
+    revision_count: int  # ilk değer hariç
+    source_ref: str | None  # resmî API referansı (anahtarsız)
+    revisions: list[RevisionOut]
+    derived_weekly_change: DerivedChange | None = None
 
 
 class ScoreFactor(BaseModel):
@@ -34,7 +77,13 @@ class EventSummary(BaseModel):
     category: str
     event_type: str
     event_date: datetime
-    published_at: datetime
+    # "date": kaynakta yalnızca tarih var (saat gösterme); "datetime": zaman damgası var
+    event_date_precision: str = "datetime"
+    # En erken GERÇEK yayın zamanı; hiçbir kaynak yayın zamanı vermiyorsa None (alınma zamanı yayın sayılmaz)
+    published_at: datetime | None = None
+    # M4: olaya bağlı kaynakların `ingested_at` değerlerinin EN YENİSİ ("Kaynağın son alınma zamanı"). Yayın tarihi DEĞİLDİR, olay tarihi DEĞİLDİR;
+    # kaynakta alınma zamanı yoksa (kaynak yok) None — tahmin edilmez.
+    source_last_ingested_at: datetime | None = None
     companies: list[str]
     sectors: list[str]
     countries: list[str]
@@ -42,6 +91,10 @@ class EventSummary(BaseModel):
     verification_status: str
     source_count: int
     is_demo: bool
+    kind: str = "event"  # event | document | indicator
+    revision_count: int = 0  # M2.7: gösterge değeri kaç kez revize edildi (ilk alınan hariç)
+    topic: str = "unclassified"  # M3.2: konu kodu (olay türünden türetilir; kategori ≠ önem puanı)
+    topic_label: str = "Sınıflandırılmamış"
 
 
 class EventDetail(EventSummary):
@@ -49,7 +102,20 @@ class EventDetail(EventSummary):
     market_impact: str
     score_factors: list[ScoreFactor]
     verification_reason: str
+    # "document": kayıt resmî belgenin kendisi | "claim": haber iddiaları (belge varlığı iddiayı doğrulamaz)
+    verification_scope: str = "claim"
+    has_primary_document: bool = False
+    observation: ObservationOut | None = None  # M2.7: gösterge gözlemi + revizyon geçmişi
+    classification_note: str | None = None  # M3.2: sınıflandırma gerekçesi (veya sınıflandırılmama nedeni)
+    related_suggestions: list["RelatedSuggestion"] = []  # M3.2: ilişkilendirme ÖNERİLERİ (birleştirilmedi)
     sources: list[SourceOut]
+
+
+class RelatedSuggestion(BaseModel):
+    event_id: int
+    title: str
+    source_types: list[str]
+    reasons: list[str]
 
 
 class WeeklyReport(BaseModel):
@@ -67,3 +133,28 @@ class MergeSuggestionOut(BaseModel):
     other_event_id: int
     reasons: list[str]
     created_at: datetime
+
+
+class RunOut(BaseModel):
+    status: str
+    started_at: datetime
+    finished_at: datetime
+    fetched: int
+    new_raw: int
+    attached: int
+    new_events: int
+    duplicates: int
+    skipped: int
+    message: str
+
+
+class SourceStatus(BaseModel):
+    """Anahtar/kimlik bilgisi İÇERMEZ; yalnızca yapılandırılmış olup olmadığı."""
+
+    name: str
+    display_name: str
+    configured: bool
+    config_hint: str | None  # yalnızca yapılandırılmamışsa
+    terms_url: str
+    min_run_interval_minutes: int
+    last_run: RunOut | None

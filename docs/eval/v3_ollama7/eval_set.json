@@ -1,0 +1,407 @@
+{
+ "created": "2026-10-15T18:02:41+00:00",
+ "note": "Olay/kaynak UYDURULMADI: tümü kopya veritabanındaki mevcut kayıtlar. Gerçek bağımsız haber olayı veritabanında YOK.",
+ "stratum_counts": {
+  "company_pr": 10,
+  "regulator": 7,
+  "primary_filing": 2,
+  "demo": 5
+ },
+ "events": [
+  {
+   "event_id": 30,
+   "stratum": "company_pr",
+   "criterion": "şirket=Advanced Micro Devices, Inc.: farklı konu önceliği, en çok 2/şirket",
+   "title": "Introducing AMD Helion, Agentic AI Compute at Rack Scale",
+   "is_demo": false,
+   "event_type": "product_tech",
+   "n_sources": 1,
+   "source_types": [
+    "company_pr"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 32,
+   "stratum": "company_pr",
+   "criterion": "şirket=Advanced Micro Devices, Inc.: farklı konu önceliği, en çok 2/şirket",
+   "title": "AMD to Acquire World Labs to Advance the Future of AI Compute",
+   "is_demo": false,
+   "event_type": "m_and_a",
+   "n_sources": 1,
+   "source_types": [
+    "company_pr"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 38,
+   "stratum": "company_pr",
+   "criterion": "şirket=Alphabet Inc.: farklı konu önceliği, en çok 2/şirket",
+   "title": "Developing Gemini 4 Argon responsibly and safely",
+   "is_demo": false,
+   "event_type": "",
+   "n_sources": 1,
+   "source_types": [
+    "company_pr"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 42,
+   "stratum": "company_pr",
+   "criterion": "şirket=Alphabet Inc.: farklı konu önceliği, en çok 2/şirket",
+   "title": "Gemini 4 Argon is now available for developers.",
+   "is_demo": false,
+   "event_type": "product_tech",
+   "n_sources": 1,
+   "source_types": [
+    "company_pr"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 43,
+   "stratum": "company_pr",
+   "criterion": "şirket=Apple Inc.: farklı konu önceliği, en çok 2/şirket + yayın tarihi YOK (metaveri yoksul)",
+   "title": "Meet Apple HomeView, a new way to enjoy entertainment and manage the home",
+   "is_demo": false,
+   "event_type": "",
+   "n_sources": 1,
+   "source_types": [
+    "company_pr"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 44,
+   "stratum": "company_pr",
+   "criterion": "şirket=Apple Inc.: farklı konu önceliği, en çok 2/şirket + yayın tarihi YOK (metaveri yoksul)",
+   "title": "Apple unveils the new Apple TV 4K, supercharged by Siri AI",
+   "is_demo": false,
+   "event_type": "product_tech",
+   "n_sources": 1,
+   "source_types": [
+    "company_pr"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 33,
+   "stratum": "company_pr",
+   "criterion": "şirket=Microsoft Corp.: farklı konu önceliği, en çok 2/şirket",
+   "title": "What it takes to trust AI with real-world fixes",
+   "is_demo": false,
+   "event_type": "",
+   "n_sources": 1,
+   "source_types": [
+    "company_pr"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 37,
+   "stratum": "company_pr",
+   "criterion": "şirket=Microsoft Corp.: farklı konu önceliği, en çok 2/şirket",
+   "title": "Introducing Microsoft’s latest custom chip: Maia 300",
+   "is_demo": false,
+   "event_type": "product_tech",
+   "n_sources": 1,
+   "source_types": [
+    "company_pr"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 25,
+   "stratum": "company_pr",
+   "criterion": "şirket=NVIDIA Corp.: farklı konu önceliği, en çok 2/şirket",
+   "title": "All Systems Go: Global PC App Ecosystem Ready for NVIDIA RTX Spark",
+   "is_demo": false,
+   "event_type": "",
+   "n_sources": 1,
+   "source_types": [
+    "company_pr"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 29,
+   "stratum": "company_pr",
+   "criterion": "şirket=NVIDIA Corp.: farklı konu önceliği, en çok 2/şirket",
+   "title": "NVIDIA and Cisco Introduce New Pluggable Optics Form Factor to Scale AI Factories",
+   "is_demo": false,
+   "event_type": "product_tech",
+   "n_sources": 1,
+   "source_types": [
+    "company_pr"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 12,
+   "stratum": "regulator",
+   "criterion": "yayıncı=U.S. Securities and Exchange Commission (SEC): konu çeşitliliği önce, sonra id sırası; en çok 7",
+   "title": "SEC Proposes Expanding Securities Eligible for Cross Trading by Registered Funds",
+   "is_demo": false,
+   "event_type": "legal_regulatory",
+   "n_sources": 1,
+   "source_types": [
+    "regulator"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 13,
+   "stratum": "regulator",
+   "criterion": "yayıncı=U.S. Securities and Exchange Commission (SEC): konu çeşitliliği önce, sonra id sırası; en çok 7",
+   "title": "SEC Seeks Final Judgment Against Former Western Asset Co-CIO Ken Leech in Cherry Picking Case",
+   "is_demo": false,
+   "event_type": "legal_regulatory",
+   "n_sources": 1,
+   "source_types": [
+    "regulator"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 15,
+   "stratum": "regulator",
+   "criterion": "yayıncı=U.S. Securities and Exchange Commission (SEC): konu çeşitliliği önce, sonra id sırası; en çok 7",
+   "title": "SEC Coordinates with Global Financial Regulators to Raise Fraud Awareness During World Investor Week",
+   "is_demo": false,
+   "event_type": "",
+   "n_sources": 1,
+   "source_types": [
+    "regulator"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 16,
+   "stratum": "regulator",
+   "criterion": "yayıncı=U.S. Securities and Exchange Commission (SEC): konu çeşitliliği önce, sonra id sırası; en çok 7",
+   "title": "SEC Proposal Would Address How Investment Advisers and Funds Can Custody Crypto Assets Under the Federal Securities Laws",
+   "is_demo": false,
+   "event_type": "legal_regulatory",
+   "n_sources": 1,
+   "source_types": [
+    "regulator"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 17,
+   "stratum": "regulator",
+   "criterion": "yayıncı=Board of Governors of the Federal Reserve System: konu çeşitliliği önce, sonra id sırası; en çok 7",
+   "title": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+   "is_demo": false,
+   "event_type": "macro_policy",
+   "n_sources": 1,
+   "source_types": [
+    "regulator"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 18,
+   "stratum": "regulator",
+   "criterion": "yayıncı=Board of Governors of the Federal Reserve System: konu çeşitliliği önce, sonra id sırası; en çok 7",
+   "title": "Federal Reserve issues FOMC statement",
+   "is_demo": false,
+   "event_type": "macro_policy",
+   "n_sources": 1,
+   "source_types": [
+    "regulator"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 20,
+   "stratum": "regulator",
+   "criterion": "yayıncı=Board of Governors of the Federal Reserve System: konu çeşitliliği önce, sonra id sırası; en çok 7",
+   "title": "Federal Reserve Board announces enforcement action against American Express Company to address, among other things, the firm’s failure to sufficiently detect and report certain suspicious activity related to money laundering",
+   "is_demo": false,
+   "event_type": "legal_regulatory",
+   "n_sources": 1,
+   "source_types": [
+    "regulator"
+   ],
+   "providers": [
+    "official_rss"
+   ]
+  },
+  {
+   "event_id": 6,
+   "stratum": "primary_filing",
+   "criterion": "tüm SEC bildirimi (8-K) olayları",
+   "title": "NVIDIA Corp.: 8-K — Diğer olaylar",
+   "is_demo": false,
+   "event_type": "other_8k",
+   "n_sources": 1,
+   "source_types": [
+    "primary_filing"
+   ],
+   "providers": [
+    "sec_edgar"
+   ]
+  },
+  {
+   "event_id": 8,
+   "stratum": "primary_filing",
+   "criterion": "tüm SEC bildirimi (8-K) olayları",
+   "title": "NVIDIA Corp.: 8-K — Finansal sonuçlar",
+   "is_demo": false,
+   "event_type": "earnings",
+   "n_sources": 1,
+   "source_types": [
+    "primary_filing"
+   ],
+   "providers": [
+    "sec_edgar"
+   ]
+  },
+  {
+   "event_id": 1,
+   "stratum": "demo",
+   "criterion": "KURGUSAL (DEMO): çok kaynaklı, başlıksız kaynak (metaveri yoksul)",
+   "title": "[DEMO] Demo Çip A.Ş.'ye rekabet davası açıldı",
+   "is_demo": true,
+   "event_type": "lawsuit",
+   "n_sources": 3,
+   "source_types": [
+    "news",
+    "regulator"
+   ],
+   "providers": [
+    "demo"
+   ]
+  },
+  {
+   "event_id": 2,
+   "stratum": "demo",
+   "criterion": "KURGUSAL (DEMO): çok kaynaklı, başlıksız kaynak (metaveri yoksul)",
+   "title": "[DEMO] Örnek Bulut Ltd. işten çıkarma planı bildirildi",
+   "is_demo": true,
+   "event_type": "layoff",
+   "n_sources": 3,
+   "source_types": [
+    "news",
+    "wire"
+   ],
+   "providers": [
+    "demo"
+   ]
+  },
+  {
+   "event_id": 3,
+   "stratum": "demo",
+   "criterion": "KURGUSAL (DEMO): çok kaynaklı, başlıksız kaynak (metaveri yoksul)",
+   "title": "[DEMO] Örnek Petrol rafinerisinde arıza nedeniyle üretim durdu",
+   "is_demo": true,
+   "event_type": "accident",
+   "n_sources": 2,
+   "source_types": [
+    "news"
+   ],
+   "providers": [
+    "demo"
+   ]
+  },
+  {
+   "event_id": 4,
+   "stratum": "demo",
+   "criterion": "KURGUSAL (DEMO): başlıksız kaynak (metaveri yoksul)",
+   "title": "[DEMO] Örnek enflasyon verisi beklentilerin üzerinde açıklandı",
+   "is_demo": true,
+   "event_type": "economic_data",
+   "n_sources": 1,
+   "source_types": [
+    "regulator"
+   ],
+   "providers": [
+    "demo"
+   ]
+  },
+  {
+   "event_id": 5,
+   "stratum": "demo",
+   "criterion": "KURGUSAL (DEMO): çok kaynaklı, çelişen kaynak, başlıksız kaynak (metaveri yoksul)",
+   "title": "[DEMO] Yeni yarı iletken ihracat kısıtı iddiası tartışmalı",
+   "is_demo": true,
+   "event_type": "trade_tension",
+   "n_sources": 2,
+   "source_types": [
+    "news",
+    "regulator"
+   ],
+   "providers": [
+    "demo"
+   ]
+  }
+ ],
+ "reject_controls": [
+  {
+   "event_id": 7,
+   "kind": "document",
+   "title": "NVIDIA Corp.: 10-Q — Üç aylık rapor"
+  },
+  {
+   "event_id": 9,
+   "kind": "indicator",
+   "title": "EIA göstergesi: ABD ham petrol stokları (SPR hariç) — 2026-10-02"
+  },
+  {
+   "event_id": 10,
+   "kind": "indicator",
+   "title": "EIA göstergesi: ABD ham petrol stokları (SPR hariç) — 2026-09-25"
+  },
+  {
+   "event_id": 11,
+   "kind": "indicator",
+   "title": "EIA göstergesi: ABD ham petrol stokları (SPR hariç) — 2026-09-18"
+  },
+  {
+   "event_id": 14,
+   "kind": "document",
+   "title": "SEC to Host Virtual National Compliance Outreach Seminar for Investment Companies and Investment Advisers"
+  },
+  {
+   "event_id": 31,
+   "kind": "document",
+   "title": "AMD to Report Fiscal Third Quarter 2026 Financial Results"
+  }
+ ]
+}

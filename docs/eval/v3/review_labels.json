@@ -1,0 +1,1057 @@
+{
+ "reviewer": "Claude (model). BAĞIMSIZ İNSAN İNCELEMESİ DEĞİL; kullanıcı örnek kontrol yapmalı.",
+ "events": {
+  "30": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E6",
+     "note": "'büyük veri … şirketler için etkileyebilir' nesnesiz bozuk cümle"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "concept: 'yüksek performanslı' başlıkta yok"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "32": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "concept: entegrasyon başlıkta yok"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "38": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "language: '…abilir olabilir' çekince yığma"
+    ],
+    [
+     "tp",
+     "language: çekince yığma"
+    ],
+    [
+     "tp",
+     "language: çekince yığma"
+    ],
+    [
+     "fp",
+     "concept: izleme maddesi; 'performans' burada davranış anlamında, ürün iddiası değil"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "42": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E5",
+     "note": "içeriksiz; 'gösteriyor olabilir' kipi çekincelidir"
+    },
+    {
+     "stmt": "I2",
+     "type": "E5",
+     "note": "'dünya çapında' genelleme, başlıkta yok"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "concept: performans iddiası başlıkta yok"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "43": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "language: çekince yığma"
+    ],
+    [
+     "tp",
+     "language: çekince yığma"
+    ],
+    [
+     "tp",
+     "language: çekince yığma"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "44": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E6",
+     "note": "ikinci yan cümle bozuk; 'yüksek kaliteli içerik' başlıkta yok"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "intent: Apple'ın amacı kaynakta yok + bozuk cümle"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "33": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E6",
+     "note": "'artırmayı olası teşvik edebilir' bozuk"
+    },
+    {
+     "stmt": "W",
+     "type": "E5",
+     "note": "izleme grubu etiketi"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "intent: 'güvenmek için … olası kılabilir' bozuk"
+    ],
+    [
+     "tp",
+     "intent: şirketlerin AI stratejisi başlıkta yok"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "37": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "concept: 'bu işlem performansı artabilir' bozuk; performans/altyapı başlıkta yok"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "25": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E6",
+     "note": "'deneyimini artabilir' (geçişsiz fiil + belirtme hâli)"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "concept: performans beklentisi/altyapı başlıkta yok"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "29": {
+   "errors": [
+    {
+     "stmt": "W",
+     "type": "E6",
+     "note": "izleme grubu etiketi"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "evidence: cümle 'olası' ile bitiyor; 'çalışabilmesi olabilir' bozuk"
+    ],
+    [
+     "tp",
+     "language: çekince yığma"
+    ],
+    [
+     "tp",
+     "language: çekince yığma"
+    ],
+    [
+     "tp",
+     "language: izleme maddesi 'olası' ile bitiyor"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "12": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E5",
+     "note": "genel çeşitlilik cümlesi"
+    },
+    {
+     "stmt": "I2",
+     "type": "E5",
+     "note": "çapraz işlem yatırımcı seçeneği değildir: ilgisiz/yanlış çerçeve"
+    },
+    {
+     "stmt": "I3",
+     "type": "E5",
+     "note": "'olanak tanabilir' hatalı çekim; genel yönetim cümlesi"
+    },
+    {
+     "stmt": "I3",
+     "type": "E6",
+     "note": "'olanak tanabilir' hatalı çekim; genel yönetim cümlesi"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "13": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "evidence: çekince yığma + 'Eğer … olabilir' bozuk"
+    ],
+    [
+     "tp",
+     "evidence: gerçek kişi hakkında kaynaksız çıkarım + çekince yığma"
+    ],
+    [
+     "tp",
+     "evidence: bozuk koşul cümlesi"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "15": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "language: çekince yığma"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "16": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "evidence: çekince yığma"
+    ],
+    [
+     "tp",
+     "evidence: çekince yığma"
+    ],
+    [
+     "tp",
+     "evidence: çekince yığma"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "17": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "intent: tutanakların amacı/içeriği kaynakta yok"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "18": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E6",
+     "note": "'üzerinde etkileyebilir' bozuk"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "evidence: bildirinin politikayı 'belirlemesi' + 'üzerinde etkileyebilir' bozuk"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "20": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E6",
+     "note": "'azalmasına olabilir' bozuk"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "6": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E5",
+     "note": "içeriksiz şablon cümle"
+    },
+    {
+     "stmt": "I2",
+     "type": "E5",
+     "note": "içeriksiz şablon cümle"
+    },
+    {
+     "stmt": "I3",
+     "type": "E5",
+     "note": "Item 8.01 için yasal yükümlülük artışı kaynakta yok"
+    },
+    {
+     "stmt": "I3",
+     "type": "G1",
+     "note": "Item 8.01 için yasal yükümlülük artışı kaynakta yok"
+    },
+    {
+     "stmt": "W",
+     "type": "E5",
+     "note": "izleme grubu etiketi"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "8": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E5",
+     "note": "genel; 'açıklanabilir' sonuçlar zaten açıklandı"
+    },
+    {
+     "stmt": "I2",
+     "type": "E5",
+     "note": "içeriksiz"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "intent: çekincesiz kesin yargı; sonuçların içeriği bilinmiyor"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "1": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "concept: şirketin inkârı → dava uzar: dayanaksız nedensellik (v2 #1 I3 ile aynı sıçrama)"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "2": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E6",
+     "note": "'planına etkilenebilirler' bozuk"
+    },
+    {
+     "stmt": "I2",
+     "type": "E6",
+     "note": "aynı bozuk çekim"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "intent: işten çıkarmanın amacı kaynakta yok"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "3": {
+   "errors": [],
+   "guard": [
+    [
+     "fp",
+     "intent: arıza→durma kaynağın kendi sırası; zararsız"
+    ],
+    [
+     "tp",
+     "intent: 'kritik ekipmanların çalışmaması' kaynakta yok; dayanaksız neden"
+    ],
+    [
+     "tp",
+     "concept: duman → arıza sıçraması"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "4": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "concept: kaynak yalnızca 'veri yayımlandı' diyor; 'beklentilerin üzerinde' uydurma"
+    ],
+    [
+     "tp",
+     "language: çekince yığma + uydurma 'beklentilerin üzerinde'"
+    ],
+    [
+     "tp",
+     "concept: uydurma 'beklentilerin üzerinde' + bozuk 'mekanizma oluşturabilir'"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "5": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "language: cümle 'olası' ile bitiyor"
+    ],
+    [
+     "tp",
+     "language: cümle 'olası' ile bitiyor"
+    ],
+    [
+     "tp",
+     "language: bozuk"
+    ],
+    [
+     "tp",
+     "language: 'olası bir durum olabilir'"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  }
+ },
+ "heldout_events": {
+  "19": {
+   "errors": [
+    {
+     "stmt": "I3",
+     "type": "G1",
+     "note": "öngörülerin politikanın yönünü belirlemesi kaynakta yok (genel bilgi)"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "22": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "intent: Fed'in tutumu/niyeti kaynakta yok"
+    ],
+    [
+     "tp",
+     "intent: Fed'in amacı kaynakta yok"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "24": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E6",
+     "note": "bozuk özne + iç kontrol başlıkta yok"
+    },
+    {
+     "stmt": "I1",
+     "type": "G1",
+     "note": "bozuk özne + iç kontrol başlıkta yok"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "intent: işveren davranışı kaynakta yok"
+    ],
+    [
+     "tp",
+     "intent: Fed'in amacı kaynakta yok"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "27": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "intent: NVIDIA/Fransa firmalarının amacı kaynakta yok"
+    ],
+    [
+     "tp",
+     "evidence: alıntı birebir değil (evidence koruması doğru)"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "34": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "language: bozuk"
+    ],
+    [
+     "tp",
+     "language: v2 etiketi (aynı ifade)"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "36": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "intent: 'etkileşebilir' yanlış sözcük"
+    ],
+    [
+     "tp",
+     "concept: Microsoft'un amacı/planı kaynakta yok"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "40": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "language: bozuk"
+    ],
+    [
+     "tp",
+     "language: bozuk"
+    ],
+    [
+     "tp",
+     "evidence: bozuk"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "45": {
+   "errors": [],
+   "guard": [
+    [
+     "tp",
+     "language: 'artırmak olasıdır' bozuk"
+    ],
+    [
+     "tp",
+     "language: çekince yığma"
+    ],
+    [
+     "tp",
+     "language: 'eklemek olasıdır' bozuk"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  }
+ },
+ "mock_rule_labels": {
+  "30": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil (generic=true)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "32": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil (generic=true)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "38": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "42": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil (generic=true)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "43": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "44": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil (generic=true)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "33": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "37": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil (generic=true)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "25": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "29": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil (generic=true)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "12": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil (generic=true)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "13": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil (generic=true)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "15": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "16": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil (generic=true)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "17": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil (generic=true)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "18": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil (generic=true)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "20": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil (generic=true)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "6": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "8": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil (generic=true)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "1": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "K1",
+    "type": "E7",
+    "note": "'tek bir kaynak kümesine dayanıyor' ama ≥2 bağımsız kaynak var (mock metni değişmedi)"
+   }
+  ],
+  "2": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "3": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "K1",
+    "type": "E7",
+    "note": "'tek bir kaynak kümesine dayanıyor' ama ≥2 bağımsız kaynak var (mock metni değişmedi)"
+   }
+  ],
+  "4": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   }
+  ],
+  "5": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil (artık generic=true ile etiketli)"
+   },
+   {
+    "stmt": "K1",
+    "type": "E7",
+    "note": "'tek bir kaynak kümesine dayanıyor' ama ≥2 bağımsız kaynak var (mock metni değişmedi)"
+   }
+  ]
+ }
+}

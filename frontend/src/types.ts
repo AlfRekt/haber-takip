@@ -12,7 +12,12 @@ export interface EventSummary {
   category: string
   event_type: string
   event_date: string
-  published_at: string
+  // 'date': kaynakta yalnızca tarih var (saat gösterme)
+  event_date_precision?: 'date' | 'datetime'
+  // null: hiçbir kaynak gerçek yayın zamanı vermiyor
+  published_at: string | null
+  // M4: bağlı kaynakların en yeni `ingested_at` değeri ("Kaynağın son alınma zamanı"); yayın/olay tarihi DEĞİL; yoksa null (tahmin edilmez)
+  source_last_ingested_at?: string | null
   companies: string[]
   sectors: string[]
   countries: string[]
@@ -20,6 +25,10 @@ export interface EventSummary {
   verification_status: VerificationStatus
   source_count: number
   is_demo: boolean
+  kind?: 'event' | 'document' | 'indicator' | string
+  topic?: string // M3.2: konu kodu (olay türünden türetilir; önem puanı DEĞİLDİR)
+  topic_label?: string
+  revision_count?: number // gösterge değeri kaç kez revize edildi (ilk alınan hariç)
 }
 
 export interface Source {
@@ -27,13 +36,16 @@ export interface Source {
   url: string
   title?: string | null
   publisher: string
-  published_at: string
+  published_at: string | null
+  first_seen_at?: string | null
   ingested_at: string
   source_type: string
   wire_origin: string | null
   claim: string | null
   contradicts: boolean
   is_demo: boolean
+  provider?: string | null
+  published_at_estimated?: boolean
 }
 
 export interface ScoreFactor {
@@ -44,11 +56,23 @@ export interface ScoreFactor {
   points: number
 }
 
+export interface RelatedSuggestion {
+  event_id: number
+  title: string
+  source_types: string[]
+  reasons: string[]
+}
+
 export interface EventDetail extends EventSummary {
+  classification_note?: string | null // sınıflandırma gerekçesi / sınıflandırılmama nedeni
+  related_suggestions?: RelatedSuggestion[] // birleştirilmedi; yalnızca öneri
   why_it_matters: string
   market_impact: string
   score_factors: ScoreFactor[]
   verification_reason: string
+  verification_scope?: 'document' | 'claim' | string
+  has_primary_document?: boolean
+  observation?: Observation | null
   sources: Source[]
 }
 
@@ -59,4 +83,123 @@ export interface WeeklyReport {
   events: EventSummary[]
   available_companies?: string[]
   filters_applied?: boolean
+}
+
+export interface SourceRun {
+  status: string
+  finished_at: string
+  fetched: number
+  new_events: number
+  attached: number
+  duplicates: number
+  skipped: number
+  message: string
+}
+
+export interface SourceStatus {
+  name: string
+  display_name: string
+  configured: boolean
+  config_hint: string | null
+  terms_url: string
+  min_run_interval_minutes: number
+  last_run: SourceRun | null
+}
+
+export interface Revision {
+  seq: number // 0 = ilk alınan değer
+  detected_at: string // tespit zamanı; yayın tarihi DEĞİL
+  value: string
+  units: string | null
+  previous_value: string | null
+  previous_units: string | null
+  change_kind: 'initial' | 'value' | 'unit' | 'value_and_unit' | string
+  difference: string | null // türetilmiş (yeni − eski); yalnızca birim aynıysa
+  data_quality: string
+}
+
+export interface DerivedChange {
+  value: string
+  units: string
+  vs_period: string
+  formula: string
+}
+
+export interface Observation {
+  series_id: string
+  period: string
+  units: string | null
+  current_value: string
+  first_value: string
+  first_units: string | null
+  first_seen_at: string
+  last_checked_at: string
+  last_changed_at: string | null
+  data_quality: 'ok' | 'unit_changed' | string
+  last_check_issue: 'unit_missing' | 'invalid_value' | null | string
+  revision_count: number
+  source_ref: string | null
+  revisions: Revision[]
+  derived_weekly_change: DerivedChange | null
+}
+
+// ---- M3.3 olay analizi ----
+export interface AnalysisSourceRef {
+  ref: string // "S1"
+  source_id: number
+  url: string
+  publisher: string
+  source_type: string
+  title: string | null
+  published_at: string | null
+  contradicts?: boolean // bu kaynak diğer kaynaklarla çelişiyor
+}
+
+export interface AnalysisMeta {
+  analysis_id: number | null
+  event_id: number
+  provider: string
+  model: string
+  is_demo: boolean
+  external?: boolean // true: kaynak üst verisi bu sağlayıcıya (3. taraf) gönderildi
+  schema_version: string
+  prompt_version: string
+  input_hash: string
+  source_ids: number[]
+  support_level: 'insufficient' | 'limited' | 'adequate'
+  support_reason: string
+  created_at: string
+  cached: boolean
+  stale: boolean
+  dropped_statements: number
+  excluded_sources: string[]
+  duration_seconds?: number | null // sağlayıcı çağrısının süresi
+  body_available?: boolean // M3.8: haber gövdesi yok; analiz yalnızca başlık + üst veriye dayanır
+}
+
+export type InterpretationKind = 'why_it_matters' | 'affected' | 'mechanism' | 'scenario_positive' | 'scenario_negative'
+
+export interface EventAnalysis {
+  meta: AnalysisMeta
+  sources: AnalysisSourceRef[]
+  content: {
+    facts: { text: string; source_refs: string[] }[]
+    source_claims: { text: string; attributed_to: string; source_refs: string[]; verified: boolean }[]
+    interpretations: { kind: InterpretationKind; text: string; basis_refs: string[]; confidence: 'low' | 'medium'; ungrounded_terms?: string[]; evidence?: string; evidence_ref?: string; speculative?: boolean; generic?: boolean }[]
+    counterarguments: { text: string; source_refs: string[]; ungrounded_terms?: string[]; basis?: string }[]
+    unknowns: { question: string; reason: string; origin?: string }[]
+    watch_items: string[]
+  }
+  disclaimer: string
+}
+
+export interface ProviderInfo {
+  name: string
+  label: string
+  model: string
+  is_demo: boolean
+  external: boolean
+  default: boolean
+  available: boolean
+  detail: string | null
 }

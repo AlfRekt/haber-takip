@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { fetchEvent } from './api'
 import { DemoBadge, DemoBanner, VerificationBadge } from './components'
-import { CATEGORY_LABELS, SOURCE_TYPE_LABELS, fmtDate } from './labels'
+import { CATEGORY_LABELS, SOURCE_TYPE_LABELS, eventDateLabel, fmtDate, fmtEventDate, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL } from './labels'
+import AnalysisPanel from './AnalysisPanel'
+import RevisionHistory from './RevisionHistory'
 import type { EventDetail as Detail } from './types'
 
 export default function EventDetail({ id }: { id: number }) {
@@ -25,25 +27,37 @@ export default function EventDetail({ id }: { id: number }) {
       <div className="meta">
         <span className="badge">{CATEGORY_LABELS[event.category] ?? event.category}</span>
         <VerificationBadge status={event.verification_status} />
+        {(event.kind ?? 'event') === 'event' && event.topic_label && <span className="badge" data-testid="topic-badge">{event.topic_label}</span>}
+        {event.kind === 'document' && <span className="badge">Belge (olay değil)</span>}
+        {event.kind === 'indicator' && <span className="badge">Gösterge (olay değil)</span>}
         <span className="muted">
-          Olay: {fmtDate(event.event_date)} · İlk yayın: {fmtDate(event.published_at)}
+          {eventDateLabel(event.event_type, event.kind)}: {fmtEventDate(event.event_date, event.event_date_precision)} · İlk yayın:{' '}
+          {fmtPublished(event.published_at)}
+        </span>
+        <span className="muted" data-testid="last-ingested">
+          {LAST_INGESTED_LABEL}: {fmtLastIngested(event.source_last_ingested_at)}
         </span>
       </div>
 
-      <h3>Ne oldu?</h3>
+      <h3>{event.kind === 'indicator' ? 'Veri noktası' : event.kind === 'document' ? 'Belge' : 'Ne oldu?'}</h3>
       <p>{event.summary}</p>
       <p className="muted">
         Şirketler: {event.companies.join(', ') || '—'} · Sektörler: {event.sectors.join(', ') || '—'} · Ülkeler:{' '}
         {event.countries.join(', ') || '—'}
       </p>
 
-      <h3>Neden önemli? <span className="tag">Yorum</span></h3>
-      <p>{event.why_it_matters}</p>
+      {(event.kind ?? 'event') === 'event' && (
+        <>
+          <h3>Neden önemli? <span className="tag">Yorum</span></h3>
+          <p>{event.why_it_matters || <span className="muted">Bu olay için analiz henüz üretilmedi (M3).</span>}</p>
 
-      <h3>Olası piyasa etkisi <span className="tag">Yorum · tahmin değil</span></h3>
-      <p>{event.market_impact}</p>
+          <h3>Olası piyasa etkisi <span className="tag">Yorum · tahmin değil</span></h3>
+          <p>{event.market_impact || <span className="muted">Analiz henüz üretilmedi.</span>}</p>
+        </>
+      )}
 
-      <h3>Önem puanı: {Math.round(event.importance_score)}/100</h3>
+      {(event.kind ?? 'event') === 'event' && <h3>Önem puanı: {Math.round(event.importance_score)}/100</h3>}
+      {(event.kind ?? 'event') === 'event' && (
       <table>
         <thead>
           <tr><th>Faktör</th><th>Ağırlık</th><th>Değer</th><th>Katkı</th></tr>
@@ -59,9 +73,45 @@ export default function EventDetail({ id }: { id: number }) {
           ))}
         </tbody>
       </table>
+      )}
+
+      {event.observation && <RevisionHistory obs={event.observation} />}
+
+      {event.classification_note && (
+        <p className="muted" data-testid="classification-note">
+          Sınıflandırma gerekçesi (kural tabanlı, başlığa dayanır; yorum değildir): {event.classification_note}
+        </p>
+      )}
 
       <h3>Doğrulama durumu</h3>
       <p><VerificationBadge status={event.verification_status} /> {event.verification_reason}</p>
+      <p className="muted" data-testid="verification-scope">
+        {event.verification_scope === 'document'
+          ? 'Kapsam: bu kayıt resmî belgenin/verinin kendisidir. Belge doğrulaması, içerdiği beyanların veya haber iddialarının doğrulanması anlamına gelmez.'
+          : event.has_primary_document
+            ? 'Kapsam: olayla ilişkilendirilmiş bir resmî belge var, ancak bu belge haber iddialarının ayrıntılarını doğrulamaz; durum haber kaynaklarına göre belirlendi.'
+            : 'Kapsam: haber iddiaları. Aşağıdaki kaynaklar bağımsızlık ölçütüne göre değerlendirildi.'}
+      </p>
+
+      {(event.related_suggestions ?? []).length > 0 && (
+        <section data-testid="related-suggestions">
+          <h3>Olası ilişkili kayıtlar <span className="tag">Öneri · birleştirilmedi</span></h3>
+          <p className="muted">
+            Aşağıdaki kayıtlar farklı kaynak ailelerinden (ör. şirket açıklaması ↔ haber) gelir ve aynı olayı anlatıyor olabilir.
+            Başlık benzerliği kanıt değildir; kayıtlar ayrı tutuldu ve birbirinin kaynağı olarak sayılmadı.
+          </p>
+          <ul>
+            {(event.related_suggestions ?? []).map((r) => (
+              <li key={r.event_id}>
+                <a href={`#/event/${r.event_id}`}>{r.title}</a>{' '}
+                <span className="muted">({r.source_types.map((t) => SOURCE_TYPE_LABELS[t] ?? t).join(', ')}) — {r.reasons.join('; ')}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <AnalysisPanel eventId={event.id} kind={event.kind} />
 
       <h3>Kaynaklar</h3>
       <ul className="sources">
@@ -74,7 +124,9 @@ export default function EventDetail({ id }: { id: number }) {
             {s.title && <div className="muted">Başlık: {s.title}</div>}
             {s.claim && <div>Kaynağın iddiası: {s.claim}</div>}
             <div className="muted">
-              Yayın: {fmtDate(s.published_at)} · Sisteme alınma: {fmtDate(s.ingested_at)}
+              Yayın: {fmtPublished(s.published_at)}
+              {s.first_seen_at ? ` · kaynağın ilk görülme zamanı (yayın değil): ${fmtDate(s.first_seen_at)}` : ''}
+              {' '}· Sisteme alınma: {fmtDate(s.ingested_at)}{s.provider ? ` · sağlayıcı: ${s.provider}` : ''}
             </div>
           </li>
         ))}

@@ -24,21 +24,154 @@
 - [x] Tarih aralığı, şirket ve önem seviyesi filtreleri (+ kategori, + başlık araması); birlikte çalışır, API ve arayüzde tutarlı.
 - [ ] Belirsiz eşleşmeleri insan onayıyla birleştirme arayüzü (şimdilik yalnızca `GET /api/grouping/suggestions`).
 
-## M3 — Detaylı Olay Analizi
+## M2.5 — Canlı veri kaynakları (kod tamamlandı, canlı doğrulama bekliyor — 2026-10-12)
 
-- [ ] Yapılandırılmış analiz şeması.
-- [ ] Olgu, iddia, yorum ve bilinmeyen ayrımı.
-- [ ] Kaynak bağlantıları ve doğrulama durumu.
-- [ ] Analiz önbelleği.
-- [ ] Analiz kalitesine yönelik testler.
+- [x] Kaynakları resmî dokümanlardan incele ve `docs/DATA_SOURCES.md` yaz.
+- [x] Bağımsız adaptörler: SEC EDGAR, EIA, Alpha Vantage (opsiyonel), GDELT (opsiyonel, varsayılan kapalı).
+- [x] Ortak iç şema (`ArticleCandidate`), ham kayıt tablosu (`raw_records`), mevcut gruplama/doğrulama katmanından geçiş.
+- [x] Güvenli HTTP katmanı: zaman aşımı, sınırlı yeniden deneme, 429/`Retry-After`, sır temizleme.
+- [x] Sağlayıcı yalıtımı, anahtarsız devre dışı kalma, en az-aralık kota koruması, idempotentlik.
+- [x] CLI (`python -m app.ingestion`), `GET /api/sources/status`, arayüzde Canlı/DEMO filtresi ve kaynak paneli.
+- [x] Mock HTTP birim/entegrasyon testleri; ağ testleri `-m network` ile ayrı.
+- [x] SEC EDGAR gerçek `SEC_USER_AGENT` ile canlı çalıştırıldı (NVDA, 3 bildirim): ham kayıt → normalize → olay → arayüz, tekrar çalıştırmada kopya yok (2026-10-12).
+- [x] EIA gerçek anahtarla canlı çalıştırıldı (2026-10-12): rota `petroleum/stoc/wstk` ve seri `WCESTUS1` doğrulandı, 3 gösterge kaydedildi, yeniden çalıştırmada kopya yok. Diğer seriler (`WGTSTUS1`, `WDISTUS1`, doğal gaz) henüz doğrulanmadı.
+- [ ] EIA'da kalan seriler: her biri için önce facet listesinde varlık kontrolü, sonra tek istek.
+- [ ] Alpha Vantage NEWS_SENTIMENT'in ücretsiz anahtarla erişilebilirliğini doğrula.
+- [ ] GDELT başarılı `ArtList` yanıtı al ve alan adlarını doğrula (429 gözlendi).
+
+## M2.6 — Kod incelemesi düzeltmeleri (tamamlandı, 2026-10-12)
+
+- [x] P0-1 `canonical_url`: yalnızca bilinen izleme parametreleri (`utm_*`, `fbclid`, `gclid`…) silinir; bilinmeyenler korunur.
+- [x] P0-2 Sağlayıcı durumu: `ok` / `partial` / `error` ayrımı; yalnızca `ok` 15 dk önbelleği tetikler.
+- [x] P0-3 Doğrulama: belge varlığı ≠ iddia doğrulaması; kural eşleşmeli kaynak doğrulamayı yükseltmez; etiket "Resmî belge mevcut".
+- [x] P0-4 Tarihler: tarih-only değerlerde sahte saat yok; bilinmeyen yayın tarihi "mevcut değil"; alınma zamanı yayın diye sunulmaz.
+- [x] P0-5 Kayıt türleri: `event` / `document` / `indicator`; 10-K/10-Q/6-K/20-F ve yalnızca-9.01 8-K belge, EIA gösterge; varsayılan liste yalnızca olay.
+- [x] P1-6 EIA değişimi `period` sırasına göre hesaplanır (artan/azalan/karışık test edildi).
+- [x] P1-7 SEC kalem etiketleri (9.01 dahil), çoklu kalem claim'de korunur.
+- [x] P1-8 Log/kayıt temizliği: beklenmeyen istisna metinleri ve anahtarlı URL'ler loga/DB'ye girmez.
+- [x] P1-9 Alpha Vantage/GDELT şirket eşleştirmesi muhafazakâr; belirsizse olaya bağlanmaz.
+- [ ] Açık: EIA göstergeleri için olaya terfi kuralı (beklenti/konsensüs verisi gerekir) — bilinçli olarak yok.
+- [ ] Açık: doğrulama hâlâ olay düzeyinde; iddia düzeyinde (claim-level) doğrulama M3+.
+- [ ] Açık: haber olaylarında `event_date` yayın/ilk görülme tarihine düşüyor ve bu API'de ayrıca işaretlenmiyor.
+
+## M2.7 — EIA veri revizyonları ve geçmiş değer takibi (tamamlandı, 2026-10-13)
+
+- [x] `indicator_observations` (seri+dönem güncel durumu, ilk alınma, son kontrol) ve `indicator_revisions` (değer/birim geçmişi) tabloları; mevcut tablolar değişmedi.
+- [x] Revizyon tespiti: `Decimal` karşılaştırma, birim değişimi ayrı veri kalitesi durumu, eksik değer/birim uydurulmaz, hata/boş yanıtta hiçbir şey silinmez/ezilmez, aynı yanıt tekrarında yinelenen revizyon yok.
+- [x] Türetilmiş haftalık değişim ayrı alan (güncel değerlerle); ilk alınan olay özeti anlık görüntü olarak korunur.
+- [x] Mevcut 3 EIA kaydı ham kayıtlardan ağsız olarak geriye dönük dolduruldu (ilk alınma zamanı korundu).
+- [x] Arayüz: gösterge detayında "Veri revizyonu" bölümü, revizyon yoksa sade mesaj, birim değişiminde kalite uyarısı, listede "Revize edildi (N)" rozeti.
+- [ ] Açık: gerçek bir EIA revizyonu henüz gözlenmedi (canlı veri değişmedi); yolu mock testlerle ve veritabanı kopyası üzerinde yapay revizyonla doğrulandı.
+- [ ] Açık: EIA revizyonun yayın zamanını vermiyor; yalnızca tespit zamanı var. Revizyon bildirimi/uyarı mekanizması yok.
+- [ ] Açık: aynı mantık SEC/haber kayıtlarına uygulanmadı (yalnızca EIA göstergeleri).
+
+## M3.0 — Ücretsiz haber kaynağı araştırması ve canlı doğrulama (tamamlandı, 2026-10-13)
+
+- [x] Alpha Vantage `NEWS_SENTIMENT` ücretsiz anahtarla denendi (1 istek): **premium kapılı, çalışmıyor**; ToS: ücretsiz anahtar yalnızca kişisel/ticari olmayan kullanım.
+- [x] Alternatifler resmî belgelerden değerlendirildi (GDELT, SEC/Fed RSS, şirket IR, yayıncı akışları); karşılaştırma tablosu `DATA_SOURCES.md`'de.
+- [x] `official_rss` adaptörü: SEC basın bültenleri + Federal Reserve duyuruları; canlı doğrulandı (13 gerçek duyuru, tarih ve bağlantı doğrulandı, tekrar yok), arayüze ulaştı.
+- [ ] **Açık: ücretsiz editoryal (şirket) haber kaynağı bulunamadı.** Adaylar: GDELT (resmî limit yok, 429 gözlendi, yayın tarihi doğrulanmadı), yayıncı RSS/API (Guardian vb. — kullanıcı anahtarı gerekir), şirket IR/dağıtıcı RSS'leri (şart başına inceleme).
+- [ ] Açık: resmî duyuruların türünü/önemini ayıran sınıflandırma (rutin seminer ile uygulama kararı aynı puan bandında).
+- [ ] Açık: `OFFICIAL_RSS_ENABLED=true` kullanıcı kararı; zamanlayıcı yok.
+
+## M3.1 — GDELT kontrollü deneme ve şirket IR kaynakları (tamamlandı, 2026-10-13)
+
+- [x] GDELT: resmî doküman yeniden okundu; tek sınırlı canlı istek → **HTTP 429** (düz metin), makale yok; tekrar denenmedi. GDELT bu ortamdan kullanılamıyor; varsayılan kapalı.
+- [x] Şirket IR/basın kaynakları araştırıldı (NVIDIA, AMD, Microsoft, Alphabet/Google, Amazon, Apple); 5 resmî RSS/Atom akışı doğrulandı ve işlendi (23 duyuru); Amazon IR ve Alphabet IR için RSS bulunamadı → HTML kazıma uygulanmadı.
+- [x] Yapılandırılabilir akış kayıt defteri (`official_rss.FEEDS`, `OFFICIAL_RSS_FEED_KEYS`), `company_pr` kaynak türü (doğrulama yükseltmez), Crawl-delay saygısı, Atom `updated`-only tarih ele alma.
+- [x] Kural tabanlı başlık sınıflandırması (rutin ilan ↔ önemli olay ↔ açık bırakılan); rutin ilanlar `kind=document`.
+- [x] Gruplama hatası düzeltildi (zaman damgası rakamları sahte "ortak sayı" üretiyordu).
+- [ ] Açık: **ücretsiz editoryal (bağımsız) haber kaynağı hâlâ yok.** Şirket akışları şirketin kendi açıklamasıdır. Kalan adaylar: yayıncı API'si (kullanıcının alacağı ücretsiz anahtarla, ör. The Guardian Open Platform; şartlar önce okunur), premium Alpha Vantage.
+- [ ] Açık: AMD ve Google kullanım şartları okunamadı; hiçbir şirket RSS için otomasyon izni/limit yayımlamıyor.
+- [ ] Açık: Alphabet IR / Amazon IR (HTML-only), Amazon için başka resmî kanal araştırması.
+
+## M3.2 — Bağımsız editoryal kaynak araştırması ve duyuru sınıflandırması (tamamlandı, 2026-10-13)
+
+- [x] The Guardian Open Platform resmî şartlarıyla değerlendirildi → **uygun değil** (otomatik araç/veri toplama yasağı, 24 saat saklama); uygulanmadı. Finnhub değerlendirildi → adaptör yazıldı (`news_aggregated`, mock testli).
+- [x] Kural tabanlı konu sınıflandırması (9 kategori, rutin kurallar önce, belirsiz → sınıflandırılmamış + gerekçe), puan ≠ kategori, rutin duyurular olay listesinden çıktı.
+- [x] Kaynak aileleri/bağımsızlık kuralları; şirket duyurusu ↔ haber yalnızca **ilişkilendirme önerisi**; arayüzde öneri bölümü.
+- [x] Canlı kayıtlar yeniden sınıflandırıldı (`reclassify`, kuru çalıştırma varsayılan, yedekli, kayıt silinmedi).
+- [ ] **Açık: Finnhub anahtarı kullanıcıda; canlı doğrulama yapılmadı.** Bağımsız haber çalışana kadar AI analizi ve otomatik haftalık rapor BAŞLATILMAZ.
+- [ ] Açık: NewsAPI / GNews / NYT değerlendirilmedi; sınıflandırma yalnızca İngilizce başlık; öneri onay/ret arayüzü yok.
+
+## M3.9 — Kapalı kalıplı etki cümlesi ve Ollama-7 (2026-11-17)
+
+- [x] `effect_target`/`effect_direction`/`composed` alanları, şema 3, istem `ollama-7`; composer `ANALYSIS_COMPOSE_ENABLED` bayrağı arkasında, **varsayılan kapalı** (kapalıyken model metni aynen saklanır; cache anahtarı yalnızca açıkken ayrışır).
+- [x] Ollama-7 yerel değerlendirmesi çalıştırıldı (32 model çağrısı); ham çıktılar ve composer kapalı yeniden denetim görünümü `docs/eval/v3_ollama7*/` (etiket/metrik yok).
+- [ ] **Açık:** Ollama-7 çıktılarının etiketlenmesi ve E5/E6 ölçümü (henüz performans metriği yok).
+- [ ] **Açık:** Ollama-6 → Ollama-7 çıkarma artışının (ana: nihai yorum 34→23, çıkarılan 41→54) nedeninin ayrıştırılması; tek koşuyla kesin sonuç çıkarılamaz.
+- [ ] **Açık:** Composer'ın açılma kararı (deneysel; alıntıda hedefin geçmesi etki ilişkisini kanıtlamaz). Etiketleme sonrası yeniden karar.
+- [x] Tam backend paketi yeniden çalıştırıldı (737 geçti, 7 seçilmedi; hedefli `test_analysis.py` koşusunda görülen TestClient/Windows asyncio self-pipe takılması tam pakette görülmedi).
+
+## M3.8 — Koruma iyileştirmeleri ve bağımsız inceleme hazırlığı (2026-10-17)
+
+- [x] Alıntı–kaynak bağı (`evidence_ref`), anlamsal çıkarım korumaları, başlık-sınırlı/spekülatif işaret, bilinmeyen kapsamı, finans terimi, yanlış pozitif düzeltmeleri; her koruma için TP/FN/FP ölçümü (`guard_report.md`).
+- [x] Bağımsız insan inceleme sayfaları (`docs/eval/v2/human_review_M3.7.md`, `docs/eval/v3/human_review_M3.8.md`; Claude etiketleri yok).
+- [x] Ollama model konumu teşhisi (kök neden: uygulama ayarı > ortam değişkeni). Çözüm uygulanmadı.
+- [ ] **Hedef: ciddi hata 0 — ilk geçişte KARŞILANMADI (3); düzeltmeli korumayla 0 ama bağımsız değil.** Bozuk Türkçe 10, tekrarlanabilirlik zayıf.
+- [ ] Açık: bağımsız insan incelemesi, Ollama model konumu (onay), kapalı kalıplı yorum üretimi, ikinci model (indirme onayı), haftalık rapora bağlama YOK.
+
+## M3.7 — Düzeltmeler ve yeniden değerlendirme (2026-10-16)
+
+- [x] P0–P3 düzeltmeleri (alıntı zorunluluğu, yüksek riskli kavram koruması, kodla bilinmeyen/karşı argüman, katı çekince, terim sözlüğü, `generic` işareti) ve her biri için regresyon testi (`test_m37_fixes.py`).
+- [x] Aynı 24 olay/tanımlarla yeniden ölçüm (`docs/eval/v2/`): ciddi hata 26→2; held-out 8 olay.
+- [ ] **Başarısız hedef: E4 (dayanaksız nedensellik/niyet) = 2, hedef 0.** Türkçe kalitesi kötüleşti, model yorumları %40 azaldı, tekrarlanabilirlik zayıf.
+- [ ] Açık: kalıp tabanlı yorum üretimi (serbest cümle yerine), alıntıdaki kaynağa bağlı kavram denetimi, bağımsız insan incelemesi, Ollama model konumu kararı, ikinci model (onay bekler). Haftalık rapora bağlama yok.
+
+## M3.6 — Qwen3-8B kalite değerlendirmesi (2026-10-15)
+
+- [x] Tekrarlanabilir değerlendirme betiği (`backend/scripts/eval_quality.py`), 24 olaylık katmanlı test kümesi, mock karşılaştırması, 8 hata türü, insan-incelemeye uygun yan yana sayfa.
+- [x] Başarısızlık/güvenlik testleri (mock): kaynak yok, çelişki, yalnızca başlık, uydurma isim/rakam, geçersiz/eksik JSON, Ollama kapalı/model yok.
+- [x] Sonuç: Qwen3-8B **koşullu yeterli** (taslak yorum yardımcısı), güvenilir analiz/rapor için yetersiz (ciddi hatasız olay %38; uydurma "tutuklanma" örneği).
+- [ ] Açık: öncelikli düzeltmeler (bilinmeyen gerekçesi kodda, kodla karşı argüman, çekincesiz yargı tersine çevirme, terim sözlüğü, çelişki girdisi, uydurma-eylem koruması) ve aynı betikle yeniden ölçüm; ikinci model karşılaştırması (indirme onayı); bağımsız insan incelemesi; gerçek bağımsız haber olayı olmadığından haber senaryoları yalnızca DEMO.
+
+## M3.5 — Yerel model (Ollama + Qwen3-8B) entegrasyonu (2026-10-15)
+
+- [x] Ollama 0.40.4 resmî kurulum; `D:\OllamaModels`; Qwen3-8B (Apache-2.0, 5,2 GB); Vulkan/RX 6700 XT %100 GPU (log + `ollama ps` + VRAM + 48–62 tok/sn).
+- [x] `OllamaProvider`: yalnızca 127.0.0.1, JSON-şema çıktısı, yeniden deneme yok, hata sınıfları, başarısız analiz önbelleğe yazılmaz.
+- [x] Olgular koddan (modelden değil); sayı/özel isim/çekincesiz yargı korumaları; Mock/DEMO korundu; sağlayıcı seçici + yüklenme/hata/model etiketi.
+- [x] Testler: 484 backend + 58 frontend (ağsız) ve ayrı gerçek yerel model testi (`-m local_model`).
+- [ ] **Doğrulanmadı:** Windows yeniden başlatma sonrası Ollama otomatik başlatma (tepsi uygulaması bir kez sunucuyu başlatamadı).
+- [ ] Açık: istem/model kalite ölçümü (altın küme), ikinci model karşılaştırması (VRAM payı dar), bağlam artırma, Türkçe çeviri hataları, analizlerin haftalık rapora bağlanması, bağımsız haber kaynağı.
+
+## M3.4 — Finnhub canlı doğrulama ve gerçek AI hazırlığı (2026-10-15)
+
+- [x] Finnhub tek kontrollü canlı istek: HTTP 200, şema doküman ile uyumlu, ücretsiz erişim ve kota başlığı doğrulandı; `related` güvenilmez, `url` Finnhub yönlendirmesi → adaptör sıkılaştırıldı.
+- [x] Finnhub ToS: türev sonuç dahil 3. taraf paylaşımı yazılı onaysız yasak → harici AI için `prohibited`.
+- [x] Kaynak izin kaydı (`permissions.py`: kanıt+tarih, ikinci kilit); `.env` onay bayrakları kaldırıldı; sağlayıcı hata/kota/maskeleme; DEMO ↔ gerçek etiketi; `docs/AI_PROVIDERS.md` (minimum değişiklik, karşılaştırma, kontrol listesi).
+- [ ] **Karar sizde:** AI yolu (yerel / harici ücretli), Finnhub'ı düzenli çalıştırma, hangi kaynakların `verified` yapılacağı.
+- [ ] Açık: gerçek sağlayıcı kodu (bilinçli yok), Finnhub 429'un canlıda gözlenmesi, `finnhub.io` yönlendirmesinin hedefi, bağımsız haber kaynağı.
+
+## M3.3 — Finnhub canlı testi ve AI analiz altyapısı (2026-10-15)
+
+- [x] Finnhub canlı testi M3.3'te yapılamadı (anahtar yoktu) → M3.4'te yapıldı.
+- [x] Yapılandırılmış analiz şeması (olgu / kaynak iddiası / AI yorumu / karşı argüman / bilinmeyen), kaynak takma adları, kesin tahmin reddi.
+- [x] Değiştirilebilir sağlayıcı arayüzü + ağsız mock sağlayıcı; gerçek AI bağlanmadı.
+- [x] Önbellek (`event_analyses`): sürüm, sağlayıcı/model, kaynak kimlikleri, bayat tespiti; otomatik üretim yok.
+- [x] Kaynak denetimi: desteklenmeyen ifade çıkarılır → "bilinmeyen"; bağımsız teyit yoksa düşük güven.
+- [x] AI veri politikası (Finnhub/Alpha Vantage varsayılan hariç).
+- [x] Arayüz: DEMO etiketli analiz paneli, her ifadede kaynak bağlantısı.
+- [ ] Açık: gerçek AI sağlayıcısı (seçim + girdi/saklama politikası), iddia düzeyinde doğrulama, analizlerin haftalık rapora bağlanması, bağımsız canlı haber kaynağı.
+
+## M3 — Detaylı Olay Analizi (uygulanmış altyapı tamamlandı; kalite değerlendirmesi M3.8/M3.9'da açık)
+
+- [x] Yapılandırılmış analiz şeması.
+- [x] Olgu, iddia, yorum ve bilinmeyen ayrımı.
+- [x] Kaynak bağlantıları ve doğrulama durumu.
+- [x] Analiz önbelleği.
+- [x] Analiz kalitesine yönelik testler.
 
 ## M4 — Canlı veri kaynakları
 
-- [ ] SEC/EDGAR adaptörü.
-- [ ] EIA enerji verileri adaptörü.
-- [ ] Kullanım şartları uygun haber kaynağı adaptörü.
-- [ ] Hata kaydı, tekrar deneme ve hız limiti yönetimi.
-- [ ] Veri güncelliğinin arayüzde gösterilmesi.
+- [x] SEC/EDGAR adaptörü (M2.5; canlı doğrulama bekliyor).
+- [x] EIA enerji verileri adaptörü (M2.5; canlı doğrulama bekliyor).
+- [~] Haber kaynağı: Alpha Vantage ve GDELT adaptörleri yazıldı (M2.5), ikisi de canlı doğrulanmadı; şartlar `DATA_SOURCES.md`'de.
+- [x] GNews isteğe bağlı toplayıcı adaptörü (varsayılan kapalı; ücretsiz plan: 100 istek/gün, 1 istek/sn, 10 makale/istek, 12 saat gecikme; `news_aggregated`). Tek canlı istek 2026-11-17 HTTP 200. Bir başarılı canlı ingestion koşusu: 10 ham kayıttan 7'si olaya dönüştü, 3'ü başlıkta NVDA eşleşmediği için atlandı; `news_aggregated` / `single_source`. Testler (Codex): GNews + runner 51 geçti; `test_analysis_m34.py` 27 geçti; backend tam paketi 777 geçti / 7 seçilmedi (1 Starlette/httpx deprecation uyarısı).
+- [x] GNews AI izin kaydı: `external_ai="unverified"`, `local_ok=True` — hukuki izin değil, yalnızca kişisel yerel kullanım için uygulama politikası yorumu; harici AI'ye gönderilmez. Event 51 için `qwen3:8b` ile tek yerel analiz denemesi (yalnızca başlık/üst veri; kalite metriği sayılmaz).
+- [ ] Açık: bağımsız editoryal haber kaynağı hâlâ yok (GNews toplayıcıdır, bu açığı kapatmaz); GNews `publishedAt` doğruluğunun ve tekrarlı ajans kopyalarının bağımsız doğrulanması; GNews için harici AI izni (`unverified`).
+- [x] Hata kaydı (`ingestion_runs`), tekrar deneme ve hız limiti yönetimi (M2.5).
+- [x] Her olay için "Kaynağın son alınma zamanı" göstergesi (olay listesi + ayrıntı; `source_last_ingested_at` = bağlı kaynakların `ingested_at` en yenisi; yayın ve olay tarihinden ayrı; kaynak yoksa boş). Testleri çalıştırıldı (2026-11-17): backend tam paketi 737 geçti / 7 seçilmedi; frontend Vitest 71 geçti (9 dosya); `tsc -b` başarılı; Vite build ve lint çalıştırılmadı.
+- [~] Kaynak durum paneli ve son çalışma zamanı arayüzde var; kaynak bazında tazelik uyarısı/eşiği yok (yalnızca son alınma zamanı gösteriliyor).
 
 ## M5 — ABD Kongresi İşlemleri
 

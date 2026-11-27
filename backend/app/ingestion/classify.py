@@ -1,0 +1,173 @@
+"""Duyuru/haber başlıklarının KURAL tabanlı, açıklanabilir sınıflandırması (M3.1 → M3.2).
+
+İLKELER
+  * EMİN DEĞİLSEK AÇIK BIRAK: hiçbir kural eşleşmezse veya birden fazla önemli kategori çakışırsa kayıt
+    `unclassified` kalır ve NEDENİ kaydedilir (`Classification.reason`; olayda `classification_note`).
+  * Tek bir genel kelimeye dayanarak önemli olay kategorisi ATANMAZ: içerik kuralları en az İKİ bağımsız sinyal
+    (ör. eylem fiili + ürün/konu adı) ya da tek başına yeterince ÖZGÜL bir ifade (ör. "FOMC", "enforcement action")
+    ister. Yalnızca genel kelime bulunursa gerekçede o kelimeler söylenir.
+  * Rutin/takvim duyuruları (kazanç çağrısı ilanı, webcast, konferansa katılım, seminer) `kind="document"` olur:
+    olay listesine girmez ve "önemli piyasa olayı" sayılmaz.
+  * Kategori önem puanı DEĞİLDİR: puan ayrıca varlık, tutar vb. sinyallerden hesaplanır (watchlist.title_signals).
+Yalnızca BAŞLIĞA bakılır (metin saklanmaz/okunmaz); bu yüzden yanlış sınıflandırma olabilir ve kural kimliği kaydedilir.
+"""
+import re
+from dataclasses import dataclass, field
+
+_I = re.I
+
+
+def _p(pattern: str) -> re.Pattern:
+    return re.compile(pattern, _I)
+
+
+@dataclass(frozen=True)
+class Rule:
+    id: str
+    event_type: str
+    kind: str  # event | document
+    all_of: tuple  # HEPSİ eşleşmeli: ≥2 öğe = bağımsız sinyaller; 1 öğe = tek başına özgül ifade
+    none_of: tuple = ()
+    description: str = ""
+
+
+@dataclass(frozen=True)
+class Classification:
+    event_type: str  # "" = sınıflandırılmadı
+    kind: str  # event | document
+    rule: str  # eşleşen kural kimliği | "unclassified"
+    reason: str  # insan okunur gerekçe (sınıflandırılmamışsa NEDEN)
+    candidates: tuple = field(default_factory=tuple)  # çakışan olay türleri (belirsizlikte)
+
+    @property
+    def note(self) -> str:
+        return f"{self.rule}: {self.reason}"
+
+
+# ---------------- konu (topic) taksonomisi: olay türü -> kullanıcıya gösterilen kategori ----------------
+TOPIC_LABELS = {
+    "financial_results": "Finansal sonuçlar",
+    "product_tech": "Ürün ve teknoloji",
+    "m_and_a_investment": "Satın alma ve yatırım",
+    "partnership_deal": "Ortaklık ve anlaşma",
+    "legal_regulatory": "Dava ve düzenleyici gelişme",
+    "restructuring_ops": "İşten çıkarma ve operasyon",
+    "macro_policy": "Makroekonomi ve para politikası",
+    "management_capital": "Yönetim değişikliği ve sermaye",
+    "routine_calendar": "Rutin etkinlik ve takvim duyurusu",
+    "routine_document": "Rutin belge ve gösterge",
+    "unclassified": "Sınıflandırılmamış",
+}
+_TYPE_TO_TOPIC = {
+    "earnings": "financial_results", "impairment": "financial_results", "non_reliance": "financial_results",
+    "product_tech": "product_tech",
+    "m_and_a": "m_and_a_investment", "investment": "m_and_a_investment",
+    "partnership_deal": "partnership_deal", "material_agreement": "partnership_deal",
+    "legal_regulatory": "legal_regulatory", "bankruptcy": "legal_regulatory", "auditor_change": "legal_regulatory",
+    "restructuring": "restructuring_ops", "cyber_incident": "restructuring_ops",
+    "macro_policy": "macro_policy",
+    "management_change": "management_capital", "dividend": "management_capital",
+    "scheduled_event": "routine_calendar",
+    "periodic_report": "routine_document", "exhibits_only": "routine_document",
+    "foreign_issuer_report": "routine_document", "energy_data": "routine_document",
+}
+
+
+def topic_for(event_type: str) -> str:
+    """Olay türünden konu kodu. Eski/belirsiz türler (`product_or_partnership`, `other_8k`, "") -> unclassified."""
+    return _TYPE_TO_TOPIC.get(event_type or "", "unclassified")
+
+
+# ---------------- kurallar ----------------
+ROUTINE: list[Rule] = [
+    Rule("routine.results_notice", "scheduled_event", "document",
+         (_p(r"\bto\s+(announce|report|release|post|publish)\b"), _p(r"\b(results|earnings)\b")),
+         description="sonuç/kazanç açıklama TARİHİ ilanı"),
+    Rule("routine.call_or_webcast", "scheduled_event", "document",
+         (_p(r"\b(conference call|earnings call|webcast|webinar)\b"),), description="çağrı/webcast duyurusu"),
+    Rule("routine.attendance", "scheduled_event", "document",
+         (_p(r"\bto\s+(host|hold|participate in|present at|attend|speak at|keynote)\b"),), description="etkinliğe katılım/ev sahipliği ilanı"),
+    Rule("routine.investor_event", "scheduled_event", "document",
+         (_p(r"\b(investor|analyst)\s+(day|conference|presentation|meeting)\b"),), description="yatırımcı/analist etkinliği"),
+    Rule("routine.seminar", "scheduled_event", "document",
+         (_p(r"\b(seminar|outreach|roundtable|office hours|town hall)\b"),), description="seminer/bilgilendirme etkinliği"),
+    Rule("routine.open_meeting", "scheduled_event", "document",
+         (_p(r"\b(open|public) (board |commission )?meeting\b|\bsunshine act\b"),), description="açık toplantı ilanı"),
+    Rule("routine.date_notice", "scheduled_event", "document",
+         (_p(r"\bannounces?\b.*\b(date|dates|schedule)\b"),), description="tarih/takvim duyurusu"),
+]
+
+_PRODUCT_VERB = _p(r"\b(launch(es|ed|ing)?|introduc(es|ed|ing|e)|unveil(s|ed|ing)?|debut(s|ed)?|ships?|rolls? out|now available|available today|open[- ]sources?)\b")
+# "announces" gibi GENEL fiil yalnızca ÖZGÜL ürün adıyla ürün sinyali sayılır ("data centers", "platform" gibi genel isimlerle değil)
+_PRODUCT_GENERIC_VERB = _p(r"\bannounces?\b")
+_PRODUCT_SPECIFIC_NOUN = _p(r"\b(chips?|gpus?|cpus?|processors?|iphone|ipad|macbook|homepod|rtx|ryzen|epyc|instinct|maia|helion|gemini|copilot|siri|xbox)\b")
+_PRODUCT_NOUN = _p(r"\b(chips?|gpus?|cpus?|processors?|accelerators?|silicon|models?|llms?|ai|agent(ic|s)?|platforms?|apps?|devices?|iphone|ipad|macs?|macbook|watch|tv|homepod|cloud|software|services?|features?|api|sdk|robots?|laptops?|servers?|data ?centers?|racks?|networking|optics|interconnects?|gemini|copilot|azure|rtx|ryzen|epyc|instinct|helion|maia|siri|android|windows|xbox|accessor(y|ies)|lineup|architecture|computing)\b")
+_PARTNER_VERB = _p(r"\b(announces?|signs?|forms?|expands?|extends?|enters?|inks?|strikes?|establish(es)?)\b")
+_PARTNER_NOUN = _p(r"\b(partnership|collaboration|alliance|joint venture|agreement|contract|memorandum of understanding|mou|supply deal)\b")
+_LEGAL_TERM = _p(r"\b(sues?|sued|lawsuit|charges?|charged|settle(s|ment)?|fined?|fines|penalty|penalties|probe|investigation|indict(s|ed|ment)|complaint|violat(es|ed|ions?))\b")
+_LEGAL_AUTH = _p(r"\b(sec|doj|ftc|cftc|court|judge|regulators?|commission|department of justice|attorney general|justice department|prosecutors?)\b")
+_REG_VERB = _p(r"\b(proposes?|proposal|adopts?|finalizes?|final rule|rulemaking|amend(s|ments)?|guidance|exemptive order|approves?)\b")
+_REG_NOUN = _p(r"\b(sec|commission|regulation|rules?|securities|funds?|advisers?|banks?|capital requirements?|disclosure|crypto)\b")
+_INVEST_VERB = _p(r"\b(invests?|to invest|investment of|raises?|funding round|takes? a stake|stake in)\b")
+_AMOUNT = _p(r"\$\s?\d|\b\d+(\.\d+)?\s?(billion|million|bn|mn)\b")
+_APPOINT_VERB = _p(r"\b(appoints?|names?|elects?|promotes?|announces? (the )?(retirement|departure|resignation|succession))\b")
+_APPOINT_ROLE = _p(r"\b(ceo|cfo|coo|cto|chief|president|chair(man|woman)?|board of directors|director)\b")
+_RESULT_VERB = _p(r"\b(announces?|reports?|releases?|delivers?|posts?|reported)\b")
+_RESULT_PERIOD = _p(r"\b(financial|quarter(ly)?|fiscal|full[- ]year|annual|first[- ]quarter|second[- ]quarter|third[- ]quarter|fourth[- ]quarter|q[1-4])\b")
+_RESULT_NOUN = _p(r"\b(results|earnings|revenue|profit)\b")
+
+CONTENT: list[Rule] = [
+    Rule("content.financial_results", "earnings", "event", (_RESULT_VERB, _RESULT_PERIOD, _RESULT_NOUN),
+         description="eylem + dönem + sonuç (3 sinyal)"),
+    Rule("content.financial_results_phrase", "earnings", "event",
+         (_p(r"\bresults for (the )?(first|second|third|fourth) quarter\b"),), description="'results for the … quarter' ifadesi"),
+    Rule("content.m_and_a", "m_and_a", "event",
+         (_p(r"\bto acquire\b|\bacquires\b|\bacquired by\b|\bcompletes (its |the )?acquisition\b|\bagreement to (acquire|be acquired)\b|\bto (merge|combine) with\b|\bmerger agreement\b"),),
+         description="özgül satın alma/birleşme ifadesi"),
+    Rule("content.investment", "investment", "event", (_INVEST_VERB, _AMOUNT), description="yatırım fiili + tutar"),
+    Rule("content.partnership", "partnership_deal", "event", (_PARTNER_VERB, _PARTNER_NOUN), description="eylem + ortaklık/anlaşma adı"),
+    Rule("content.legal_phrase", "legal_regulatory", "event",
+         (_p(r"\benforcement actions?\b|\bcease[- ]and[- ]desist\b|\bantitrust\b|\bfinal judgment\b|\bconsent order\b"),),
+         description="özgül dava/uygulama ifadesi"),
+    Rule("content.legal_authority", "legal_regulatory", "event", (_LEGAL_TERM, _LEGAL_AUTH), description="dava terimi + otorite"),
+    Rule("content.regulatory_action", "legal_regulatory", "event", (_REG_VERB, _REG_NOUN), description="düzenleme eylemi + düzenleyici konu"),
+    Rule("content.restructuring", "restructuring", "event",
+         (_p(r"\blayoffs\b|\blay(s|ing)? off\b|\blaid off\b|\bjob cuts?\b|\bworkforce reduction\b|\bplant closures?\b|\brestructuring plan\b|\brecalls?\b|\bproduction (halt|halted|stoppage)\b"),),
+         description="özgül işten çıkarma/operasyon ifadesi"),
+    Rule("content.macro_policy", "macro_policy", "event",
+         (_p(r"\bFOMC\b|\bfederal open market committee\b|\bmonetary policy\b|\bfederal funds rate\b|\bdiscount rate\b|\binterest rate decision\b"),),
+         description="özgül para politikası ifadesi"),
+    Rule("content.management_change", "management_change", "event", (_APPOINT_VERB, _APPOINT_ROLE), description="atama fiili + görev"),
+    Rule("content.dividend", "dividend", "event",
+         (_p(r"\b(declares?|raises?|increases?)\b.*\bdividend\b|\bshare (repurchase|buyback)\b|\bstock split\b"),), description="temettü/geri alım ifadesi"),
+    Rule("content.product_tech", "product_tech", "event", (_PRODUCT_VERB, _PRODUCT_NOUN), description="ürün fiili + ürün/teknoloji adı"),
+    Rule("content.product_announced", "product_tech", "event", (_PRODUCT_GENERIC_VERB, _PRODUCT_SPECIFIC_NOUN),
+         description="'announces' + ÖZGÜL ürün adı"),
+]
+
+# yalnızca AÇIKLAMA için: tek başına kategori atamayan genel kelimeler
+_WEAK = _p(r"\b(announces?|launch(es)?|introduc\w*|unveils?|new|partner\w*|expands?|acquir\w*|agreement|results|plan|report\w*|statement|update|investment|charges?|rules?)\b")
+
+
+def _matches(rule: Rule, title: str) -> bool:
+    return all(p.search(title) for p in rule.all_of) and not any(p.search(title) for p in rule.none_of)
+
+
+def classify_title(title: str) -> Classification:
+    t = title or ""
+    for rule in ROUTINE:  # rutin kalıplar önce: önemli olay sayılmaz
+        if _matches(rule, t):
+            return Classification(rule.event_type, rule.kind, rule.id, f"rutin/takvim duyurusu ({rule.description}); olay listesine girmez")
+    hits = [r for r in CONTENT if _matches(r, t)]
+    types = sorted({r.event_type for r in hits})
+    if len(types) == 1:
+        r = hits[0]
+        return Classification(r.event_type, r.kind, r.id, f"{r.description}", tuple(types))
+    if len(types) > 1:
+        return Classification("", "event", "unclassified",
+                              f"belirsiz: birden fazla kategori çakışıyor ({', '.join(types)}); otomatik atama yapılmadı", tuple(types))
+    weak = sorted({m.group(0).lower() for m in _WEAK.finditer(t)})
+    if weak:
+        return Classification("", "event", "unclassified",
+                              f"yalnızca genel kelime(ler) bulundu ({', '.join(weak[:4])}); tek sinyalle kategori atanmadı")
+    return Classification("", "event", "unclassified", "hiçbir kural eşleşmedi")

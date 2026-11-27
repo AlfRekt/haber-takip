@@ -1,18 +1,252 @@
 # Proje Durumu
 
-_Son güncelleme: 2026-10-12 — M2 tamamlandı._
+_Son güncelleme: 2026-11-17 — M3.9: `effect_target`/`effect_direction`/`composed` alanları ve Ollama-7 istemi eklendi, kapalı kalıplı etki cümlesi (composer) VARSAYILAN KAPALI bir bayrağın arkasında; Ollama-7 çıktıları henüz etiketlenmedi. Önceki durum (2026-10-17) — M3.8: korumalar iyileştirildi ve ölçüldü (alıntı–kaynak bağı, anlamsal çıkarım, başlık-sınırlı/spekülatif işaret, finans terimleri, yanlış pozitifler); bağımsız insan inceleme sayfaları hazırlandı; Ollama model konumu teşhis edildi (hiçbir şey değiştirilmedi). **Ciddi hata ilk geçişte 3 (hedef 0 karşılanmadı), düzeltmeli korumayla aynı çıktılarda 0 (bağımsız değil).** Model taslak yardımcısı olarak kalıyor. Önceki tur — M3.7: M3.6 hataları düzeltildi, aynı 24 olayla yeniden ölçüldü: ciddi hata 26→2, **E4 hedefi (0) KARŞILANMADI**; model taslak yardımcısı olarak kalmalı. Önceki tur — M3.6: Qwen3-8B kalite değerlendirmesi (24 olay, mock karşılaştırmalı): koşullu yeterli, rapora bağlanmamalı. Önceki tur — M3.5: yerel model (Ollama + Qwen3-8B, RX 6700 XT/Vulkan) projeye bağlandı; mock/DEMO korunuyor. Önceki tur — M3.4: Finnhub CANLI doğrulandı (HTTP 200, 1 istek); gerçek AI sağlayıcısı için hazırlık yapıldı (izin kaydı, hata sınıfları, DEMO ayrımı), sağlayıcı BAĞLANMADI. Önceki tur — M3.3: Finnhub anahtarı olmadığı için canlı test YAPILMADI; AI analiz altyapısı (şema, sağlayıcı arayüzü, mock, önbellek, arayüz) hazırlandı, gerçek AI bağlı değil. Önceki tur — M3.2: Guardian Open Platform şartları otomasyona izin vermediği için uygulanmadı; Finnhub adaptörü yazıldı (anahtar yok, canlı denenmedi); duyurular kural tabanlı sınıflandırıldı; şirket duyurusu↔haber ilişkisi yalnızca öneri._
 
 ## Mevcut durum
 
-M1 (ilk dikey dilim) ve M2 (filtreler + olay gruplama) çalışıyor: FastAPI + SQLite + React, tamamı **DEMO (kurgusal)** veriyle. Canlı veri kaynağı, AI analizi ve Kongre modülü henüz yok.
+M1–M3.5 temel özellikleri çalışıyor. M3.9 analiz altyapısı uygulanmış durumda; Ollama-7 kalite değerlendirmesi açık ve composer varsayılan kapalı. M4 kapsamında olay bazında kaynak son alınma zamanı göstergesi eklendi. Analiz sağlayıcıları: **mock (DEMO)** ve **yerel model (Ollama/Qwen3-8B, 127.0.0.1)**; harici (3. taraf) AI sağlayıcısı bağlı DEĞİL. Canlı doğrulanmış kaynaklar: SEC EDGAR bildirimleri, EIA (`WCESTUS1`, revizyon takibiyle), resmî duyuru akışları (SEC, Federal Reserve) ve **şirketlerin kendi haber odası/IR akışları** (NVIDIA, AMD, Microsoft, Google, Apple). **Bağımsız editoryal haber kaynağı hâlâ yok:** Alpha Vantage `NEWS_SENTIMENT` ücretsiz anahtarla premium kapılı, **GDELT üç denemede de HTTP 429 verdi (makale alınamadı)**. Şirket akışları şirketin kendi açıklamasıdır (`single_source`). Analiz kullanıcı isteğiyle mock (DEMO) veya yerel Ollama üzerinden oluşturulur; otomatik analiz ve otomatik haftalık rapor üretimi yoktur.
 
-## Doğrulananlar (gerçekten çalıştırıldı — M2 sonu)
+## M4 — GNews isteğe bağlı haber toplayıcısı (2026-11-17)
 
-- Backend: `pytest` → **47 test geçti** (M1'den 16 + M2'den 31: filtreler, gruplama kuralları, gruplama servisi/idempotentlik, kolon ekleme, öneri endpoint'i).
-- Frontend: `vitest` → **10 test geçti** (M1'den 3 + M2'den 7); `tsc -b && vite build` başarılı.
-- `oxlint`: 1 uyarı (`App.tsx`: `parseRoute` bileşen dosyasından export ediliyor — M1'den beri var; hata değil). _Not: M1 raporunda "temiz" yazılmıştı, bu doğru değildi._
-- Elle duman testi (gerçek uvicorn, mevcut SQLite dosyası üzerinde): `level`, `company`+`date_from`, ters tarih aralığı (422 + Türkçe mesaj), boş sonuç, `/api/grouping/suggestions`, kaynak `title` alanı doğrulandı.
-- **Tarayıcıda görsel kontrol yapılmadı**; filtre arayüzü yalnızca bileşen testleriyle ve build ile doğrulandı.
+- `backend/app/ingestion/gnews.py`: mevcut `SourceAdapter` + `HttpClient` + runner deseniyle; **varsayılan KAPALI** (`GNEWS_ENABLED=false`), anahtar `GNEWS_API_KEY` (yalnızca backend ortamı), **yalnızca `X-Api-Key` başlığında**. Otomatik çalıştırma yok.
+- **Ücretsiz plan koşulları:** kişisel/ticari olmayan kullanım; 100 istek/gün; saniyede 1 istek; istek başına en çok 10 makale; **12 saat gecikme**; son 30 gün. Uygulama: istek başına 10, çalıştırma başına en çok `GNEWS_MAX_REQUESTS` (varsayılan 3, tavan 10) istek, ≥1,1 sn aralık, yeniden deneme yok, 60 dk çalıştırma aralığı.
+- Yalnızca başlık, URL, özgün yayıncı adı ve `publishedAt` kullanılır; `description`/`content`/görsel saklanmaz. Kaynak türü `news_aggregated` (bağımsız teyit sayılmaz); şirket yalnızca başlıkta anılıyorsa bağlanır; yayıncı adı yoksa bağlanmaz.
+- **`GNEWS_ENABLED` varsayılanı hâlâ `false`;** GNews kodda veya `.env.example`'da açılmadı.
+- **Tek canlı istek (2026-11-17, kullanıcı onayıyla):** HTTP 200, 10 makale, 9 yayıncı, gerekli alanlar 10/10, en yeni makale ~12,1 saat önce. **Yayın zamanının doğruluğu ve tekrarlı ajans kopyaları henüz bağımsız doğrulanmadı.**
+- **Bir başarılı canlı ingestion koşusu (NVDA):** 10 ham kayıt alındı; **7'si olaya dönüştü**, **3'ü atlandı** (başlık NVDA'yı anmadığı için şirket eşleşmesi belirsiz). Kaynak türü `news_aggregated`, doğrulama durumu **`single_source`**. GNews toplayıcıdır; **bağımsız editoryal haber kaynağı açığını kapatmaz.**
+- **AI izin kaydı:** `gnews` = `external_ai="unverified"`, `local_ok=True`. GNews şartları ücretsiz planı kişisel/ticari olmayan kullanım olarak tanımlar ama yerel AI ile işlemeyi ayrıca ele almaz; `local_ok=True` **hukuki olarak doğrulanmış bir izin değil**, uygulamanın yalnızca kişisel ve yerel kullanım için benimsediği bir **politika yorumudur**. Harici AI durumu `unverified` kalır; GNews kaynakları harici sağlayıcıya gönderilmez.
+- **Yerel analiz denemesi:** Event 51 için `qwen3:8b` (yerel Ollama) ile bir analiz üretildi. Bu yalnızca **başlık/üst veriye dayalı tek bir denemedir** (makale gövdesi saklanmaz); etiketlenmedi ve **kalite metriği olarak sayılmaz**.
+- **Testler (Codex çalıştırdı):** GNews + runner testleri (`tests/ingestion/test_gnews.py`, `test_runner.py`) **51 geçti**; `tests/test_analysis_m34.py` **27 geçti** (GNews izin testleri dahil); backend tam paketi **777 geçti, 7 seçilmedi (deselected)**; bir Starlette/httpx deprecation uyarısı vardı.
+
+## M4 — olay bazında kaynak güncelliği göstergesi (2026-11-17)
+
+- **Gösterge:** her olay için "Kaynağın son alınma zamanı" (olay listesi ve ayrıntı sayfası). API alanı: `EventSummary.source_last_ingested_at` (haftalık rapor ve ayrıntı da bunu taşır).
+- **Hesaplandığı alan:** yalnızca bağlı `SourceArticle.ingested_at` değerlerinin **en yenisi** (`backend/app/presentation.py::event_summary`). Yayın tarihi (`published_at`) ve olay tarihi (`event_date`) bundan hesaplanmaz ve ayrı alanlar olarak kalır; alınma zamanı yayın tarihi yerine kullanılmaz. Olayın kaynağı yoksa alan `null` döner, arayüz boş (—) gösterir; tahmini tarih üretilmez.
+- Veritabanına yazma ve göç yok; harici kaynak, ağ veya model çağrısı yok.
+- **Testler (Codex çalıştırdı, 2026-11-17):** `backend/tests/test_source_freshness.py` (API) ve `frontend/src/freshness.test.tsx` (arayüz) yazıldı. Backend tam paketi: **737 geçti, 7 seçilmedi (deselected)**, bir Starlette/httpx deprecation uyarısı. Frontend Vitest: **71 geçti (9 test dosyası)**. `npx tsc -b --pretty false`: **başarılı**. **Vite build ve lint çalıştırılmadı; geçtikleri iddia edilmez.**
+
+## M3.9 durumu (2026-11-17) — kapalı kalıplı etki cümlesi (deneysel), Ollama-7 istemi
+
+**Yapılanlar**
+- Şema sürümü 3, istem sürümü `ollama-7`: `Interpretation`'a `effect_target`, `effect_direction` (`increase`/`decrease`/`change`/`unclear`/boş) ve `composed` alanları eklendi (varsayılanlı; eski kayıtlar geriye dönük uyumlu, veritabanı göçü yok). Model bu iki alanı da döndürür; ayrıştırıcı tanınmayan yönü boş yapar.
+- **Composer** (`backend/app/analysis/compose.py`): hedef doğrulanmış kaynak alıntısının İÇİNDE geçiyorsa ve yön `change` ise "…etkilenebilir; etkinin yönü belirsiz" kalıbını KOD kurar. Yönlü `increase`/`decrease` üretimi kapalıdır (yön fiili–hedef bağı kodla doğrulanamıyor). Yalnızca olay üst verisindeki ad (ülke/sektör/şirket) cümle kurmaya yetmez. Hedef gösteriminde anlamlı ad eki noktası korunur (`Corp.`, `A.Ş.`).
+- **Bayrak:** `ANALYSIS_COMPOSE_ENABLED` (`Settings.analysis_compose_enabled`), **varsayılan kapalı**. Kapalıyken `service.py` modelin özgün yorum metnini aynen saklar ve `composed=False` yazar. Cache anahtarı (`input_hash`) YALNIZCA composer açıkken ayrışır; kapalıyken değişmez.
+- **Composer deneyseldir ve kapalı kalmalıdır.** Örnek incelemesinde (11 yorum) composed cümlelerin yarısı bilgisiz ya da ilişkisi desteklenmiyordu; **alıntıda hedefin geçmesi, kaynağın o hedefin etkileneceğini desteklediğini tek başına kanıtlamaz.** Doğrulanamayan her durumda model metni aynen kalır ve bazı E6 dil hataları devam edebilir.
+
+**Ollama-7 kayıtları (yerel `qwen3:8b`, 32 model çağrısı, DB kopyası)**
+- `docs/eval/v3_ollama7/`: ham çıktılar (yalnızca `outputs.json`, `heldout_outputs.json`, `eval_set.json`). `docs/eval/v3_ollama7_postfix/`: composer düzeltmeleriyle yeniden denetim (composed 11 → 4). **`docs/eval/v3_ollama7_no_compose/`: kayıtlı Ollama-7 taslaklarının, composer KAPALI iken model çağrısı olmadan yeniden denetlenmiş görünümüdür; etiket ve metrik içermez.** Bu görünümde 24 ana ve 8 held-out olay için composer kapalıdır (composed 0); `postfix` sürümüne göre çıkarma kararları ve nihai yorum sayıları DEĞİŞMEMİŞTİR (ana 23 nihai / 54 çıkarılan, held-out 9 / 16). Önceki klasörlerin dosyaları değiştirilmedi.
+- **Ollama-6 → Ollama-7, ana set:** nihai yorum **34 → 23**, çıkarılan ifade **41 → 54** (yorum 39 → 50, izleme 2 → 4); taslak yorum sayısı aynı (73). Çıkarma kodlarının net farkı: language +6, evidence +5, intent +2, concept −2, unhedged +1, process +1 (toplam +13). Held-out: çıkarılan 16 → 16, nihai yorum 8 → 9. **Bu fark bire bir eşleşen 13 kayıt değildir:** taslak metinlerinin neredeyse tamamı değişti (ana sette yeni taslaklardan yalnızca 1/72'si eski bir taslakla aynı) ve neden tek koşuyla ayrıştırılamaz; istem/ek alanlar ile model değişkenliği ayrıştırılamadığı için bunu kesin bir prompt kaynaklı regresyon olarak sunmuyoruz.
+- **Yeni Ollama-7 çıktıları henüz etiketlenmedi; performans metriği yoktur** (E5/E6 dâhil). Mevcut `v3` etiket/metrikleri ollama-6 içindir.
+
+**Testler (kanıt, dürüst kayıt)**
+- `tests/test_m39_compose.py`: **39 geçti**. `tests/test_m38_guards.py`: **134 geçti**. Analiz cache testleri: **3 geçti**.
+- `tests/test_analysis.py` API akışı, hedefli koşuda TestClient'ın Windows asyncio self-pipe başlatmasında **takılmıştı; o koşuda tamamlanmış sonuç yoktu**.
+- **Tam backend paketi sonradan çalıştırıldı (M4 sonrası, Codex): 737 geçti, 7 seçilmedi; bir Starlette/httpx deprecation uyarısı.** Bu koşu M3.9 bayrak değişikliklerini ve M4 testlerini kapsar.
+
+**Açık işler:** (1) Ollama-7 çıktılarının etiketlenmesi (bağımsız insan incelemesi tercih edilir) ve E5/E6 ölçümü; (2) Ollama-7 istem değişikliğinin çıkarma artışına etkisinin ayrıştırılması (tek koşu yetmez); (3) composer'ın açılma kararı (etiketleme sonrası; daha dar koşul gerekebilir); (4) ~~tam backend paketinin yeniden çalıştırılması~~ **tamamlandı** (737 geçti, bkz. yukarıdaki Testler); (5) M3.8'den kalan açıklar (bağımsız insan incelemesi, Ollama model konumu onayı, ikinci model onayı, haftalık rapora bağlama YOK).
+
+## M3.8 sonuçları (2026-10-17) — koruma iyileştirmeleri, insan incelemesi hazırlığı, Ollama konum teşhisi
+
+Tam rapor: **`docs/eval/v3/M3.8_report.md`** (ölçümler `guard_report.md`, `metrics.md`, ilk geçiş `*_as_run.*`, bağımsız inceleme `human_review_M3.8.md` ve M3.7 için `docs/eval/v2/human_review_M3.7.md`). Betikler: `backend/scripts/m38_*.py`, `eval_guards.py`, `eval_quality_v3.py`.
+
+> **Ek (2026-10-24):** `inference` denetimi «gösteriyor olabilir» biçimini artık engellemiyor (yalnız olay 42 / Ollama değişti: yanlış pozitif 3→2; E5 nihai ifade 11→12). Ayrıntı ve eski sonuçlar: `M3.8_report.md` sonundaki ek ve `docs/eval/v3/arsiv_inference_olabilir_oncesi/`. Bağımsız insan incelemesi hâlâ yapılmadı.
+
+**Yapılanlar:** (1) her yorumun alıntısının geldiği kaynak kodla bulunur/saklanır (`evidence_ref`) ve kavram doğrulaması yalnızca o kaynağa karşı yapılır; (2) anlamsal çıkarım: süreç-etkisi (dava/soruşturma…), kesin çıkarım fiilleri, amaç kalıpları, uydurma «beklentilerin üzerinde», `-dığı için` nedeni; (3) başlıkla sınırlı analiz: içerik iddiası çıkarılır, model yorumları `speculative`, arayüzde «Haber gövdesi yok» ve «Başlıktan çıkarım — spekülatif»; (4) bilinmeyen/karşı argüman kodla ve «incelenen kaynaklarda» kapsamıyla; (5) finans terimleri: bilinmeyen terimde İngilizce korunur, bilinen yanlış çeviriler engellenir; (6) yanlış pozitifler: `sonrası`/`sonucunda` otomatik neden değil, ülke adı çevirisi serbest, finansal *performans*, olayın sektör/ülke/şirket adları.
+
+| Ölçü (aynı 24 olay, aynı tanımlar) | v1 | v2 | v3 ilk geçiş | v3 düzeltilmiş koruma* |
+|---|---|---|---|---|
+| Ciddi hata (E1–E4, E8) | 26 | 2 (M3.8 incelemesine göre ≥4) | **3** (hepsi DEMO) | 0 |
+| E6 bozuk Türkçe | 17 | 19 | 11 | 10 |
+| Hatasız olay | 2/24 | 9/24 | 10/24 | 12/24 |
+| Model yorumu / yorumsuz olay | 62 / - | 37 / 8 | 32 / 7 | 33 / 8 |
+
+\* Düzeltmeler v3 sonuçları görüldükten SONRA, aynı ham çıktılar model çağrılmadan yeniden denetlenerek ölçüldü → bağımsız doğrulama değildir.
+
+**Koruma ölçümü (yeni model çıktıları, 67 hatalı / 124 doğru ifade):** ilk geçiş TP 52 / FN 15 / FP 9 (yakalama %78, aşırı silme %7,3); düzeltilmiş TP 55 / FN 12 / FP 3 (%82 / %2,4). M3.7'nin kendi çıktılarında (iyimser): M3.7 korumasıyla 57/18/9 → M3.8 ile 74/1/2. Ayrıntı: koruma ailesi bazında `guard_report.md`.
+
+**Kalan hatalar:** 9 bozuk Türkçe ifade (kalıbı yok) ve 3 kaynakta olmayan özgü iddia (G1) geçiyor; SEC 8-K olaylarında içeriksiz şablon cümleler (E5). Çıktı deterministik değil (ham metin 2/6). Gerçek bağımsız haber yok; gerçek olaylar 19 (tek kaynaklı), DEMO 5, kontrol 6/6 reddedildi.
+
+**Ollama konumu (salt okunur teşhis):** tepsi sunucusu `OLLAMA_MODELS=C:\Users\Alf\.ollama\models` ile açılıyor çünkü Ollama uygulamasının kendi ayarı (`db.sqlite` → `settings.models`) kullanıcı ortam değişkeni `D:\OllamaModels`'i geçersiz kılıyor. `D:\OllamaModels` bütün (6 blob boyutları manifestle eşit, ana blob SHA-256 eşleşiyor). En düşük riskli çözüm: uygulama ayarında Model location = `D:\OllamaModels` (onay bekliyor; hiçbir ayar/dosya değiştirilmedi).
+
+**Testler (çalıştırıldı):** backend 644 geçti / 7 seçilmedi, 0 başarısız, 0 xfail; `-m local_model` 1 geçti (geçici sunucu 127.0.0.1:11435, sonra kapatıldı); frontend 65 geçti; tsc/build temiz; lint yalnızca önceden var olan uyarı. Gerçek DB değişmedi (SHA aynı). İkinci model indirilmedi.
+
+**Karar sizde:** (1) bağımsız insan incelemesi (`human_review_M3.7.md` ve `human_review_M3.8.md`); (2) Ollama model konumu için seçenek A; (3) kapalı kalıplı yorum üretimi; (4) ikinci model (indirme için ayrıca onay).
+
+## M3.7 sonuçları (2026-10-16) — düzeltmeler ve yeniden değerlendirme
+
+Tam rapor: **`docs/eval/v2/M3.7_report.md`** (metrikler `v2/metrics.md`, ham/çıkarılan/nihai `v2/outputs.json`, yan yana `v2/review_sheet.md`, etiketler `v2/review_labels.json`, görülmemiş 8 olay `v2/heldout_*.json`). v1 dosyaları (`docs/eval/*`) değişmedi; test kümesi v1 ile aynı SHA.
+
+**Mimari:** model yalnızca `interpretations` (kaynaktan kelimesi kelimesine alıntı zorunlu, kodla doğrulanır) ve `watch_items` yazar; olgu, kaynak iddiası, bilinmeyen ve karşı argüman **kodla** üretilir (`analysis/deterministic.py`). Korumalar: ref → alıntı → dil/çekince yığma → sayı/ad → kavram sözlüğü (`concepts.py`) → niyet/neden işareti → katı çekince → tekrar. Prompt `ollama-5`.
+
+| Ölçü (aynı tanımlar) | v1 | v2 |
+|---|---|---|
+| Ciddi hata (E1–E4, E8) | 26 | **2** (E4: DEMO #1, #3) |
+| E1 / E2 / E3 / E8 | 15 / 0 / 0 / 5 | 0 / 0 / 0 / 0 |
+| E6 bozuk Türkçe | 17 | **19** (kötüleşti) |
+| Model yorum sayısı | 62 | 37 (8 olayda 0) |
+| Hatasız olay | 2/24 | 9/24 |
+| Koruma yanlış pozitifi | — | 3/43 (held-out: 5/22) |
+| Tekrarlanabilirlik (3 koşu) | 1/6 | 1/6 (ham), 7/12 tekrar aynı |
+
+**Hedef durumu: E4 = 0 hedefi BAŞARISIZ** (diğer hedefler karşılandı: uydurma ad/sayı 0, kaynaksız iddia 0, bilinmeyen=kesin 0, gerçek kişi suçlaması/tutuklama 0, atıflar 175/175, çelişki testi geçti, analiz dışı ret 6/6). Düzeltmeler aynı küme üzerinde geliştirildi (iyimser); küme küçük; inceleyen Claude; gerçek bağımsız haber yok. **Sonuç: model yalnızca taslak yardımcısı; daha geniş değerlendirmeye hazır değil; haftalık rapora bağlanmadı.**
+
+**Testler (gerçekten çalıştırıldı):** backend 547 geçti / 7 seçilmedi (6 network + 1 local_model), 0 başarısız, 0 xfail; `-m local_model` 1 geçti (geçici Ollama 127.0.0.1:11435, sonra kapatıldı); frontend 62 geçti; `vite build` ok; lint yalnızca önceden var olan 1 uyarı. Eski şemaya yazılmış M3.5/M3.6 testleri şema değişimi nedeniyle yeniden yazıldı; M3.6'daki `xfail` çelişki testi gerçek teste çevrildi. Gerçek DB değişmedi.
+
+**Açık / karar sizde:** (1) Ollama tepsi sunucusu `OLLAMA_MODELS=D:\OllamaModels` değişkenini görmüyor (C: yolunu kullanıyor; `ollama list` boş görünür) — ayar değiştirilmedi; (2) korumaları sürdürme (`yönelik`/`sonrası` kalıpları, alıntıdaki kaynağa bağlı kavram denetimi, ülke adı sözlüğü); (3) bağımsız insan incelemesi; (4) ikinci model (indirme onayı gerekir; **Gemma3:12b indirilmedi**).
+
+## M3.6 sonuçları (2026-10-15) — Qwen3-8B kalite değerlendirmesi
+
+Tam rapor: **`docs/eval/M3.6_report.md`** (metrikler `M3.6_metrics.md`, kaynak↔ifade yan yana `review_sheet.md`, etiketler `review_labels.json`, test kümesi `eval_set.json`, ham çıktılar `outputs.json`). Betik: `backend/scripts/eval_quality.py` (gerçek DB'yi reddeder, kopyayı SALT OKUNUR açar, hiçbir şey yazmaz).
+
+**Gerçekten yapılanlar (gerçek yerel model):** 24 mevcut olay (10 şirket açıklaması, 7 resmî kurum, 2 SEC 8-K, 5 kurgusal DEMO) × {Qwen3-8B, mock}; 6 olayda tekrar koşusu; 6 analiz-dışı kayıt (EIA/belge) reddi. **Gerçek bağımsız haber olayı veritabanında yok**; haber/çelişki senaryoları yalnızca kurgusal DEMO ile denendi.
+**İncelemeyi yapan Claude'dur, bağımsız insan değildir** (tek incelemeci, öznel; kullanıcı örnek kontrolü gerekir). Mock etiketleri kural tabanlıdır.
+
+| Ölçü | Qwen3-8B | Mock |
+|---|---|---|
+| Analiz edilen / hatasız olay | 24/24 · 2/24 | 24/24 · 0/24 |
+| Hatasız ifade oranı (232 / 269 ifade) | %74 (model katmanlarında %66) | %67 (hepsi şablon/E5) |
+| Ciddi içerik hatası (E1–E4, E8) içermeyen olay | **9/24 (%38)** | 24/24 (içeriksiz) |
+| Süre | medyan 16,5 sn, ort. 22,4 sn (2 aykırı: 86, 98 sn) | <1 ms |
+| Hata türü | E1 15 · E4 6 · E5 7 · E6 17 · E7 14 · E8 5 · E2 0 · E3 0 | E5 85 · E7 3 |
+
+Olgu ve kaynak-iddiası katmanları 0 hata (olgular koddan; atıflar 27/27 doğru; `verified=true` 0). Hata yorum (%40), karşı argüman (%43) ve bilinmeyen (%23) katmanlarında. Korumalar 14 ifade çıkardı (12 yerinde, 1 gerekçesi yanlış, **1 yanlış pozitif**), 3 çekincesiz yargı kaçtı; sayı koruması gerçek modelde hiç tetiklenmedi (yalnızca sentetik testle kanıtlı). **En ciddi bulgu:** #13'te gerçek bir kişi hakkında uydurma "tutuklanma" iddiası korumalardan geçti. Tekrarlanabilirlik: `temperature=0, seed=0` olduğu hâlde ham çıktı 6 olayın yalnızca **1'inde** birebir aynı.
+
+**Karar/öneri:** Qwen3-8B mevcut kullanım (düğmeyle tetiklenen, etiketli taslak yorum yardımcısı; varsayılan mock; rapora bağlı değil) için **koşullu yeterli**; güvenilir analiz/haftalık rapor için **yeterli değil**. Öncelikli düzeltmeler (uygulanmadı): bilinmeyen gerekçelerini kodla yaz, karşı argümanları kaynak sınırlarına bağla, çekincesiz yargıyı tersine çevir (+`gösterir/içerir`), terim sözlüğü, çelişki bilgisini girdiye ekle, uydurma-eylem sınıfı için koruma, ardından aynı betikle yeniden ölç.
+
+**Mock/sahte HTTP testleri (ayrı):** `tests/test_m36_failure_modes.py` — kaynak yok, çelişen kaynaklar, yalnızca başlık/tarihsiz/başlıksız, uydurma isim ve rakam, geçersiz/eksik JSON (12), Ollama kapalı/model yok (eski analiz korunur). Bu turda bulunup düzeltilen boşluk: zorunlu alanları eksik (`{}`) veya boş JSON "geçerli analiz" sayılıyordu; artık reddediliyor. Bilinen boşluk `xfail(strict)` ile kayıtlı: çelişki bilgisi modele girdi değil.
+**Test sonuçları:** backend `pytest` **503 geçti, 1 beklenen xfail**, 7 işaretli test varsayılan çalışmaz (6 `network`, 1 `local_model`); frontend `vitest` **58 geçti**; `vite build` ve `oxlint` temiz (önceden var olan 1 uyarı). Gerçek yerel model koşuları ayrıdır (yukarıdaki 24 olay).
+**Veritabanı:** gerçek DB'ye YAZILMADI (yedek `before_m36`; sayılar 47/53/42/18/1 öncesi = sonrası); değerlendirme kopya üzerinde, salt okunur bağlantıyla. Sunucu başlatılmadı; Ollama (kullanıcı kurulumu) çalışır durumda, 8000/5173'e dokunulmadı.
+
+**Kararlar sizde:** (1) Yukarıdaki düzeltmelerin sırası/uygulanması ve yeniden ölçüm eşikleri. (2) İkinci model (Gemma3:12b) indirme onayı. (3) Örnek insan kontrolü: `review_sheet.md` ve `review_labels.json`'da katılmadığınız etiketler. (4) Ollama otomatik başlatma doğrulaması (Windows yeniden başlatma) hâlâ bekliyor.
+
+## M3.5 sonuçları (2026-10-15) — yerel model
+
+**Aşama 1 — Ollama başlatma (salt-okunur inceleme).** Ollama 0.40.4; `shell:startup\Ollama.lnk → ollama app.exe` (resmî otomatik başlatma) var; `OLLAMA_MODELS=D:\OllamaModels` kullanıcı değişkeni kalıcı. Tepsi uygulaması kurulumdaki ilk çalışmada sunucuyu **başarıyla** başlattı (GPU tespit edildi, `pull` yapıldı); 19:39'daki ikinci çalışmada sunucu hazır olmadı. Büyük olasılıkla benim hemen öncesinde zorla kapattığım ve "erişim engellendi" ile kapanmayan artık süreçten (PID 32664, sonra kendiliğinden kayboldu) kaynaklandı; **kanıtlanamadı** (kanıtlamak, çalışan sunucuyu kesmeyi gerektirir). Hiçbir süreç/ayar değiştirilmedi. Şu an sunucu elle başlatılmış `ollama serve` ile çalışıyor (PID 28788, yalnızca 127.0.0.1). **Yeniden başlatma sonrası güvenilirlik DOĞRULANMADI**: Windows yeniden başladıktan sonra `ollama list` ve `127.0.0.1:11434` kontrol edilmeli; çalışmazsa önerilen küçük düzeltme: oturum açılışında `ollama serve` çalıştıran kullanıcı düzeyi zamanlanmış görev (onayınızla).
+
+**Aşama 2 — projeye bağlama (kod):**
+- `analysis/providers/ollama.py`: `OllamaProvider` (`is_demo=False`, `external=False`). `base_url` yalnızca `http://127.0.0.1:<port>` (https, localhost, IPv6, başka IP/ana makine, kullanıcı bilgisi, yol/sorgu reddedilir → sağlayıcı oluşmaz); yönlendirme izlenmez; ortam vekil ayarları yok sayılır; yeniden deneme yok; `temperature=0`, `seed=0`, `think=false`, `num_ctx=4096`, JSON-şema (`format`) kısıtı (kaynak takma adları `enum` ile sınırlı).
+- **Olgular modelden alınmaz:** `metadata_facts()` yayıncı/tarih/başlıktan KODLA üretir (mock ile aynı metin); modelin döndürdüğü olgu yok sayılır. (Gerçek çıktıda model, kurumun suçlamasını "olgu" olarak yazdığı için eklendi.)
+- `guards.py` (mock hariç): kaynakta olmayan **sayı** → olgu/iddia/yorum/karşı argüman çıkarılır; kaynakta olmayan **özel isim** → olgu/iddia çıkarılır, yorum/karşı argümanda `ungrounded_terms` ile işaretlenir ve güven düşer; girdideki tam tarih/saat damgasını yinelemek serbest; **çekincesiz kesin yargı** ("…amaçlamaktadır", "…artıracaktır") yorumlardan çıkarılır. Hepsi sezgiseldir, halüsinasyonu azaltır, ortadan kaldırmaz.
+- Servis: hata türleri (+`model_not_found`), başarısız çağrı önbelleğe yazılmaz, bağlama sığmayan girdi reddedilir (sessiz kırpma yok), `latest()` sağlayıcıya göre, `duration_seconds`.
+- API: `?provider=mock|ollama` (varsayılan `ANALYSIS_PROVIDER=mock`), `GET /api/analysis/providers` (yalnızca model listesine bakar, analiz üretmez). Hata kodları: kota 429, kimlik/model-yok 503, erişilemez/geçersiz çıktı 502, yapılandırma hatası 503.
+- İzin denetimi aynı: yerel işlemede Finnhub dahil kaynaklar kullanılabilir (veri makineden çıkmaz), harici sağlayıcıya hiçbir kaynak gidemez.
+- Arayüz: sağlayıcı seçici (Mock DEMO ↔ Yerel model), seçili sağlayıcıya göre düğme ("Mock analiz oluştur (DEMO)" / "Yerel model: qwen3:8b ile analiz oluştur"), yüklenme durumu, hata mesajı, model/yerel etiketi, süre, "**Model çıktısı doğrulanmış gerçek değildir**" bandı, `kaynakta geçmeyen terimler` rozeti; sayfa açılışında analiz ÜRETİLMEZ.
+
+**Testler — MOCK/sahte HTTP (ağsız):** backend `pytest` **484 geçti**, 7 seçilmedi (6 `network` + 1 `local_model`); frontend `vitest` **58 geçti**; `vite build` ve `oxlint` temiz (önceden var olan 1 uyarı). Kapsam: adres kilidi (16 geçersiz adres), istek biçimi, bozuk/şemaya uymayan çıktı (17 durum), zaman aşımı/bağlantı reddi/model yok/5xx, yeniden deneme yok, sayı ve özel isim koruması, damga serbestliği, çekincesiz yargı, olguların koddan gelmesi, önbellek/bayat/kaynak değişikliği, hata önbelleğe yazılmaz, bağlama sığmama, API kodları.
+**Gerçek yerel model testleri (mock değil):** (a) `pytest -m local_model` — sentetik girdi, 1 geçti (57 sn, ilk yükleme dahil); yalnızca 127.0.0.1'e soket açıldığı doğrulandı. (b) DB KOPYASI üzerinde gerçek olaylarla (#46 Apple, #32 AMD, #18 FOMC, #20 Fed/AmEx) API üzerinden; (c) tarayıcıda (#44) arayüzden uçtan uca: yükleniyor durumu, banner, model adı, 18,7 sn. (d) var olmayan model adıyla gerçek Ollama 404'ü: `model_not_found`/503, sağlayıcı listesinde "kullanılamıyor".
+**Ölçülen:** üretim 8–21 sn/analiz; `ollama ps` %100 GPU, 4096 bağlam, model 5,6 GB; GPU ayrılmış bellek model yüklüyken 10,7 GiB (başka uygulamalar dahil; boşta 2,4) → **VRAM payı dar (~1,3 GiB): bağlam artırılmadı, oyun/GPU yoğun uygulama aynı anda açıkken sorun çıkabilir.**
+
+**Gerçek haberlerde gözlenen kalite sınırları (Qwen3-8B, yalnızca başlık+üst veri):**
+- Türkçe anlaşılır ama kusurlu ("money laundering" → "para soyulması", "idari işlem", Anglisizmler, "Federal Reserve Board'nun").
+- Yorumlar genel/şablona yakın; başlıkta olmayan içerik hakkında derin analiz yok (zaten gövde yok).
+- İstem tek başına yetmedi: çekincesiz niyet iddiaları, İngilizce çıktı ve olguya iddia sızması **korumalar/kodla** düzeltildi. Model, kaynakta olmayan varlıkları (iPhone, Mac vb.) yorumlara katabiliyor → işaretleniyor ama doğrulanmış değil.
+- `source_claims` çoğu zaman başlığın kendisini tekrar eder ("Başlığa göre" önekine uymayabilir).
+- Aynı girdi için `seed=0`, `temperature=0` olsa da çıktı sürümler/donanım arası birebir tekrarlanabilir olmayabilir.
+- Gerçek çıktılar yalnızca DB kopyasında üretildi; **gerçek veritabanına analiz yazılmadı.**
+
+**Gerçek veritabanı (yedek: `before_m35`):** events 47 / source_articles 53 / raw_records 42 / ingestion_runs 18 / merge_suggestions 1 — işlem öncesi = sonrası; `event_analyses` tablosu gerçek DB'de henüz yok (sunucu ilk açıldığında `create_all` oluşturur). 8011/8012/5174 süreçlerim kapatıldı, geçici Vite yapılandırması silindi; 8000/5173'te dinleyen süreç yoktu, dokunulmadı. Ollama sunucusu (kullanıcı kurulumu) çalışır durumda bırakıldı, model GPU'dan boşaltıldı.
+
+**Kararlar sizde:** (1) Ollama otomatik başlatma güvenilirliği: yeniden başlatma sonrası denemeniz ve gerekirse zamanlanmış görev onayı. (2) Varsayılan sağlayıcı `mock` kalsın mı, `ANALYSIS_PROVIDER=ollama` yapılsın mı? (3) Bağlam uzunluğu / ikinci model (Gemma3:12b veya Qwen3-14B) denemesi: VRAM payı dar. (4) Yerel model analizlerini haftalık rapora bağlamak (hâlâ yapılmadı; bağımsız haber kaynağı yok). (5) C:\Users\Alf\.ollama\models içinde bana ait olmayan ~16,5 GB eski veri.
+
+## M3.4 sonuçları (2026-10-15)
+
+**Gerçekten yapılanlar vs yalnızca mock:**
+
+| İşlem | Durum |
+|---|---|
+| Finnhub **canlı istek** (NVDA, tek istek, ≤5 haber kırpıldı, retry yok) | ✅ **GERÇEK** — HTTP 200, 250 öğe döndü, şema doküman ile uyumlu, kota başlığı 60/59, anahtar loga/çıktıya yazılmadı, DB'ye yazılmadı |
+| Finnhub ToS yeniden okuma (tarayıcı) | ✅ **GERÇEK** — türev sonuç dahil 3. taraf paylaşımı yazılı onaysız yasak |
+| AI sağlayıcı karşılaştırması | 🟡 web arama özetleri (resmî sayfalar tam okunmadı; fiyat okunmadı) |
+| Gerçek AI çağrısı / ücretli servis | ❌ **YAPILMADI** (bilinçli) |
+| Analiz akışı, hata/kota/anahtar maskeleme, izin kaydı testleri | 🧪 **MOCK/sahte sağlayıcı**, ağ yok (testler dış ağa çıkışı engeller) |
+
+**Finnhub canlı bulguları:** `limit` parametresi yok (250 öğe); `url` hep finnhub.io alan adında (yönlendirme; yayıncı bağlantısı değil, hedefi doğrulanmadı); `related=NVDA` haberlerin 4/5'inde başlık NVIDIA'yı anmıyor → adaptör artık şirketi yalnızca başlıkta adı geçiyorsa bağlar; URL'de token/anahtar varsa kayıt saklanmaz; 5 haberin 5'i Yahoo. `datetime` UNIX saniyesi ve tutarlı ama yayıncı sayfasıyla karşılaştırılmadı. **429 canlıda gözlenmedi** (yalnızca mock).
+**Karar durumu:** *doğrulandı:* HTTP/şema/ücretsiz erişim/kota başlığı. *Başarısız/sınırlı:* orijinal bağlantı sağlamıyor, `related` güvenilmez. *Belirsiz:* haber saklama süresi, AI için ayrı madde (metinde yok). *Yasak (doğrulandı):* harici AI'ye gönderim.
+
+**Hazırlık (kod):** `permissions.py` (kaynak başına `verified|unverified|prohibited` + kanıt URL'si + tarih; harici sağlayıcı için ek olarak `ANALYSIS_EXTERNAL_ENABLED` ikinci kilit; **şu an hiçbir kaynak harici AI için verified değil**, Finnhub = prohibited); `errors.py` (kota/kimlik/erişilemez/şema hatası sınıfları + `redact`); servis sağlayıcıyı **bir kez** çağırır, hata önbelleğe yazılmaz, API 429/503/502 döner, mesaj ve loglar maskelenir; `external` bayrağı ve DEMO ↔ "Yapay zekâ: sağlayıcı" etiketi ayrımı (arayüz + önbellek ayrı satır). Eski `*_AI_USE_CONFIRMED` bayrakları **kaldırıldı** (bayrak hukuki izin değildir). Ayrıntı ve karşılaştırma: `docs/AI_PROVIDERS.md`.
+
+**Testler:** backend `pytest` **400 geçti**, 6 `network` seçilmedi (+28: sağlayıcı hataları, kota, geçersiz çıktı, anahtar maskeleme (istisna/log/HTTP/önbellek), izin kaydı tutarlılığı, kanıtsız verified reddi, ikinci kilit tek başına yetmez, Finnhub harici yasak/yerel serbest, kaynak değişikliği/bayat, kaynak çıkarma, DEMO↔gerçek ayrı önbellek, harici kilit 503, canlı bulgulara dayalı Finnhub regresyonları). Frontend `vitest` **47 geçti** (+3); `vite build` ve `oxlint` temiz (önceden var olan 1 uyarı). **Canlı ağ testi:** yalnızca yukarıdaki tek Finnhub isteği (betikle, pytest dışı). Tarayıcı doğrulaması bu turda yeni arayüz davranışı için yapılmadı (yalnızca vitest/DOM testleri).
+
+**Gerçek veritabanı (yedek: `before_m34`):** events 47 / source_articles 53 / raw_records 42 / ingestion_runs 18 / merge_suggestions 1 — işlem öncesi = sonrası; hiçbir kayıt eklenmedi/silinmedi. 8000/5173 süreçlerine dokunulmadı.
+
+**Sizden beklenen kararlar:** (1) Finnhub'ı düzenli çalıştırmak istiyor musunuz? (yalnızca kişisel kullanım; orijinal-bağlantı ve `related` sınırlamaları kabul edilebilir mi?) (2) Hangi AI yolu: yerel model mi, harici ücretli API mi? (3) Harici seçilirse hangi kaynaklar için şartları okuyup `verified` kaydı (kanıtla) yapacağız — şu an hiçbiri onaylı olmadığından harici sağlayıcıya gönderilecek kaynak yok. (4) Gerçek bir bağımsız haber kaynağı hâlâ yok (Finnhub toplayıcı, tek yayıncı kümesi).
+
+## M3.3 sonuçları (2026-10-15)
+
+**A. Finnhub canlı testi — M3.3'te YAPILMADI (anahtar yoktu); M3.4'te yapıldı, bkz. yukarısı.** `FINNHUB_API_KEY` tanımlı değil (yalnızca varlık kontrolü; değer görülmedi/yazdırılmadı) → hiçbir sağlayıcıya istek atılmadı; resmî doküman/ToS yeniden okunmadı. Yani gerçek yanıt şeması, ücretsiz planın haber erişimi ve kota davranışı hâlâ **doğrulanmadı**. **Sizden:** anahtarı yalnızca `backend/.env` içine `FINNHUB_API_KEY=` olarak ekleyin (sohbete yazmayın); haber verdiğinizde tek istekle (`NVDA`, ≤5 haber, yeniden deneme yok) test edilir.
+
+**B. AI analiz altyapısı (gerçek AI, ücretli servis, anahtar YOK):**
+- `backend/app/analysis/schema.py`: `facts` (kaynak üst verisinden olgu) · `source_claims` (yayıncıya atfedilen, `verified=false`) · `interpretations` (AI yorumu: neden önemli / etkilenenler / mekanizma / olumlu-olumsuz senaryo; güven yalnızca low|medium, kesin fiyat tahmini şema düzeyinde reddedilir) · `counterarguments` · `unknowns` · `watch_items`. İfadeler `S1…` takma adlarıyla analiz içindeki kaynak kopyasına bağlanır (DB kimliği değil → demo seed kimlikleri yenilese de bağlantılar korunur).
+- `provider.py`: değiştirilebilir `AnalysisProvider` arayüzü; `mock.py`: ağ yok, deterministik, yorumlar `[ŞABLON]` önekli; olgu/tutar/tarih/alıntı uydurmaz. `routers/analysis.py`: `GET/POST /api/events/{id}/analysis`; sağlayıcı yalnızca ayardan (`ANALYSIS_PROVIDER`, şimdilik yalnızca `mock`; başkası → 503).
+- `service.py` **kaynak denetimi (`ground`)**: geçerli kaynağa dayanmayan olgu/iddia/yorum/karşı argüman çıkarılır ve `unknowns`a "kaynağa dayandırılamadığı için çıkarıldı" olarak taşınır (tahmin sunulmaz); bağımsız teyit yoksa yorum güveni `low`a düşürülür; uygun kaynak yoksa sağlayıcı hiç çağrılmaz (422). Sistem notları (ör. "akış yalnızca güncelleme zamanı veriyor") yayıncıya atfedilmez.
+- **Önbellek** (`event_analyses` tablosu): anahtar `(event_id, input_hash)`; hash = olay+kaynak içeriği + şema/sağlayıcı/model/prompt sürümü (DB kimliklerinden bağımsız). Kaydedilen: sağlayıcı, model, prompt/şema sürümü, kullanılan kaynak kimlikleri, destek düzeyi. Aynı girdi → model çağrılmaz; kaynaklar değişirse eski analiz **bayat** işaretlenir, yeniden üretim yeni sürüm olarak eklenir (eskisi korunur). Sayfa açılışında **otomatik üretim yok**.
+- **Veri politikası** (`policy.py`, `DATA_SOURCES.md`): Finnhub ve Alpha Vantage kayıtları, şartlar net olmadığı için AI girdisine alınmaz (kullanıcı onay bayrağı olmadan); haber gövdesi hiç geçmez.
+- **Arayüz** (`AnalysisPanel.tsx`): olay ayrıntısında "Detaylı analiz": DEMO rozeti + "gerçek yapay zekâ üretmedi" bandı, olgu / kaynak iddiası (doğrulanmadı) / AI yorumu / karşı argüman / bilinmeyenler / izlenecekler bölümleri, her ifadede `[S1]` kaynak bağlantısı, kaynak listesi, sağlayıcı-sürüm-destek düzeyi-çıkarılan ifade sayısı, politika nedeniyle hariç kaynaklar, bayat uyarısı. Belge/gösterge kayıtlarında bölüm yok.
+
+**Testler (hepsi MOCK/ağsız; bu turda gerçek ağ testi yok):** backend `pytest` **372 geçti** (+14 analiz: şema katmanları, kaynaksız ifade çıkarma, önbellek/sürüm/bayat, kimlik yenilenmesine dayanıklılık, politika, API, 503, belge reddi, ağ erişimi koruması, demo kayıtlar); 6 `network` testi seçilmedi. Frontend `vitest` **44 geçti** (+7); `vite build` ve `oxlint` temiz (önceden var olan 1 uyarı). **Tarayıcı** (yerleşik, kopya DB `verify_copy` + 8011/5174): analiz üretimi, DEMO bandı, `[S1]` bağlantıları, bayat uyarısı ve yeniden üretim DOM düzeyinde doğrulandı; ekran görüntüsü alınmadı. Doğrulamada bir hata bulundu ve düzeltildi: sistem tarih notu yayıncıya iddia olarak atfediliyordu.
+
+**Gerçek veritabanı (yedek: `before_m33`):** events 47 / source_articles 53 / raw_records 42 / ingestion_runs 18 / merge_suggestions 1 — işlem öncesi = sonrası. Mock analiz yalnızca kopya DB'ye yazıldı; gerçek DB'ye analiz yazılmadı. Yeni `event_analyses` tablosu sunucu ilk açıldığında `create_all` ile oluşur (mevcut tablolara dokunmaz). 8011/5174 süreçlerim kapatıldı, geçici Vite yapılandırması silindi; bu turda 8000/5173'te dinleyen süreç görünmüyordu (ben dokunmadım).
+
+**Belirsiz kalan kullanım şartları:** Finnhub (haber saklama süresi, türev veri, AI kullanımı) · Alpha Vantage (AI/türev) · şirket RSS akışları (otomasyon izni; AMD/Google ToS okunamadı) · GDELT (canlı veri alınamadı) · ilerideki gerçek AI sağlayıcısının girdi saklama/eğitim politikası (henüz seçilmedi).
+
+## M3.2 sonuçları (2026-10-13)
+
+**Kaynak kararı:** *Guardian* ❌ (otomatik araç/veri toplama-madenciliği/AI yasağı, 24 saat saklama sınırı, logo zorunluluğu — ayrıntı `DATA_SOURCES.md`). *Finnhub* 🟡 (ücretsiz, kişisel kullanım, toplayıcı) — adaptör hazır, **anahtar yok → canlı HİÇ denenmedi**. NewsAPI/GNews/NYT değerlendirilmedi. **Bağımsız editoryal haber kaynağı hâlâ çalışmıyor → AI analizi ve otomatik haftalık rapor başlatılmadı.**
+
+**Kod/mock testleri (ağsız):** backend `pytest` **358 geçti**, 6 `network` testi seçilmedi; frontend `vitest` **37 geçti**; `vite build` başarılı; `oxlint`: önceden var olan 1 uyarı (App.tsx), yeni yok.
+- Yeni: sınıflandırma (yanlış pozitifler, rutin kurallar, puan≠kategori), Finnhub adaptörü (22: header'da anahtar, alan eksikliği, `related` eşleşmesi, 429/401, idempotentlik, loglarda anahtar yok), yeniden sınıflandırma aracı, bağımsızlık/öneri kuralları, arayüz (konu rozeti, gerekçe, öneri bölümü).
+- Kasıtlı davranış değişikliği: farklı aileden filing↔haber artık **otomatik birleşmez, öneri üretir** (M2.6 testleri buna göre güncellendi).
+
+**Canlı ağ testleri:** bu turda **hiç sağlayıcı isteği atılmadı** (Finnhub: anahtar yok; SEC/EIA/AV/GDELT/RSS: yeni istek yok). Yalnızca resmî doküman/şart sayfaları tarayıcıyla okundu (Guardian, Finnhub).
+
+**Gerçek veritabanı (yedekler: `before_m32`, `before_stale_cleanup`):**
+
+| Tablo | Önce | Sonra |
+|---|---|---|
+| events | 47 | 47 |
+| source_articles | 53 | 53 |
+| raw_records | 42 | 42 |
+| ingestion_runs | 18 | 18 |
+| merge_suggestions | 1 | 1 (yeni öneri çıkmadı: canlıda bağımsız haber yok) |
+| indicator_observations / revisions | 3 / 3 | 3 / 3 |
+| events `kind` (event / document / indicator) | 42 / 2 / 3 | 41 / 3 / 3 |
+
+36 `official_rss` olayı yeniden sınıflandırıldı (yalnızca `event_type`, `kind`, `classification_note`, puan alanları); 1 rutin seminer duyurusu belgeye geçti; 6 kayıttan eski sınıflandırıcının eklediği "Başlık kuralıyla sınıflandırıldı: …" cümlesi temizlendi (kaynağın kendi metnine dokunulmadı). Hiçbir kayıt silinmedi; SEC/EIA/revizyon/demo kayıtları değişmedi. Araç: `python -m app.ingestion.reclassify` (varsayılan kuru çalıştırma, `--apply`).
+- Puan değişimi örneği: AMD→World Labs satın alması 62.5 → 33.5 (başlıkta tutar yok; önceki puan kategori ön değerinden geliyordu). Bu, "puan ≠ kategori" kuralının sonucudur.
+
+**Arayüz (yerleşik tarayıcı; yeni kod 8011/5174, GERÇEK veritabanı):** konu rozetleri (6 farklı konu), ayrıntıda sınıflandırma gerekçesi, "Olası ilişkili kayıtlar — Öneri · birleştirilmedi" bölümü ve eski cümlenin kalktığı DOM düzeyinde doğrulandı. **Ekran görüntüsü alınmadı** (yalnızca DOM/metin doğrulaması). Benim 8011/5174 süreçlerim kapatıldı, geçici Vite yapılandırması silindi; **8000 (PID 26292) ve 5173 (PID 26620) süreçlerine dokunulmadı** (yeni arayüzü görmek için yeniden başlatmanız gerekir).
+- Not: listede önceden var olan DEMO kayıtlar "DEMO" etiketiyle görünür; olay türleri sınıflandırıcıdan geçmediği için konusu "Sınıflandırılmamış" gösterilir.
+
+## Doğrulananlar (gerçekten çalıştırıldı — M3.1 sonu)
+
+**Gerçek (canlı) sonuçlar:**
+- **GDELT, tek sınırlı istek** (`nvidia sourcelang:english`, `timespan=6h`, `maxrecords=5`, yeniden deneme yok): **HTTP 429**, 13,2 sn, düz metin "Please limit requests to one every 5 seconds…". **Gerçek makale yok**; JSON şeması/URL/başlık/tarih doğrulanamadı; aynı turda tekrar denenmedi. (Bu, oturumun ilk isteğiydi: limit istek aralığından çok IP/trafik düzeyinde görünüyor.)
+- **Şirket akışları (5), akış başına ≤5 kayıt, yeniden deneme yok:** hepsi **HTTP 200**; **23 gerçek duyuru** → 23 ham kayıt, 23 olay/kayıt (`company_pr`). Yayın tarihi: NVIDIA/AMD/Microsoft/Google `pubDate`'ten; **Apple yalnızca `updated` verdi → 5 kayıtta "yayın tarihi mevcut değil"** (uydurulmadı). AMD'nin iki haneli yıllı tarihi (`12 Oct 26`) doğru ayrıştırıldı. Duyuru metni saklanmadı.
+- **Makale URL doğrulaması:** NVIDIA, AMD, Google, Apple örnekleri HTTP 200 ve başlık kelimeleri sayfada ✅. Microsoft örneği (`commandline.microsoft.com`) botlara **403** verdi ❌; farklı bir Microsoft makalesi (`blogs.microsoft.com`) başka yolla doğrulandı (gerçek, başlık ve 12 Ekim 2026 tarihi doğru).
+- **Yinelenme testi:** aynı işlem tekrar (5 istek): 23 kayıt "tekrar", yeni ham/kaynak/olay **0**.
+- **Bulunan ve düzeltilen hata:** ilk canlı çalışmada iki farklı Apple duyurusu otomatik birleşmişti (makine üretimi `claim` içindeki ISO zaman damgası rakamları sahte "ortak sayı" sinyali üretti). Düzeltildi (+regresyon testi); hatalı kayıtlar (yalnızca bu turdaki `company_pr`: 23 kaynak/22 olay/23 ham) sayı doğrulamalı tek işlemle kaldırılıp yeniden alındı; düzeltilmiş çalışmada **hiç yanlış birleştirme yok**.
+- **Canlı ağ testleri:** `pytest -m network -k company` (AMD) **geçti**; bu turda başka ağ testi çalıştırılmadı. EIA/SEC bildirim API'lerine ve Alpha Vantage'a yeni istek atılmadı.
+- Toplam gerçek istek (M3.1): GDELT 1; şirket akışları 15 (3 çalışma × 5) + makale sayfaları ~10 + 1 ağ testi.
+
+**Mock/birim testleri (ağsız):**
+- Backend `pytest`: **265 test geçti**, 6 `network` testi seçilmedi (önceki tur 229; +36: kayıt defteri tutarlılığı, belirsiz marka kelimeleri, 16 sınıflandırma örneği, Atom `updated`-only, iki haneli yıl, standart dışı öğeler, akış sahibinden şirket, `company_pr` etiketi/`single_source`, eksik tarih/URL, kısmi akış hatası, 429, Crawl-delay, koşucu+API+rutin ilan ayrımı, ikinci çalıştırma, benzer başlık, GDELT gerçek 429 metni/bozuk JSON/eksik alan/yinelenen makale, zaman damgası regresyonu).
+- Frontend `vitest`: **34 test geçti**; `tsc -b && vite build` başarılı; `oxlint`: M1'den kalan 1 uyarı, yeni uyarı yok.
+
+**Gerçek veritabanı (yedek: `before_m31`):**
+
+| Tablo | Önce | Sonra |
+|---|---|---|
+| events | 24 | 47 (+23 şirket duyurusu) |
+| source_articles | 30 | 53 |
+| raw_records | 19 | 42 |
+| ingestion_runs | 14 | 18 |
+| merge_suggestions | 0 | 1 (belirsiz eşleşme; birleştirilmedi) |
+| indicator_observations / revisions | 3 / 3 | 3 / 3 |
+
+Yedekteki olayların ve ham kayıtların hepsi duruyor; SEC bildirimleri, EIA göstergeleri/revizyonları, Fed/SEC duyuruları değişmedi. **Not:** demo kaynak satırlarının kimlikleri değişti (273–283 → 373–383, içerik aynı): çalışan geliştirme sunucunuzun (otomatik yeniden yükleme) demo seed'ini yenilemesinden kaynaklanıyor, benim işlemim değil; veri kaybı yok.
+
+**Arayüz (yerleşik tarayıcı; yeni kod 8011/5174'te, GERÇEK veritabanı, `SEED_DEMO_DATA=false`):** varsayılan canlı liste 37 olay (rutin AMD sonuç-tarihi ilanı listede **yok**, `kind=document` altında); şirket kartları "ABD Teknoloji / **Tek kaynak**" rozetli ve "Resmî belge" rozeti taşımıyor; Apple kartları "Yayın tarihi mevcut değil"; detayda kaynak "AMD Investor Relations (şirket basın bültenleri) — Şirket açıklaması", gerekçe "Şirketin KENDİ açıklaması … bağımsız editoryal teyit yok", kaynak bağlantısı gerçek AMD sayfası, `claim`'de sınıflandırma kuralı (`event.m_and_a`); kaynak panelinde şirket akışı atfı. **Ekran görüntüsü alınamadı** (panel gizli; zaman aşımı) — arayüz yalnızca API/DOM düzeyinde doğrulandı.
+- 8000 (PID 26292) ve 5173 (PID 26620) süreçlerine dokunulmadı; benim 8011/5174 süreçlerim kapatıldı, geçici Vite yapılandırması silindi.
 
 ## Mimari kararlar
 
@@ -52,6 +286,109 @@ M1 (ilk dikey dilim) ve M2 (filtreler + olay gruplama) çalışıyor: FastAPI + 
 ### Şema değişikliği
 `source_articles.title` (nullable) ve `merge_suggestions` tablosu eklendi. Alembic yok; `create_all` yeni tabloyu oluşturur, `ensure_columns()` eski SQLite dosyasına `title` kolonunu ekler (testli). PostgreSQL'e geçmeden önce Alembic şart.
 
+## M2.5 kararları (canlı veri)
+
+### Mimari
+- `backend/app/ingestion/`: `base.py` (adaptör sözleşmesi: `is_configured`, `fetch` → ham, `normalize` → `ArticleCandidate`), `http.py` (ortak güvenli istemci), `runner.py` (sıralı koşucu), sağlayıcı başına bir modül, `watchlist.py` (5 şirket + geçici puan girdileri), CLI `python -m app.ingestion`.
+- **Ham ve normalize ayrı:** `raw_records` (provider+provider_id tekil, ham JSON) ↔ `source_articles` (`provider`, `external_id` ile bağlı) ↔ `events`. Normalize edilemeyen ham kayıt `normalized=false` + not ile saklanır.
+- **Adaptörler olay oluşturmaz.** Her aday `apply_grouping` üzerinden geçer (tekrar kontrolü, birleştirme/belirsizlik kuralları, doğrulama durumu). Testle doğrulandı: aynı URL başka sağlayıcıdan gelirse `duplicate` sayılır.
+- **Tekrar kimliği:** `provider:external_id` (SEC: accession no; EIA: seri+dönem; AV/GDELT: URL). EIA veri noktaları aynı bilgi sayfasına bağlandığı için `url_is_identity=false`; aksi hâlde hepsi tekrar sayılırdı.
+- **Tarihler:** `event_date` (olay) ile `published_at` (yayın) ayrı. SEC 8-K: `reportDate` / `acceptanceDateTime`. EIA: `period` / alınma zamanı. GDELT: `seendate` yayın değil, ilk görülme. Gerçek yayın zamanı bilinmiyorsa `published_at_estimated=true` ve arayüzde belirtilir.
+- **Haber olay türü bilinmez** (`""`): gruplama artık bilinmeyen türü "aynı tür" saymaz → haber kayıtları otomatik birleştirilmez. Sonuç: haberlerde çok sayıda tekil olay oluşur; bilinçli tercih (yanlış birleştirmeyi ve sahte bağımsız teyidi önler).
+- **Doğrulama:** `official_data` ve `primary_filing` → `confirmed_by_primary_source` (belgenin varlığı; iddiaların doğruluğu değil, gerekçe metnine eklendi). Haber `single_source` kalır. İndirilen hiçbir şey otomatik "doğrulanmış haber" sayılmaz.
+- **Önem puanı:** canlı olaylar için girdiler `watchlist.py`'deki **kural tabanlı geçici** tablodan gelir (finansal büyüklük bilinmediği için düşük/orta varsayım). Yatırım değerlendirmesi değildir; M3'te değişecek.
+- **Hata modeli:** `ProviderError` alt sınıfları → durum: `rate_limited`, `quota_exceeded`, `auth_error`, `unavailable`, `error`. Her çalışma `ingestion_runs`'a yazılır. Sağlayıcı hatası o sağlayıcının işlemini geri alır (kısmi ham kayıt kalmaz); diğer sağlayıcılar çalışır. Tek şirket/seri hatası aynı sağlayıcının diğerlerini durdurmaz (uyarı olarak raporlanır).
+- **Kota nezaketi:** istekler sıralı; sağlayıcıya göre en az aralık (SEC 15 dk, EIA 60, AV 240, GDELT 15), `--force` ile aşılır. Toplama bilerek HTTP endpoint'i değil CLI: tarayıcıdan yanlışlıkla kota yakılmasın.
+- **Gizlilik:** anahtarlar yalnızca `backend/.env`/ortamdan okunur. Hata mesajları yalnızca `şema://host/yol` içerir (sorgu dizesi yok); `httpx` loglayıcısı WARNING'e çekildi (EIA anahtarı URL'de gittiği için); ham kayıtlara istek parametreleri girmez; `/api/sources/status` yalnızca boolean + ipucu döndürür.
+- **Şema:** `source_articles` +`provider`, `external_id`, `published_at_estimated`, `url_is_identity`; yeni `raw_records`, `ingestion_runs`. Eski SQLite dosyası için `ensure_columns()` genelleştirildi (idempotent). PostgreSQL'e geçmeden önce Alembic şart.
+- **API (yalnızca ekleme):** `?demo=true|false` filtresi, `GET /api/sources/status`, `SourceOut.provider/published_at_estimated`. Filtreli görünümde `is_demo`/DEMO uyarısı artık **görünen olaylara** göre (sonuç boşsa tüm veriye göre). Arayüz bannerı karışık (canlı+demo) listeyi doğru anlatır.
+
+### Doğrulanmamış / riskli noktalar (açık)
+- SEC `company_tickers.json` ve submissions alan adları, EIA rota/seri kimlikleri ve kolon adları, AV yanıt alanları, GDELT `ArtList` alanları **canlı yanıtla doğrulanmadı**; testlerdeki örnek yanıtlar elle yazıldı. İlk gerçek çalıştırmada uyumsuzluk çıkabilir (adaptörler eksik alanda kaydı atlar, çökmez).
+- Alpha Vantage NEWS_SENTIMENT dokümanda premium işaretli; ücretsiz anahtarla çalışmayabilir (entegrasyon zorunlu değil).
+- GDELT hız sınırı beklenenden sıkı gözlendi; varsayılan kapalı.
+- 8000 portunda (PID 20548) eski kodla çalışan bir sunucu var; yeni endpoint'ler için yeniden başlatılmalı.
+
+## M2.5 kod incelemesi ve ilk canlı doğrulama (2026-10-12)
+
+### Gizli bilgi bulgusu (düzeltildi)
+`.env.example` (Git'te izlenen dosya) içine gerçek SEC kimliği ve iki API anahtarı yazılmıştı. Commit geçmişinde yoktu, push edilmemişti, `backend/.env` ise hiç yoktu (uygulama anahtarları okumuyordu). Değerler yazdırılmadan `backend/.env`'e (gitignore'lu) taşındı, `.env.example` yer tutuculara döndürüldü. **Öneri:** değerler başka bir yere (sohbet, ekran görüntüsü, yedek, bulut senkronu) kopyalandıysa anahtarları yenileyin.
+
+### Resmî dokümanla karşılaştırma
+| Öğe | Durum |
+|---|---|
+| SEC `company_tickers.json`, `Archives/edgar/data/{cik}/{accession_nodash}/` yapısı | ✅ resmî sayfada + canlı |
+| SEC submissions alan adları (`accessionNumber`, `filingDate`, `reportDate`, `acceptanceDateTime`, `primaryDocument`, `items`) | resmî sayfada geçmiyor; ✅ **canlı yanıtla doğrulandı** |
+| EIA temel URL, `api_key`, `facets[..][]`, `data[]`, `sort[..]`, `length`, 5000 satır sınırı | ✅ resmî |
+| EIA rota `petroleum/stoc/wstk` + seri kimlikleri (`WCESTUS1`, `WGTSTUS1`, `WDISTUS1`, `NW2_EPG0_SWO_R48_BCF`), `period/value/units` kolonları | ❌ doğrulanmadı (WCESTUS1 üçüncü tarafta `petroleum/sum/sndw` altında) |
+| Alpha Vantage `tickers/time_from/sort/limit` parametreleri | ✅ resmî; "premium" notu ✅ |
+| Alpha Vantage yanıt alanları (`feed[].title/url/time_published/source/ticker_sentiment`), `time_published` saat dilimi | ❌ doğrulanmadı (dokümanda örnek JSON yok) |
+| GDELT uç nokta/parametreler | ✅ resmî; `articles[]` alanları (`url/title/seendate/domain`) ❌ doğrulanmadı; hız sınırı gözlemle 🟡 |
+
+### Kodda bulunan sorunlar (M2.6'da düzeltildi; ayrıntı aşağıdaki "M2.6 düzeltmeleri" bölümünde)
+Kanıtlananlar deneyle doğrulandı, diğerleri kod okumasıdır.
+1. **[kanıtlandı] `canonical_url` sorgu dizesini siliyor:** `…/read?id=1` ve `…/read?id=2` aynı sayılıyor → farklı haberler "tekrar" diye düşer (AV/GDELT).
+2. **[kanıtlandı] Durum yanlış "ok":** SEC'te tüm şirket istekleri 500 verse bile sağlayıcı durumu `ok`, alınan 0; kota koruması 15 dk yeniden denemeyi de engeller.
+3. **[arayüzde görüldü] Sahte saat:** yalnızca tarih olan `reportDate`/`period` arayüzde "03:00" ile gösteriliyor (UTC gece yarısı → yerel saat).
+4. **Olay düzeyinde tahmini yayın bayrağı yok:** `published_at_estimated` kaynak düzeyinde; liste kartları ve `Event.published_at` EIA (alınma zamanı) ve GDELT (ilk görülme) için "Yayın" diye gerçek gibi gösteriyor.
+5. **EIA değişim hesabı sıralamaya güveniyor:** `prev = bir sonraki satır`; API artan sırada dönerse ara dönemlerde ters işaretli değişim üretir (deneyde yalnızca en yeni satırın değişimsiz kaldığı görüldü, ara dönem kod okumasıdır).
+6. **Aşırı güçlü doğrulama etiketi:** bildirim/veri noktası için "Birincil kaynakla doğrulandı" görünüyor; bu yalnızca belgenin varlığıdır (gerekçe metni bunu söylüyor ama rozet söylemiyor). Ayrıca bir haber, aynı şirket+tür+tarihle bir bildirime bağlanırsa haberin *ayrıntı* iddiaları da "doğrulanmış" görünebilir (doğrulama olay düzeyinde).
+7. **Kavramsal:** SEC bildirimi ≠ haber olayı; EIA haftalık sayısı ≠ olay. İkisi şu an `Event` olarak listeleniyor, 10-Q/10-K ve EIA verisi liste gürültüsü yaratır; ayrı "belge"/"gösterge" modeli ya da eşik tabanlı terfi düşünülmeli.
+8. **8-K kalem sınıflaması:** yalnızca `9.01` (ekler) olan bildirim "kalem belirtilmemiş" etiketi alıyor; çoklu kalemde yalnızca en yüksek öncelikli gösteriliyor.
+9. **Düşük risk:** `httpx` dışı beklenmeyen istisnalar `log.exception` ile loglanıyor; istisna metni URL içerirse (EIA anahtarı sorguda) loga sızabilir. HttpClient yalnızca zaman aşımı/ulaşım hatalarını dönüştürüyor.
+10. **Düşük risk:** GDELT/AV şirket eşleşmesi yalnızca başlıktaki takma ada bakar; konu dışı anma da şirket olayı gibi etiketlenebilir.
+
+### SEC canlı test sonucu (NVDA, tek deneme, yeniden deneme kapalı)
+- İstekler: `company_tickers.json` HTTP 200 (≈799 KB, 0,7 sn); `submissions/CIK0001045810.json` HTTP 200 (≈160 KB, 0,1 sn); bildirim belgesi HTTP 200 `text/html`. Toplam 5 istek (tekrar çalıştırma dahil), 429/403 yok.
+- Alınan: 3 bildirim (60 günlük pencere, kasıtlı olarak en yeni 3'e sınırlandı): 8-K (kalem 2.02,9.01), 10-Q, 8-K (kalem 8.01).
+- Ham → normalize → olay: `raw_records` +3 (`normalized=true`), `source_articles` +3 (`provider=sec_edgar`, `external_id`=accession no), `events` +3 (`is_demo=false`), hepsi `apply_grouping` üzerinden; durum `confirmed_by_primary_source`, puanlar 48/36/32,5 (geçici kural tabanlı). Tarihler ayrı: örn. 8-K 2.02 olay 2026-08-26, kabul zamanı 2026-08-27T00:21Z.
+- **Tekrar çalıştırma:** yeni ham 0, yeni olay 0, tekrar 3; tablo sayıları değişmedi (raw 3, source 3, canlı olay 3, demo 5).
+- Mevcut SQLite verisi korundu (5 demo olay yerinde); işlem öncesi yedek alındı.
+- Kaynak URL'si gerçek belgeye gidiyor (HTTP 200, HTML, ilk 60 KB'ta şirket adı geçiyor).
+
+### Arayüz doğrulaması
+- 8000 (PID 20548) ve 5173 (PID 18632) portlarında benim başlatmadığımdan emin olmadığım süreçler vardı; **sonlandırılmadı**. 8000'deki sunucu M2 dönemi kod (`/api/sources/status` yok).
+- Yeni kod, benim başlattığım ayrı süreçlerle (backend 8011, geçici Vite yapılandırmasıyla 5174; sonra kapatıldı ve geçici dosya silindi) doğrulandı.
+- `/api/sources/status`: dört sağlayıcı listelendi, anahtar/kimlik içermiyor; `sec_edgar` yapılandırılmış, son çalışma `ok`. `/api/events?demo=false`: 3 canlı SEC olayı.
+- Yerleşik tarayıcıda (DOM/metin düzeyinde): liste 8 olay gösterdi; "Veri → Canlı kaynaklar" ile 3 olay kaldı ve DEMO bannerı kayboldu; detay sayfası kaynak, tarih, puan tablosu ve doğrulama gerekçesini gösterdi; kaynak bağlantısı gerçek SEC belgesine (`target=_blank`, `rel=noreferrer noopener`). **Ekran görüntüsü alınamadı** (tarayıcı paneli gizliydi, iki deneme zaman aşımı); görsel yerleşim doğrulanmadı.
+
+## M2.6 düzeltmeleri (2026-10-12)
+
+| # | Sorun | Durum | Nasıl | Başlıca testler |
+|---|---|---|---|---|
+| 1 | `canonical_url` sorgu dizesini siliyordu | Düzeltildi | Yalnızca `utm_*`, `fbclid`, `gclid`, `dclid`, `gbraid`, `wbraid`, `msclkid`, `yclid`, `twclid`, `ttclid`, `igshid`, `mc_cid`, `mc_eid`, `_ga`, `_gl`, `mkt_tok`, `li_fat_id`, `ocid`, `vero_id` silinir; bilinmeyen parametreler korunur, parametre sırası normalize edilir; yol büyük/küçük harfi artık korunur. | `test_m26_urls.py` |
+| 2 | Tüm istekler başarısızken durum `ok` | Düzeltildi | Adaptörler birim (şirket/seri) sayar: hepsi başarısız → `error`; bir kısmı → `partial`; yalnızca `ok` 15 dk önbelleği tetikler. | `test_m26_status.py` (SEC, EIA, kota/429, önbellek) |
+| 3 | Belge varlığı haber iddiasını "doğrulamış" gibi görünüyordu | Düzeltildi | `source_articles.attached_by_rule`; belge + kural eşleşmeli haber → durum yalnızca haber kaynaklarından; API `verification_scope` (`document`/`claim`) ve `has_primary_document`; etiket "Resmî belge mevcut", gerekçe/kapsam notu belge ≠ iddia der. Curated (demo) veride davranış aynı. | `test_m26_verification.py` |
+| 4 | Sahte saat / alınma zamanı yayın gibi | Düzeltildi | `event_date_precision` (`date`/`datetime`; UTC gece yarısı = yalnızca tarih); `published_at` yalnızca gerçek yayın zamanıysa dolu, yoksa `null` ("Yayın tarihi mevcut değil"); GDELT ilk görülme `first_seen_at`; alınma zamanı `ingested_at`. Arayüz tarih-only değeri saat dilimi dönüşümsüz gün olarak gösterir. | `test_m26_kinds_dates.py`, `m26.test.tsx` |
+| 5 | 10-Q/10-K ve EIA verisi olay gibi listeleniyordu | Düzeltildi | `events.kind`: `event`/`document`/`indicator`; varsayılan `kind=event`; belgeler/göstergeler önem puanı almaz ve gruplamaya girmez; 8-K içerikli kalem → olay (kalemler claim'de), yalnızca 9.01 → belge; arayüzde "Kayıt türü" filtresi. | `test_m26_kinds_dates.py` |
+| 6 | EIA değişimi satır sırasına bağlıydı | Düzeltildi | `period`'a göre sıralama; önceki dönem = sayısal değerli bir sonraki eski satır; hangi dönemle kıyaslandığı claim'de. | `test_m26_adapters.py` (asc/desc/karışık/boşluklu) |
+| 7 | 8-K `9.01` vb. kalem etiketleri | Düzeltildi | 23 kalem etiketi, bilinmeyen kodlar "etiket tanımlı değil", kalem yoksa "kalem bilgisi alınamadı". | `test_m26_kinds_dates.py` |
+| 8 | Ham HTTP hata metni loga/kayda sızabilir | Düzeltildi | `HttpClient` beklenmeyen tüm istisnaları tür adıyla `ProviderError`'a çevirir (özgün istisna zincirlenmez); runner traceback/ham metin loglamaz; `ingestion`/`httpx`/`httpcore` logger'larına anahtar maskeleme filtresi; mesajlar kayda yazılmadan önce temizlenir. | `test_m26_logging.py` |
+| 9 | AV/GDELT yanlış şirkete bağlanabilirdi | Düzeltildi | AV: `ticker_sentiment` `relevance_score >= 0.5` şart, "istenen ticker" yetmez. GDELT: tam kelime + başlıkta tek izlenen şirket. Belirsizse kayıt olaya bağlanmaz, `raw_records.note`'a neden yazılır. | `test_m26_adapters.py`, `test_m26_kinds_dates.py` |
+
+**Bu turda bulunan ek hata (düzeltildi):** log maskeleme düzenli ifadesine betik hatasıyla bir kontrol karakteri (`\x08`) girmişti ve hiçbir şeyi maskelemiyordu; yeni testler yakaladı, düzeltildi ve `app/` altında başka kontrol karakteri olmadığı doğrulandı.
+
+**Migration:** `ensure_columns()` `events.kind` ve `source_articles.attached_by_rule` ekler; `kind` ilk kez eklenirken mevcut CANLI kayıtlar bir kez sınıflandırılır (`periodic_report`/`foreign_issuer_report` → document, `energy_data` → indicator; puan 0), demo dokunulmaz. Idempotent; sonradan elle değişen `kind` yeniden ezilmez (`test_migration_m26.py`). Gerçek DB'de ek olarak 3 canlı olayın türetilmiş doğrulama gerekçesi kaynaklardan yeniden hesaplandı (durumlar aynı kaldı). Eski satırların başlık/claim metni eski biçiminde duruyor.
+
+**API değişiklikleri:** `GET /api/events` ve `/api/report/weekly` varsayılan olarak yalnızca `kind=event` döndürür (daha önce her şeyi döndürürdü; demo verisi etkilenmez); `published_at` artık `null` olabilir (olay ve kaynak düzeyinde); yeni alanlar `kind`, `event_date_precision`, `first_seen_at`, `verification_scope`, `has_primary_document`; yeni sağlayıcı durumu `partial`.
+
+## M2.7 kararları (EIA revizyonları)
+
+- **Şema (en küçük güvenli değişiklik):** iki yeni tablo; mevcut tablolar ve alanlar değişmedi. Neden yeni tablo: `raw_records` seri+dönem başına tek kayıttır ve "güncel değer / son kontrol / revizyon geçmişi" kavramlarını taşıyamaz; `source_articles.claim` metindir. `indicator_observations` (provider+series_id+period tekil; güncel `value_text`/`units`, `first_seen_at`, `last_checked_at`, `last_changed_at`, `data_quality`, `last_check_issue`, `source_ref`, `event_id`) ve `indicator_revisions` (observation_id+seq tekil; `seq=0` ilk değer; değer, birim, önceki değer/birim, `detected_at`, `change_kind`, türetilmiş `difference_text`). Migration: `create_all` yeni tabloları ekler; `backfill_from_raw()` ağsız ve idempotent doldurur (uygulama açılışında ve CLI'da çalışır).
+- **Eski değer asla ezilmez:** güncel özet gözlemde, tüm geçmiş revizyon tablosundadır. Olay/kaynak kaydındaki ilk alınan özet (claim) değişmez; API, revizyon varsa özete açıkça "[Revize edildi …]" ekler.
+- **Tespit:** `backend/app/indicators.py` (ayrıntı `docs/DATA_SOURCES.md`). Koşucu, EIA'dan gelen **tüm** geçerli dönemleri gruplamadan sonra `record_observations` ile işler; hata/boş yanıtta çağrılmaz. Çalışma mesajı yalnızca revizyon/veri kalitesi uyarısı varsa "Gözlem: revize N (değer/birim/değer+birim), …" ekler.
+- **API (yalnızca ekleme):** `EventSummary.revision_count`; `EventDetail.observation` (`current_value`, `first_value`, `first_seen_at`, `last_checked_at`, `last_changed_at`, `data_quality`, `last_check_issue`, `revision_count`, `source_ref`, `revisions[]`, `derived_weekly_change`). `published_at` yine `null`; `detected_at` yayın tarihi gibi sunulmaz.
+- **Türetilmiş değişim** ayrı alan; iki dönemin güncel değerleriyle, birimler uyuşmuyorsa veya biri `unit_changed` ise hesaplanmaz.
+- **Gizlilik:** `source_ref` anahtarsızdır; EIA yanıtındaki `request.params.api_key` hiçbir tabloya girmez (testli).
+
+## M3.0 kararları (haber kaynağı)
+
+- **Ücretsiz editoryal haber bulunamadı; resmî duyuru akışı kuruldu.** Gerekçe ve karşılaştırma `docs/DATA_SOURCES.md`. Bunlar haber değil, kurumların kendi duyurularıdır; arayüz bunları "Resmî belge/veri mevcut" olarak etiketler (editoryal doğrulanmış haber değil).
+- **`official_rss` adaptörü** (`backend/app/ingestion/official_rss.py`): RSS 2.0 ve Atom; akış başına istemci seçimi (SEC için tanımlayıcı User-Agent, diğerleri için e-postasız); en yeni önce + `max_items` + olay penceresi; DOCTYPE/ENTITY reddi, ≤2 MB; başlık/URL/tarih saklanır, metin saklanmaz; yayın tarihi yoksa tahmini işaretlenir; olay türü bilinmez (otomatik birleştirme yok); kimliksiz kayıt atlanır; kısmi/başarısızlık durumları M2.6 kurallarıyla.
+- **Hata bulundu ve düzeltildi:** ElementTree'de çocuğu olmayan öğe `False` sayıldığından `a or b` zinciri `pubDate`'i yok sayıyordu (testler yakaladı); `_first()` ile `is not None` kontrolü kullanılıyor.
+- **Alpha Vantage açık onay bayrağının arkasında** (`ALPHA_VANTAGE_ENABLED=false`): premium olduğu kanıtlandığı için varsayılan çalıştırmalar boşuna istek/kota harcamaz.
+- **Yapılandırma (hepsi `backend/.env`):** `OFFICIAL_RSS_ENABLED` (varsayılan false; **bu turda kullanıcının `.env`'ine dokunulmadı**), `OFFICIAL_RSS_MAX_ITEMS`, `ALPHA_VANTAGE_ENABLED`. Anahtar/kimlik hiçbir ham kayıtta, tabloda veya yanıtta yok.
+
 ## Varsayımlar
 
 - Zaman damgaları UTC, saat dilimsiz saklanır; arayüz tarayıcı saatine çevirir.
@@ -60,14 +397,20 @@ M1 (ilk dikey dilim) ve M2 (filtreler + olay gruplama) çalışıyor: FastAPI + 
 
 ## Bilinen eksikler
 
-- Canlı haber/SEC/EIA entegrasyonu yok; kullanım şartları, fiyat, hız limitleri henüz doğrulanmadı (M4).
-- Gruplama girdisi (`ArticleCandidate`: şirketler, olay türü, olay tarihi) şimdilik çağıranın verdiği yapılandırılmış alanlardır; metinden şirket/olay türü çıkarımı yoktur. Aynı olay farklı `event_type` etiketiyle gelirse (ör. `lawsuit` / `regulatory_probe`) birleşmez — bilinçli muhafazakârlık, yanlış birleşmeyi önler ama kaçırılmış eşleşme riski taşır.
-- Sayı karşılaştırması basittir (rakam dizileri; para birimi/birim ve yazıyla yazılmış sayılar anlaşılmaz). Eşik değerleri (2 gün, 0.5) gerçek veriyle ayarlanmadı.
-- Belirsiz eşleşmeler yalnızca API'den listelenir; onaylama/birleştirme arayüzü ve işlemi yok.
-- Detay ekranı M3'ün 10 bölümlü analizini ve AI adapter'ını içermiyor. Yönetici özeti şablon metin.
-- Kongre modülü yok; House/Senate erişim yöntemi ve kullanım şartları araştırılmadı (M5).
-- Alembic migration, kimlik doğrulama, Docker yok (bilinçli). Git deposu yok.
+- **Bağımsız editoryal haber kaynağı yok** (M3.2: Guardian şartlara uymuyor; Finnhub anahtar bekliyor, toplayıcı olduğu için en fazla "tek kaynak" üretir). GDELT: 429 (üç deneme), resmî limit yok, JSON şeması doğrulanmadı. Alpha Vantage: premium. Şirket akışları yalnızca şirketin kendi açıklaması (`single_source`); ayrıca düzenleyici duyuruları. Adaylar: yayıncı API'si (kullanıcının alacağı ücretsiz anahtarla; ör. The Guardian Open Platform, şartlar önce okunur), premium Alpha Vantage.
+- **Şirket akışı şartları:** hiçbir şirket RSS için açık otomasyon izni/limit yayımlamıyor; AMD ve Google ToS'u okunamadı; NVIDIA/Apple ToS'unda genel bot yasağı var (RSS'ten söz yok). Kişisel, yerel kullanım varsayımıyla ve korumacı (çalıştırma başına 1 istek/akış) çalışılıyor; ürünleştirmeden önce izin gerekir.
+- **Kapsam dışı:** Alphabet IR ve Amazon IR (RSS yok, HTML kazıma uygulanmadı); Amazon için başka resmî kanal araştırılmadı. Microsoft akışı yatırımcı ilişkileri değil kurumsal haber sitesi; Google akışı ürün blogu (Alphabet IR değil).
+- **Sınıflandırma sınırları:** kural tabanlı, yalnızca İngilizce başlık kalıpları; canlıda 23 kaydın 17'si sınıflandırılmadı (bilinçli: emin değilse açık). Önem puanı geçici; Fed/SEC duyurularında tür ayrımı yok.
+- Microsoft makale sayfaları botlara 403 verebiliyor (akış çalışıyor); Apple akışında yayın tarihi yok (yalnızca `updated`).
+- Gruplamada belirsiz eşleşmeler (`merge_suggestions`) için onay arayüzü yok (1 kayıt var).
+- Doğrulama hâlâ olay düzeyinde. Haber olaylarında `event_date` yayın/ilk görülme tarihine düşüyor, API'de ayrıca işaretlenmiyor.
+- EIA: yayın zamanı/revizyon uyarısı yok, gerçek revizyon gözlenmedi, yalnızca `WCESTUS1`. SEC: 6-K belge sayılır.
+- AI analizi, otomatik haftalık rapor, Kongre modülü, zamanlayıcı yok (bilinçli). Alembic, kimlik doğrulama, Docker yok.
+- Eski sunucular (8000/PID 26292, 5173/PID 26620) çalışıyor; yeni özellikler için kullanıcı tarafından yeniden başlatılmalı.
 
 ## Sonraki adım
 
-M3: yapılandırılmış analiz şeması (olgu / kaynak iddiası / yapay zekâ yorumu / bilinmeyen ayrımı), değiştirilebilir AI adapter arayüzü + **mock sağlayıcı**, analiz önbelleği ve 10 bölümlü detay ekranı. Gerçek AI servisi ancak sen onayladıktan ve maliyet/şartlar doğrulandıktan sonra bağlanacak.
+0. (M3.3) Gerçek AI sağlayıcısı bilinçli bağlanmadı; seçim ve anahtar kararı sizde (girdi saklama/eğitim politikası önce okunur).
+1. **Karar/eylem sizde:** Finnhub ücretsiz anahtarını SİZ alın (finnhub.io, kişisel/ticari olmayan kullanım; verinin paylaşılmaması şartını kabul ettiğinizden emin olun) ve yalnızca `backend/.env` içine `FINNHUB_API_KEY=` olarak yazın (`.env.example`'a veya sohbete DEĞİL). Anahtar gelince tek kontrollü canlı deneme (`python -m app.ingestion --providers finnhub --days 3`) yapılır; gerçek yanıt şeması ve bağımsızlık davranışı o zaman doğrulanır. Alternatifler: premium Alpha Vantage, GDELT'i farklı ağdan seyrek deneme. Guardian bu proje için uygun değil.
+2. `OFFICIAL_RSS_ENABLED=true` yaparak resmî + şirket akışlarını düzenli almak isterseniz: zamanlayıcı ve sınıflandırmanın iyileştirilmesi.
+3. Gerçek bir bağımsız haber sağlayıcısı doğrulanmadan AI analizi ve otomatik haftalık rapor uygulanmayacak.

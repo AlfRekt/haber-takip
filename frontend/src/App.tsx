@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import EventDetail from './EventDetail'
 import EventList from './EventList'
+import SourcesPanel from './SourcesPanel'
 import './index.css'
 
 // Bağımlılık eklememek için basit hash yönlendirme: #/ ve #/event/:id
@@ -25,6 +26,7 @@ export default function App() {
         <p className="muted">Haftalık Piyasa Raporu · Bu uygulama yatırım tavsiyesi vermez.</p>
       </header>
       {route.page === 'event' ? <EventDetail key={route.id} id={route.id} /> : <EventList />}
+      <SourcesPanel />
     </main>
   )
 }

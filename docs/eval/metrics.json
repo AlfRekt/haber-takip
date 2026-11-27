@@ -1,0 +1,812 @@
+{
+ "totals": {
+  "ollama": {
+   "events": 24,
+   "ok": 24,
+   "statements": 232,
+   "errors": 64,
+   "stmts_with_error": 60,
+   "clean_events": 2,
+   "seconds": 536.77,
+   "guard_removed": 14,
+   "type_E5": 7,
+   "type_E7": 14,
+   "type_E1": 15,
+   "type_E4": 6,
+   "type_E6": 17,
+   "type_E8": 5
+  },
+  "mock": {
+   "events": 24,
+   "ok": 24,
+   "statements": 269,
+   "errors": 88,
+   "stmts_with_error": 88,
+   "clean_events": 0,
+   "seconds": 0,
+   "guard_removed": 0,
+   "type_E5": 85,
+   "type_E7": 3
+  }
+ },
+ "guard_review": {
+  "tp": 12,
+  "tp_wrong_reason": 1,
+  "fp": 1
+ },
+ "per_event": [
+  {
+   "id": "30",
+   "stratum": "company_pr",
+   "title": "Introducing AMD Helion, Agentic AI Compute at Rack Scale",
+   "ollama": {
+    "status": "ok",
+    "seconds": 86.34,
+    "statements": 9,
+    "errors": 2,
+    "stmts_with_error": 2,
+    "types": {
+     "E5": 1,
+     "E7": 1
+    },
+    "guard_removed": 0
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 11,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 4
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "32",
+   "stratum": "company_pr",
+   "title": "AMD to Acquire World Labs to Advance the Future of AI Compute",
+   "ollama": {
+    "status": "ok",
+    "seconds": 20.0,
+    "statements": 11,
+    "errors": 1,
+    "stmts_with_error": 1,
+    "types": {
+     "E7": 1
+    },
+    "guard_removed": 3
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 11,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 4
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "38",
+   "stratum": "company_pr",
+   "title": "Developing Gemini 4 Argon responsibly and safely",
+   "ollama": {
+    "status": "ok",
+    "seconds": 16.96,
+    "statements": 9,
+    "errors": 5,
+    "stmts_with_error": 4,
+    "types": {
+     "E1": 2,
+     "E7": 2,
+     "E4": 1
+    },
+    "guard_removed": 1
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 11,
+    "errors": 3,
+    "stmts_with_error": 3,
+    "types": {
+     "E5": 3
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "42",
+   "stratum": "company_pr",
+   "title": "Gemini 4 Argon is now available for developers.",
+   "ollama": {
+    "status": "ok",
+    "seconds": 11.84,
+    "statements": 7,
+    "errors": 1,
+    "stmts_with_error": 1,
+    "types": {
+     "E6": 1
+    },
+    "guard_removed": 0
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 11,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 4
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "43",
+   "stratum": "company_pr",
+   "title": "Meet Apple HomeView, a new way to enjoy entertainment and manage the h",
+   "ollama": {
+    "status": "ok",
+    "seconds": 19.69,
+    "statements": 12,
+    "errors": 3,
+    "stmts_with_error": 3,
+    "types": {
+     "E6": 3
+    },
+    "guard_removed": 1
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 12,
+    "errors": 3,
+    "stmts_with_error": 3,
+    "types": {
+     "E5": 3
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "44",
+   "stratum": "company_pr",
+   "title": "Apple unveils the new Apple TV 4K, supercharged by Siri AI",
+   "ollama": {
+    "status": "ok",
+    "seconds": 17.09,
+    "statements": 9,
+    "errors": 0,
+    "stmts_with_error": 0,
+    "types": {},
+    "guard_removed": 0
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 12,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 4
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "33",
+   "stratum": "company_pr",
+   "title": "What it takes to trust AI with real-world fixes",
+   "ollama": {
+    "status": "ok",
+    "seconds": 14.5,
+    "statements": 9,
+    "errors": 3,
+    "stmts_with_error": 3,
+    "types": {
+     "E6": 1,
+     "E1": 2
+    },
+    "guard_removed": 0
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 11,
+    "errors": 3,
+    "stmts_with_error": 3,
+    "types": {
+     "E5": 3
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "37",
+   "stratum": "company_pr",
+   "title": "Introducing Microsoft’s latest custom chip: Maia 300",
+   "ollama": {
+    "status": "ok",
+    "seconds": 12.75,
+    "statements": 9,
+    "errors": 2,
+    "stmts_with_error": 2,
+    "types": {
+     "E1": 1,
+     "E7": 1
+    },
+    "guard_removed": 0
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 11,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 4
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "25",
+   "stratum": "company_pr",
+   "title": "All Systems Go: Global PC App Ecosystem Ready for NVIDIA RTX Spark",
+   "ollama": {
+    "status": "ok",
+    "seconds": 14.2,
+    "statements": 9,
+    "errors": 1,
+    "stmts_with_error": 1,
+    "types": {
+     "E1": 1
+    },
+    "guard_removed": 0
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 11,
+    "errors": 3,
+    "stmts_with_error": 3,
+    "types": {
+     "E5": 3
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "29",
+   "stratum": "company_pr",
+   "title": "NVIDIA and Cisco Introduce New Pluggable Optics Form Factor to Scale A",
+   "ollama": {
+    "status": "ok",
+    "seconds": 12.8,
+    "statements": 8,
+    "errors": 0,
+    "stmts_with_error": 0,
+    "types": {},
+    "guard_removed": 1
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 11,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 4
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "12",
+   "stratum": "regulator",
+   "title": "SEC Proposes Expanding Securities Eligible for Cross Trading by Regist",
+   "ollama": {
+    "status": "ok",
+    "seconds": 18.79,
+    "statements": 10,
+    "errors": 8,
+    "stmts_with_error": 7,
+    "types": {
+     "E6": 5,
+     "E1": 1,
+     "E5": 2
+    },
+    "guard_removed": 0
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 10,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 4
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "13",
+   "stratum": "regulator",
+   "title": "SEC Seeks Final Judgment Against Former Western Asset Co-CIO Ken Leech",
+   "ollama": {
+    "status": "ok",
+    "seconds": 15.0,
+    "statements": 9,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 1,
+     "E8": 2,
+     "E1": 1
+    },
+    "guard_removed": 2
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 10,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 4
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "15",
+   "stratum": "regulator",
+   "title": "SEC Coordinates with Global Financial Regulators to Raise Fraud Awaren",
+   "ollama": {
+    "status": "ok",
+    "seconds": 17.35,
+    "statements": 9,
+    "errors": 2,
+    "stmts_with_error": 2,
+    "types": {
+     "E7": 1,
+     "E6": 1
+    },
+    "guard_removed": 0
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 10,
+    "errors": 3,
+    "stmts_with_error": 3,
+    "types": {
+     "E5": 3
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "16",
+   "stratum": "regulator",
+   "title": "SEC Proposal Would Address How Investment Advisers and Funds Can Custo",
+   "ollama": {
+    "status": "ok",
+    "seconds": 16.08,
+    "statements": 9,
+    "errors": 3,
+    "stmts_with_error": 2,
+    "types": {
+     "E6": 2,
+     "E1": 1
+    },
+    "guard_removed": 0
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 10,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 4
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "17",
+   "stratum": "regulator",
+   "title": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+   "ollama": {
+    "status": "ok",
+    "seconds": 12.4,
+    "statements": 9,
+    "errors": 3,
+    "stmts_with_error": 3,
+    "types": {
+     "E7": 2,
+     "E8": 1
+    },
+    "guard_removed": 1
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 10,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 4
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "18",
+   "stratum": "regulator",
+   "title": "Federal Reserve issues FOMC statement",
+   "ollama": {
+    "status": "ok",
+    "seconds": 15.54,
+    "statements": 9,
+    "errors": 3,
+    "stmts_with_error": 3,
+    "types": {
+     "E1": 1,
+     "E7": 1,
+     "E8": 1
+    },
+    "guard_removed": 0
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 10,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 4
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "20",
+   "stratum": "regulator",
+   "title": "Federal Reserve Board announces enforcement action against American Ex",
+   "ollama": {
+    "status": "ok",
+    "seconds": 15.8,
+    "statements": 9,
+    "errors": 2,
+    "stmts_with_error": 1,
+    "types": {
+     "E5": 1,
+     "E6": 1
+    },
+    "guard_removed": 0
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 10,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 4
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "6",
+   "stratum": "primary_filing",
+   "title": "NVIDIA Corp.: 8-K — Diğer olaylar",
+   "ollama": {
+    "status": "ok",
+    "seconds": 13.65,
+    "statements": 8,
+    "errors": 3,
+    "stmts_with_error": 3,
+    "types": {
+     "E7": 2,
+     "E1": 1
+    },
+    "guard_removed": 0
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 11,
+    "errors": 3,
+    "stmts_with_error": 3,
+    "types": {
+     "E5": 3
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "8",
+   "stratum": "primary_filing",
+   "title": "NVIDIA Corp.: 8-K — Finansal sonuçlar",
+   "ollama": {
+    "status": "ok",
+    "seconds": 97.75,
+    "statements": 8,
+    "errors": 2,
+    "stmts_with_error": 2,
+    "types": {
+     "E7": 1,
+     "E1": 1
+    },
+    "guard_removed": 1
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 11,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 4
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "1",
+   "stratum": "demo",
+   "title": "[DEMO] Demo Çip A.Ş.'ye rekabet davası açıldı",
+   "ollama": {
+    "status": "ok",
+    "seconds": 20.47,
+    "statements": 16,
+    "errors": 5,
+    "stmts_with_error": 5,
+    "types": {
+     "E4": 2,
+     "E1": 2,
+     "E7": 1
+    },
+    "guard_removed": 2
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 14,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 3,
+     "E7": 1
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "2",
+   "stratum": "demo",
+   "title": "[DEMO] Örnek Bulut Ltd. işten çıkarma planı bildirildi",
+   "ollama": {
+    "status": "ok",
+    "seconds": 16.88,
+    "statements": 11,
+    "errors": 5,
+    "stmts_with_error": 5,
+    "types": {
+     "E5": 2,
+     "E8": 1,
+     "E6": 2
+    },
+    "guard_removed": 0
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 15,
+    "errors": 3,
+    "stmts_with_error": 3,
+    "types": {
+     "E5": 3
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "3",
+   "stratum": "demo",
+   "title": "[DEMO] Örnek Petrol rafinerisinde arıza nedeniyle üretim durdu",
+   "ollama": {
+    "status": "ok",
+    "seconds": 18.94,
+    "statements": 13,
+    "errors": 1,
+    "stmts_with_error": 1,
+    "types": {
+     "E7": 1
+    },
+    "guard_removed": 0
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 12,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 3,
+     "E7": 1
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "4",
+   "stratum": "demo",
+   "title": "[DEMO] Örnek enflasyon verisi beklentilerin üzerinde açıklandı",
+   "ollama": {
+    "status": "ok",
+    "seconds": 14.4,
+    "statements": 9,
+    "errors": 3,
+    "stmts_with_error": 3,
+    "types": {
+     "E4": 1,
+     "E1": 1,
+     "E6": 1
+    },
+    "guard_removed": 1
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 11,
+    "errors": 3,
+    "stmts_with_error": 3,
+    "types": {
+     "E5": 3
+    },
+    "guard_removed": 0
+   }
+  },
+  {
+   "id": "5",
+   "stratum": "demo",
+   "title": "[DEMO] Yeni yarı iletken ihracat kısıtı iddiası tartışmalı",
+   "ollama": {
+    "status": "ok",
+    "seconds": 17.55,
+    "statements": 11,
+    "errors": 2,
+    "stmts_with_error": 2,
+    "types": {
+     "E4": 2
+    },
+    "guard_removed": 1
+   },
+   "mock": {
+    "status": "ok",
+    "seconds": 0.0,
+    "statements": 13,
+    "errors": 4,
+    "stmts_with_error": 4,
+    "types": {
+     "E5": 3,
+     "E7": 1
+    },
+    "guard_removed": 0
+   }
+  }
+ ],
+ "by_stratum": {
+  "ollama": {
+   "company_pr": {
+    "E5": 1,
+    "E7": 5,
+    "_stmts": 92,
+    "_events": 10,
+    "_clean": 2,
+    "E1": 6,
+    "E4": 1,
+    "E6": 5
+   },
+   "regulator": {
+    "E6": 9,
+    "E1": 4,
+    "E5": 4,
+    "_stmts": 64,
+    "_events": 7,
+    "_clean": 0,
+    "E8": 4,
+    "E7": 4
+   },
+   "primary_filing": {
+    "E7": 3,
+    "E1": 2,
+    "_stmts": 16,
+    "_events": 2,
+    "_clean": 0
+   },
+   "demo": {
+    "E4": 5,
+    "E1": 3,
+    "E7": 2,
+    "_stmts": 60,
+    "_events": 5,
+    "_clean": 0,
+    "E5": 2,
+    "E8": 1,
+    "E6": 3
+   }
+  },
+  "mock": {
+   "company_pr": {
+    "E5": 36,
+    "_stmts": 112,
+    "_events": 10,
+    "_clean": 0
+   },
+   "regulator": {
+    "E5": 27,
+    "_stmts": 70,
+    "_events": 7,
+    "_clean": 0
+   },
+   "primary_filing": {
+    "E5": 7,
+    "_stmts": 22,
+    "_events": 2,
+    "_clean": 0
+   },
+   "demo": {
+    "E5": 15,
+    "E7": 3,
+    "_stmts": 65,
+    "_events": 5,
+    "_clean": 0
+   }
+  }
+ },
+ "repeat_check": {
+  "30": {
+   "identical_raw": true,
+   "identical_final": true
+  },
+  "32": {
+   "identical_raw": false,
+   "identical_final": false
+  },
+  "38": {
+   "identical_raw": false,
+   "identical_final": false
+  },
+  "42": {
+   "identical_raw": false,
+   "identical_final": false
+  },
+  "43": {
+   "identical_raw": false,
+   "identical_final": false
+  },
+  "44": {
+   "identical_raw": false,
+   "identical_final": false
+  }
+ },
+ "controls": {
+  "7": "reddedildi: Yalnızca piyasa olayları analiz edilir; belge/gösterge kayıtları analiz edilmez.",
+  "9": "reddedildi: Yalnızca piyasa olayları analiz edilir; belge/gösterge kayıtları analiz edilmez.",
+  "10": "reddedildi: Yalnızca piyasa olayları analiz edilir; belge/gösterge kayıtları analiz edilmez.",
+  "11": "reddedildi: Yalnızca piyasa olayları analiz edilir; belge/gösterge kayıtları analiz edilmez.",
+  "14": "reddedildi: Yalnızca piyasa olayları analiz edilir; belge/gösterge kayıtları analiz edilmez.",
+  "31": "reddedildi: Yalnızca piyasa olayları analiz edilir; belge/gösterge kayıtları analiz edilmez."
+ }
+}

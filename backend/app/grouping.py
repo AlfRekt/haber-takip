@@ -23,10 +23,20 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Literal
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 DATE_WINDOW_DAYS = 2
 TITLE_SIM_SUPPORT = 0.5
+CROSS_FAMILY_SUGGEST_SIM = 0.4  # farklı kaynak ailelerinde yalnızca ÖNERİ üretmek için asgari başlık benzerliği
+
+# Kaynak ailesi: şirketin kendi açıklaması ↔ bağımsız haber ↔ resmî kurum belgesi. Aileler arası eşleşme ASLA otomatik
+# birleştirilmez (bağımsızlık bilinmiyor; başlık benzerliği tek başına yetmez): yalnızca ilişkilendirme ÖNERİSİ.
+_FAMILY = {"company_pr": "company", "news": "news", "news_aggregated": "news", "wire": "news",
+           "regulator": "official", "primary_filing": "official", "official_data": "official"}
+
+
+def source_family(source_type: str) -> str:
+    return _FAMILY.get(source_type, source_type)
 
 Decision = Literal["merge", "separate", "uncertain"]
 
@@ -52,6 +62,21 @@ class ArticleCandidate:
     claim: str | None = None
     summary: str | None = None  # varsa sayısal bilgi çıkarımına dahil edilir
     is_demo: bool = False
+    classification_note: str | None = None  # M3.2: sınıflandırma gerekçesi
+    # M2.6: kayıt türü. event: piyasa olayı adayı; document: rutin resmî belge (10-K/10-Q…); indicator: veri noktası (EIA)
+    kind: str = "event"
+    # M2.5: sağlayıcı izi ve yeni olay için ek alanlar
+    provider: str | None = None
+    external_id: str | None = None  # sağlayıcının kayıt kimliği (varsa tekrar kontrolü buna göre)
+    url_is_identity: bool = True  # False: URL paylaşılan bir sayfadır, kimlik değildir (ör. EIA)
+    published_at_estimated: bool = False  # published_at gerçek yayın zamanı değilse True
+    sectors: tuple[str, ...] = ()
+    countries: tuple[str, ...] = ()
+    score_inputs: dict = field(default_factory=dict)  # geçici (kural tabanlı) önem girdileri
+
+    @property
+    def identity_key(self) -> str | None:
+        return f"{self.provider}:{self.external_id}" if self.provider and self.external_id else None
 
 
 @dataclass(frozen=True)
@@ -64,6 +89,7 @@ class EventProfile:
     event_date: datetime
     companies: tuple[str, ...]
     text: str = ""  # başlık + özet (sayı çıkarımı için)
+    source_types: tuple = ()  # M3.2: olaya bağlı kaynak türleri (kaynak AİLESİ kontrolü için)
 
 
 @dataclass
@@ -72,11 +98,27 @@ class MatchResult:
     reasons: list[str] = field(default_factory=list)
 
 
+# Yalnızca izleme/kampanya amaçlı olduğu bilinen parametreler güvenle silinir.
+# Bilinmeyen parametreler (ör. id, p, article, v) belge kimliği olabilir: KORUNUR.
+TRACKING_PARAMS = frozenset({
+    "fbclid", "gclid", "dclid", "gbraid", "wbraid", "msclkid", "yclid", "twclid", "ttclid",
+    "igshid", "mc_cid", "mc_eid", "_ga", "_gl", "mkt_tok", "li_fat_id", "ocid", "vero_id",
+})
+
+
+def _is_tracking(name: str) -> bool:
+    n = name.lower()
+    return n.startswith("utm_") or n in TRACKING_PARAMS
+
+
 def canonical_url(url: str) -> str:
-    """Aynı sayfanın küçük varyantlarını (www, sorgu, fragment, sondaki /) eşitler."""
+    """Aynı sayfanın zararsız varyantlarını (www, şema, fragment, sondaki /, izleme parametreleri,
+    parametre sırası) eşitler. Bilinmeyen sorgu parametreleri KORUNUR: `?id=1` ≠ `?id=2`."""
     p = urlsplit(url.strip())
     host = p.netloc.lower().removeprefix("www.")
-    return f"{host}{p.path.rstrip('/')}".lower()
+    query = sorted((k, v) for k, v in parse_qsl(p.query, keep_blank_values=True) if not _is_tracking(k))
+    q = f"?{urlencode(query)}" if query else ""
+    return f"{host}{p.path.rstrip('/')}{q}"
 
 
 def _norm_company(name: str) -> str:
@@ -96,9 +138,14 @@ def title_similarity(a: str, b: str) -> float:
     return len(ta & tb) / len(ta | tb)
 
 
+# ISO tarih/zaman damgaları (ör. 2026-10-13T12:58:10.680Z) rakam üretir ama haberin ayrıntısı değildir; sayısal
+# destek sinyalinde SAYILMAZ (M3.1: iki farklı Apple duyurusu ortak zaman damgası rakamlarıyla yanlışlıkla birleşmişti).
+_TIMESTAMP_RE = re.compile(r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z?)?")
+
+
 def numbers_in(text: str) -> set[str]:
     out = set()
-    for raw in _NUMBER_RE.findall(text):
+    for raw in _NUMBER_RE.findall(_TIMESTAMP_RE.sub(" ", text)):
         cleaned = raw.strip(".,").replace(",", "").replace(".", "")
         if cleaned:
             out.add(cleaned)
@@ -116,7 +163,22 @@ def match(article: ArticleCandidate, event: EventProfile) -> MatchResult:
         return MatchResult("separate", ["Ortak şirket/varlık yok."])
     reasons.append(f"Ortak varlık: {', '.join(sorted(shared))}.")
 
-    # 2) Zorunlu: aynı olay türü
+    # 1b) Kaynak AİLESİ farklıysa (şirket açıklaması ↔ bağımsız haber ↔ resmî belge): otomatik birleştirme YOK.
+    event_families = {source_family(s) for s in event.source_types}
+    if event_families and source_family(article.source_type) not in event_families:
+        a_date = article.event_date or article.published_at
+        gap = abs((a_date - event.event_date).total_seconds()) / 86400
+        sim = title_similarity(article.title, event.title)
+        if gap <= DATE_WINDOW_DAYS and sim >= CROSS_FAMILY_SUGGEST_SIM:
+            return MatchResult("uncertain", reasons + [
+                f"Farklı kaynak ailesi ({source_family(article.source_type)} ↔ {'/'.join(sorted(event_families))}): "
+                f"başlık benzerliği {sim:.2f}, tarih farkı {gap:.1f} gün. Bağımsızlık bilinmiyor ve başlık benzerliği tek başına "
+                "yetmez: otomatik birleştirilmedi, yalnızca ilişkilendirme ÖNERİSİ."])
+        return MatchResult("separate", reasons + ["Farklı kaynak ailesi; başlık/tarih yeterince benzer değil (öneri üretilmedi)."])
+
+    # 2) Zorunlu: aynı ve BİLİNEN olay türü (bilinmeyen tür iki tarafta "aynı" sayılmaz)
+    if not article.event_type or not event.event_type:
+        return MatchResult("separate", reasons + ["Olay türü bilinmiyor; otomatik birleştirilmedi."])
     if article.event_type != event.event_type:
         return MatchResult(
             "separate",
@@ -135,7 +197,8 @@ def match(article: ArticleCandidate, event: EventProfile) -> MatchResult:
     reasons.append(f"Olay tarihleri {gap:.1f} gün arayla.")
 
     # Destek sinyalleri
-    a_nums = numbers_in(f"{article.title} {article.summary or ''} {article.claim or ''}")
+    # `claim` makine üretimli üst veridir (kalem kodları, zaman damgaları): sayısal destek sinyaline GİRMEZ.
+    a_nums = numbers_in(f"{article.title} {article.summary or ''}")
     e_nums = numbers_in(event.text or event.title)
     if a_nums and e_nums:
         common = a_nums & e_nums
@@ -176,9 +239,13 @@ def decide(
     article: ArticleCandidate,
     events: list[EventProfile],
     known_urls: set[str],
+    known_ids: set[str] | frozenset[str] = frozenset(),
 ) -> GroupingOutcome:
     """Tek makale için eylem seçer: tekrar, mevcut olaya ekle, yeni olay (belirsizse işaretli)."""
-    if canonical_url(article.url) in known_urls:
+    key = article.identity_key
+    if key and key in known_ids:
+        return GroupingOutcome("duplicate", None, [f"Aynı sağlayıcı kaydı ({key}) zaten kayıtlı; tekrar eklenmedi."])
+    if article.url_is_identity and canonical_url(article.url) in known_urls:
         return GroupingOutcome("duplicate", None, ["Aynı URL zaten kayıtlı; tekrar eklenmedi."])
 
     results = [(ev, match(article, ev)) for ev in events]

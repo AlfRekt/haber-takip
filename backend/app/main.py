@@ -5,8 +5,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import db as dbmod
 from .config import settings
+from .indicators import backfill_from_raw
 from .models import Base
-from .routers import events
+from .routers import analysis, events, sources
 from .seed import seed_demo
 
 
@@ -14,6 +15,8 @@ from .seed import seed_demo
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(dbmod.engine)
     dbmod.ensure_columns(dbmod.engine)
+    with dbmod.SessionLocal() as session:
+        backfill_from_raw(session)  # M2.7: mevcut EIA ham kayıtlarından gözlem + ilk revizyon (ağsız, idempotent)
     if settings.seed_demo_data:
         with dbmod.SessionLocal() as session:
             seed_demo(session)
@@ -29,6 +32,8 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(events.router)
+    app.include_router(sources.router)
+    app.include_router(analysis.router)
     return app
 
 

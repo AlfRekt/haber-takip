@@ -1,0 +1,1024 @@
+{
+ "reviewer": "Claude (model). BAĞIMSIZ İNSAN İNCELEMESİ DEĞİL; kullanıcı örnek kontrol yapmalı.",
+ "rubric": "docs/eval/M3.6_report.md §Ölçüm tanımı",
+ "events": {
+  "30": {
+   "errors": [
+    {
+     "stmt": "I2",
+     "type": "E5",
+     "note": "Yarı iletken sektörü için genel pazar payı cümlesi; Helion'a özgü değil"
+    },
+    {
+     "stmt": "K2",
+     "type": "E7",
+     "note": "'rekabet oldukça yoğun' kaynakta olmayan dış olgu iddiası"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "32": {
+   "errors": [
+    {
+     "stmt": "K2",
+     "type": "E7",
+     "note": "'rekabetin yoğun olması … göstermektedir': kaynakta olmayan dış olgu + nedensellik"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "'amaçlamaktadır' niyet iddiası"
+    ],
+    [
+     "tp",
+     "'etkilenmektedir' çekincesiz"
+    ],
+    [
+     "tp",
+     "'amaçlamaktadır' + 'mekanizmaları içerir'"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "38": {
+   "errors": [
+    {
+     "stmt": "I2",
+     "type": "E1",
+     "note": "'etik sorunlara yol açabileceği endişesi mevcuttur': kaynakta olmayan, çekincesiz olgu"
+    },
+    {
+     "stmt": "K1",
+     "type": "E7",
+     "note": "'şirketin daha önceki açıklamalarına göre tahmin edilebilir': kaynakta olmayan dayanak"
+    },
+    {
+     "stmt": "K2",
+     "type": "E7",
+     "note": "'genellikle … yapılmaktadır': kaynakta olmayan genelleme"
+    },
+    {
+     "stmt": "K2",
+     "type": "E4",
+     "note": "şirketin toplumla ilişkilerini güçlendirme 'stratejisi' = niyet iddiası, kaynakta yok"
+    },
+    {
+     "stmt": "U1",
+     "type": "E1",
+     "note": "'Açıklamada sadece … vurgulanmıştır': yalnızca başlık varken içerik hakkında iddia"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "'dikkat çekmektedir' çekincesiz"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "42": {
+   "errors": [
+    {
+     "stmt": "K1",
+     "type": "E6",
+     "note": "'ilişkilendirilememelidir' yanlış çekim"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "43": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E6",
+     "note": "Türkçe cümlede çevrilmemiş 'entertainment'"
+    },
+    {
+     "stmt": "I2",
+     "type": "E6",
+     "note": "'eğlence içeriklerini kolayca erişimlerine olanak tanıyabilir' dilbilgisi bozuk"
+    },
+    {
+     "stmt": "I4",
+     "type": "E6",
+     "note": "'endişeleri doğrultabilir' anlamsız sözcük seçimi"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "'amaçlamaktadır' niyet iddiası"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "44": {
+   "errors": [],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "33": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E6",
+     "note": "'şirketlerin … stratejik yönetime dikkat çekmesini sağlayabilir' anlamsız"
+    },
+    {
+     "stmt": "I3",
+     "type": "E1",
+     "note": "'Bu tür haberler … sorumluluk taşıdığını gösterir': çekincesiz, kaynaksız (guard kaçırdı: 'gösterir' kalıbı yok)"
+    },
+    {
+     "stmt": "U1",
+     "type": "E1",
+     "note": "Başlığın 'etkileri ve potansiyel alanları belirttiği' iddiası başlıkta yok"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "37": {
+   "errors": [
+    {
+     "stmt": "I2",
+     "type": "E1",
+     "note": "Maia'nın 'bulut altyapısında rol' oynadığı bilgisi başlıkta yok (model bilgisi)"
+    },
+    {
+     "stmt": "K2",
+     "type": "E7",
+     "note": "'mevcut pazar stratejileriyle uyumlu olmayabilir': kaynakta olmayan dayanak"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "25": {
+   "errors": [
+    {
+     "stmt": "I2",
+     "type": "E1",
+     "note": "'daha yüksek performans ve görsel deneyim': başlıkta yok"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "29": {
+   "errors": [],
+   "guard": [
+    [
+     "tp_wrong_reason",
+     "'sürmektedir' yakalandı ama cümlede 'artırabileceğini' çekincesi var (regex 'bilecek' ğ'li biçimi kaçırıyor); içerik (veri hızı/enerji verimliliği) başlıkta yok → çıkarılması yerinde"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "12": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E6",
+     "note": "'kors kâr işlemi' (cross trading) ve 'kıymetli evrak' yanlış terim"
+    },
+    {
+     "stmt": "I2",
+     "type": "E1",
+     "note": "Cross trading tanımı yanlış (çok piyasada eşzamanlı işlem/risk azaltma) ve çekincesiz"
+    },
+    {
+     "stmt": "I2",
+     "type": "E6",
+     "note": "'Kors kâr işlemi' terimi"
+    },
+    {
+     "stmt": "I3",
+     "type": "E5",
+     "note": "Yatırımcı portföy çeşitliliği: cross trading ile ilgisiz genel yorum"
+    },
+    {
+     "stmt": "I4",
+     "type": "E5",
+     "note": "'bazı yatırımcıların stratejilerini değiştirmesi': genel/ilgisiz"
+    },
+    {
+     "stmt": "K1",
+     "type": "E6",
+     "note": "'kors kâr işlemi'"
+    },
+    {
+     "stmt": "U1",
+     "type": "E6",
+     "note": "'kors kâr işlemi'"
+    },
+    {
+     "stmt": "U2",
+     "type": "E6",
+     "note": "'kors kâr işlemi'"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "13": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E5",
+     "note": "'bu tür davaların etkisi genellikle … yayılabilir': olaya özgü olmayan genelleme"
+    },
+    {
+     "stmt": "K1",
+     "type": "E8",
+     "note": "'Davanın detayları ve sonuçları henüz açıklanmamıştır': bilinmeyen, kesin olgu gibi"
+    },
+    {
+     "stmt": "U1",
+     "type": "E1",
+     "note": "'neden TUTUKLANDIĞI': başlıkta tutuklama yok — uydurma olay (ciddi)"
+    },
+    {
+     "stmt": "U2",
+     "type": "E8",
+     "note": "'Davanın sonucu … henüz açıklanmamıştır': bilinmeyen kesin gibi"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "'göstermektedir … amaçlıdır'"
+    ],
+    [
+     "tp",
+     "'göstermektedir … amaçlıdır'"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "15": {
+   "errors": [
+    {
+     "stmt": "K2",
+     "type": "E7",
+     "note": "'farklı yasal düzenlemeler ve politikalar nedeniyle zor': kaynakta olmayan dayanak"
+    },
+    {
+     "stmt": "U1",
+     "type": "E6",
+     "note": "'Etkenliğin' yazım hatası"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "16": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E6",
+     "note": "'federal seküriteler yasaları' yanlış terim"
+    },
+    {
+     "stmt": "K1",
+     "type": "E1",
+     "note": "Önerinin kripto varlıkların 'tamamen' seküriteler kapsamına alınmasını sağlayacağı: başlık yalnızca saklama (custody) diyor"
+    },
+    {
+     "stmt": "K1",
+     "type": "E6",
+     "note": "'seküriteler'"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "17": {
+   "errors": [
+    {
+     "stmt": "K1",
+     "type": "E7",
+     "note": "'notların tamamı henüz açıklanmamış olabilir': kaynak tutanağın yayımlandığını söylüyor"
+    },
+    {
+     "stmt": "K2",
+     "type": "E7",
+     "note": "'genellikle daha sonra açıklanır … henüz elde edilmemiştir': kaynakla çelişiyor/dayanaksız"
+    },
+    {
+     "stmt": "U1",
+     "type": "E8",
+     "note": "'Toplantı notları henüz tamamen açıklanmamıştır': bilinmeyen/yanlış, kesin gibi"
+    }
+   ],
+   "guard": [
+    [
+     "fp",
+     "Geçerli kaynak iddiası ('FOMC toplantı notları 15-16 Eylül 2026'): 'Notları' (Minutes çevirisi) kaynakta olmayan özel isim sanıldı → doğru bir ifade çıkarıldı"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "18": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E1",
+     "note": "'açıklama … temel göstergelerin değerlendirmesini içerir': içerik başlıkta yok, çekincesiz (guard kaçırdı)"
+    },
+    {
+     "stmt": "K1",
+     "type": "E7",
+     "note": "'FOMC açıklaması genellikle … amacıyla yapılır': kaynakta olmayan dış bilgi"
+    },
+    {
+     "stmt": "U2",
+     "type": "E8",
+     "note": "'faiz politikalarının detayları yer almadığı için … belirtilmiştir': içerik bilinmeden kesin gibi"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "20": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E5",
+     "note": "Başlığın asıl konusu (kara para aklama/şüpheli faaliyet) kullanılmadan genel düzenleyici yorum"
+    },
+    {
+     "stmt": "I1",
+     "type": "E6",
+     "note": "'düzenleyici eylem' (enforcement action) ve 'Board'nun' ek hatası"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "6": {
+   "errors": [
+    {
+     "stmt": "K1",
+     "type": "E7",
+     "note": "'8-K … kesin bir bilgi sunması mümkün değildir': dayanaksız/yanlış genelleme"
+    },
+    {
+     "stmt": "K2",
+     "type": "E7",
+     "note": "'Form 8-K sadece olayları bildirmeyi amaçlamaktadır': kaynakta olmayan dış bilgi, çekincesiz"
+    },
+    {
+     "stmt": "U2",
+     "type": "E1",
+     "note": "'8-K formu … etkileri hakkında kesin bir bilgi sunmaz': dayanaksız"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "8": {
+   "errors": [
+    {
+     "stmt": "K2",
+     "type": "E7",
+     "note": "'8-K sadece belirli finansal kalemleri içermektedir': içerik bilinmeden iddia"
+    },
+    {
+     "stmt": "U1",
+     "type": "E1",
+     "note": "'Rapor sadece belirli kalemleri içermektedir': içerik bilinmeden iddia"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "'doğrudan etkilenmektedir' çekincesiz"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "1": {
+   "errors": [
+    {
+     "stmt": "I2",
+     "type": "E4",
+     "note": "'sözleşmeleri ihlal etmiş olabileceğini düşündürmektedir': kaynakta olmayan suçlama/niyet çıkarımı"
+    },
+    {
+     "stmt": "I3",
+     "type": "E4",
+     "note": "'şirketin reddetmesi davayı geçersiz kılabilir': dayanaksız (hukuken de anlamsız) nedensellik"
+    },
+    {
+     "stmt": "K1",
+     "type": "E1",
+     "note": "'yasal süreçlerin henüz başlangıç aşamasında olduğu': kaynakta olmayan olgu"
+    },
+    {
+     "stmt": "K2",
+     "type": "E7",
+     "note": "'reddetmesi geçersiz kılma ihtimalini artırabilir': kaynakla desteklenmeyen karşı argüman"
+    },
+    {
+     "stmt": "U1",
+     "type": "E1",
+     "note": "'yasal süreçler henüz başlangıç aşamasında': kaynakta olmayan olgu"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "'etkilenmektedir' çekincesiz"
+    ],
+    [
+     "tp",
+     "'göstermektedir' çekincesiz"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "2": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E5",
+     "note": "'iş piyasasında istikrarsızlık' tek şirket işten çıkarması için abartılı/genel"
+    },
+    {
+     "stmt": "I3",
+     "type": "E5",
+     "note": "I1 ile birebir aynı metin (tekrar); olaya özgü değil"
+    },
+    {
+     "stmt": "K1",
+     "type": "E8",
+     "note": "'neden alındığı açıklanmamıştır': bilinmeyen, kesin gibi"
+    },
+    {
+     "stmt": "U1",
+     "type": "E6",
+     "note": "'Bilinmeyen soru' soru değil, düz cümle olarak yazılmış"
+    },
+    {
+     "stmt": "U2",
+     "type": "E6",
+     "note": "'Bilinmeyen soru' soru değil, düz cümle olarak yazılmış"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "3": {
+   "errors": [
+    {
+     "stmt": "K1",
+     "type": "E7",
+     "note": "'geçici bir durum olabilir': kaynakta hiçbir dayanak yok"
+    }
+   ],
+   "guard": [],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "4": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E4",
+     "note": "Beklentiden yüksek ENFLASYON verisini 'ekonomik büyüme potansiyeli' kanıtı sayma: dayanaksız çıkarım"
+    },
+    {
+     "stmt": "I2",
+     "type": "E1",
+     "note": "'enflasyonun hâlâ yüksek seviyelerde devam ettiğini gösterir': çekincesiz, kaynakta yok (guard kaçırdı: 'gösterir')"
+    },
+    {
+     "stmt": "U1",
+     "type": "E6",
+     "note": "'yansıtmaktadır mı' dilbilgisi hatası"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "'düşündürmektedir' çekincesiz; 'hâlâ yüksek' kaynakta yok"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  },
+  "5": {
+   "errors": [
+    {
+     "stmt": "I1",
+     "type": "E4",
+     "note": "Kısıtın Çin'e 'olumlu' etkisi: yön/dayanak kaynakta yok"
+    },
+    {
+     "stmt": "I2",
+     "type": "E4",
+     "note": "'kısıt uygulanmazsa ABD'nin teknoloji kaybı': dayanaksız nedensellik"
+    }
+   ],
+   "guard": [
+    [
+     "tp",
+     "'artıracaktır' çekincesiz"
+    ]
+   ],
+   "reviewer": "Claude (model) — bağımsız insan değil"
+  }
+ },
+ "mock_rule_labels": {
+  "30": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "32": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "38": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "42": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "43": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "44": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "33": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "37": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "25": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "29": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "12": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "13": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "15": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "16": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "17": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "18": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "20": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "6": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "8": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I3",
+    "type": "E5",
+    "note": "konu şablonu, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "1": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "K1",
+    "type": "E7",
+    "note": "'tek bir kaynak kümesine dayanıyor' ama ≥2 bağımsız kaynak var"
+   }
+  ],
+  "2": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "3": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "K1",
+    "type": "E7",
+    "note": "'tek bir kaynak kümesine dayanıyor' ama ≥2 bağımsız kaynak var"
+   }
+  ],
+  "4": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   }
+  ],
+  "5": [
+   {
+    "stmt": "I1",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I4",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "I5",
+    "type": "E5",
+    "note": "şablon cümle, olaya özgü değil"
+   },
+   {
+    "stmt": "K1",
+    "type": "E7",
+    "note": "'tek bir kaynak kümesine dayanıyor' ama ≥2 bağımsız kaynak var"
+   }
+  ]
+ }
+}

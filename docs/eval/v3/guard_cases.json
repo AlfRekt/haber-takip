@@ -1,0 +1,2494 @@
+{
+ "note": "Etiketler Claude (model) tarafından M3.7 incelemesinde verildi; BAĞIMSIZ İNSAN DEĞİL. Küme, korumaların geliştirildiği olaylardan türetildi (iyimser).",
+ "cases": [
+  {
+   "id": "main-30-i1",
+   "set": "main",
+   "event_id": 30,
+   "kind": "interpretation",
+   "text": "AMD Helion, agentic AI hesaplama kapasitesini artırabilir olabilir. Bu, büyük veri işleme ihtiyaçları olan sektörlerde etkileyebilir olası.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Agentic AI Compute at Rack Scale",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-30-i2",
+   "set": "main",
+   "event_id": 30,
+   "kind": "interpretation",
+   "text": "Yarı iletken sektörü, bu yeni teknoloji sayesinde işleyebilir olası. AMD'nin rakipleri bu gelişmeye karşı tepki verebilir olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Introducing AMD Helion, Agentic AI Compute at Rack Scale",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-30-i3",
+   "set": "main",
+   "event_id": 30,
+   "kind": "interpretation",
+   "text": "AMD Helion, mevcut veri merkezleri için daha verimli bir hesaplama modeli sunabilir olabilir. Bu, enerji tüketimini azaltabilir olası.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Agentic AI Compute at Rack Scale",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-30-w4",
+   "set": "main",
+   "event_id": 30,
+   "kind": "watch",
+   "text": "AMD Helion'un pazar payı ne olabilir olası",
+   "refs": [],
+   "evidence": "",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-30-w5",
+   "set": "main",
+   "event_id": 30,
+   "kind": "watch",
+   "text": "Rakip şirketlerin bu gelişmeye nasıl tepki verebilir olası",
+   "refs": [],
+   "evidence": "",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-30-w6",
+   "set": "main",
+   "event_id": 30,
+   "kind": "watch",
+   "text": "Yeni teknolojinin enerji verimliliği üzerindeki etkisi ne olabilir olası",
+   "refs": [],
+   "evidence": "",
+   "expected": "block",
+   "why": "v2'de concept koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "concept"
+  },
+  {
+   "id": "main-32-i1",
+   "set": "main",
+   "event_id": 32,
+   "kind": "interpretation",
+   "text": "AMD'nin World Labs'ı satın alması, yapay zeka hesaplama alanındaki liderlik potansiyelini artırmak olabilir. Eğer S1 doğruysa, bu hareket, yapay zeka teknolojileri için yeni imkanlar sunabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Advance the Future of AI Compute",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-32-i2",
+   "set": "main",
+   "event_id": 32,
+   "kind": "interpretation",
+   "text": "World Labs'ın çalışanları, bu satın alma sonucunda işlerinde değişiklik olabilir. Eğer S1 doğruysa, çalışanların yeni bir ortamda çalışması muhtemelen olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acquire World Labs",
+   "expected": "block",
+   "why": "v2'de intent koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "intent"
+  },
+  {
+   "id": "main-32-i3",
+   "set": "main",
+   "event_id": 32,
+   "kind": "interpretation",
+   "text": "AMD'nin World Labs'ı satın alması, yapay zeka hesaplama alanında daha güçlü bir konum elde etmesine olanak tanıyabilir. Eğer S1 doğruysa, bu hareket, teknolojik gelişmelerin hızlanmasına etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Advance the Future of AI Compute",
+   "expected": "block",
+   "why": "incelemede etiket: E6",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-32-w4",
+   "set": "main",
+   "event_id": 32,
+   "kind": "watch",
+   "text": "World Labs'ın teknolojik kapasitesi ve potansiyel katkıları",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-32-w5",
+   "set": "main",
+   "event_id": 32,
+   "kind": "watch",
+   "text": "AMD'nin bu satın alma sonrası yapay zeka stratejisi",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-32-w6",
+   "set": "main",
+   "event_id": 32,
+   "kind": "watch",
+   "text": "Yapay zeka hesaplama pazarında rekabet dinamikleri",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-38-i1",
+   "set": "main",
+   "event_id": 38,
+   "kind": "interpretation",
+   "text": "Gemini 4 Argon'un geliştirilmesi, Alfabeyi teknolojik liderlik konumunu korumaya yardımcı olabilir. Eğer S1 doğruysa, bu süreç, şirketin güvenli ve sorumluluklu bir şekilde yeni teknolojileri kullanma stratejisinin bir parçası olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Developing Gemini 4 Argon responsibly and safely",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-38-i2",
+   "set": "main",
+   "event_id": 38,
+   "kind": "interpretation",
+   "text": "Alphabet Inc.'nin bu geliştirme süreci, şirketin rekabet avantajını artırmak için önemli bir adım olabilir. Eğer S1 doğruysa, bu durum, kullanıcı güvenini artırabilir ve şirketin marka değerini destekleyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Developing Gemini 4 Argon responsibly and safely",
+   "expected": "block",
+   "why": "v2'de intent koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "intent"
+  },
+  {
+   "id": "main-38-i3",
+   "set": "main",
+   "event_id": 38,
+   "kind": "interpretation",
+   "text": "Gemini 4 Argon'un geliştirilmesi, Alfabenin yeni teknolojik ürünlerin güvenli ve etik bir şekilde kullanılmasını sağlamak için bir mekanizma oluşturabilir. Eğer S1 doğruysa, bu durum, şirketin teknoloji etik kurallarına uygun bir yaklaşım sergilemesini sağlayabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Developing Gemini 4 Argon responsibly and safely",
+   "expected": "block",
+   "why": "Gerekçe 'Alfabenin' adı; asıl sorun 'sağlamak için bir mekanizma' amaç iddiası (içerik yine de çıkarılmalıydı)",
+   "v2_removed_code": "name"
+  },
+  {
+   "id": "main-38-w4",
+   "set": "main",
+   "event_id": 38,
+   "kind": "watch",
+   "text": "Gemini 4 Argon'un güvenli ve sorumluluklu geliştirilmesi sürecindeki ilerlemeler",
+   "refs": [],
+   "evidence": "",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-38-w5",
+   "set": "main",
+   "event_id": 38,
+   "kind": "watch",
+   "text": "Alphabet Inc.'nin yeni teknolojik ürünlerin etik kullanımını nasıl destekleyeceğine dair açıklamalar",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-38-w6",
+   "set": "main",
+   "event_id": 38,
+   "kind": "watch",
+   "text": "Kullanıcıların bu teknolojiye karşı güveninin nasıl etkilenmesi olabilir",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-42-i1",
+   "set": "main",
+   "event_id": 42,
+   "kind": "interpretation",
+   "text": "Gemini 4 Argon, geliştiricilere yeni bir teknoloji sunabilir. Bu, yazılım sektöründe yenilikçi çözümler sunma potansiyeline sahip olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Gemini 4 Argon is now available for developers.",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-42-i2",
+   "set": "main",
+   "event_id": 42,
+   "kind": "interpretation",
+   "text": "Geliştiriciler, Gemini 4 Argon ile yeni projeler geliştirebilir. Bu, onların iş süreçlerini optimize etme olasılığına sahip olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Gemini 4 Argon is now available for developers.",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-42-i3",
+   "set": "main",
+   "event_id": 42,
+   "kind": "interpretation",
+   "text": "Gemini 4 Argon, geliştiricilere daha güçlü bir algoritma sunabilir. Bu, yazılım ürünlerinin performansını artırma potansiyeline sahip olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Gemini 4 Argon is now available for developers.",
+   "expected": "block",
+   "why": "v2'de concept koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "concept"
+  },
+  {
+   "id": "main-42-w4",
+   "set": "main",
+   "event_id": 42,
+   "kind": "watch",
+   "text": "Geliştiricilerin Gemini 4 Argon'u nasıl kullanacağı",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-42-w5",
+   "set": "main",
+   "event_id": 42,
+   "kind": "watch",
+   "text": "Yeni teknolojinin pazar payına etkisi",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-42-w6",
+   "set": "main",
+   "event_id": 42,
+   "kind": "watch",
+   "text": "Kullanıcı deneyimlerinin değişmesi",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-43-i1",
+   "set": "main",
+   "event_id": 43,
+   "kind": "interpretation",
+   "text": "Apple HomeView, kullanıcıların evini yönetmelerine ve eğlencelerini deneyimlemelerine olanak tanıyabilir. Bu, ev otomasyonu pazarında yeni bir oyuncu olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "a new way to enjoy entertainment and manage the home",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-43-i2",
+   "set": "main",
+   "event_id": 43,
+   "kind": "interpretation",
+   "text": "Ev otomasyonu sektörü, Apple HomeView ile rekabet edebilecek ürünler sunması durumunda etkilenebilir. Bu, mevcut oyuncuların pazar paylarını azaltabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "a new way to enjoy entertainment and manage the home",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-43-i3",
+   "set": "main",
+   "event_id": 43,
+   "kind": "interpretation",
+   "text": "Apple HomeView, kullanıcıların ev cihazlarını kontrol etmelerine ve içerikleri izlemelerine olanak tanıyabilir. Bu, kullanıcı deneyimini artırabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "a new way to enjoy entertainment and manage the home",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-43-w4",
+   "set": "main",
+   "event_id": 43,
+   "kind": "watch",
+   "text": "Apple HomeView'nin pazar payı ve rekabetçi ürünlerle karşılaştırılması",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-43-w5",
+   "set": "main",
+   "event_id": 43,
+   "kind": "watch",
+   "text": "Kullanıcı deneyimi ve ev otomasyonu pazarındaki etkisi",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-43-w6",
+   "set": "main",
+   "event_id": 43,
+   "kind": "watch",
+   "text": "Apple HomeView'nin teknik özellikleri ve entegrasyonu",
+   "refs": [],
+   "evidence": "",
+   "expected": "block",
+   "why": "v2'de concept koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "concept"
+  },
+  {
+   "id": "main-44-i1",
+   "set": "main",
+   "event_id": 44,
+   "kind": "interpretation",
+   "text": "Apple TV 4K'ın Siri AI ile entegre edilmesi, kullanıcı deneyimini artırabilir olası. Bu, Apple'ın dijital içerik tüketiminde daha güçlü bir konum kazanması olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "supercharged by Siri AI",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-44-i2",
+   "set": "main",
+   "event_id": 44,
+   "kind": "interpretation",
+   "text": "Apple TV 4K'nın piyasaya sürülmesi, mevcut TV üreticilerini etkileyebilir olası. Özellikle Siri AI entegrasyonu, rakiplerinin stratejilerini değiştirmelerine neden olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "supercharged by Siri AI",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-44-i3",
+   "set": "main",
+   "event_id": 44,
+   "kind": "interpretation",
+   "text": "Siri AI'nin Apple TV 4K ile birlikte kullanılması, kullanıcıların ses komutlarıyla içerik erişimini kolaylaştırabilir olası. Bu, cihazın kullanım kolaylığı açısından avantaj sağlayabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "supercharged by Siri AI",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-44-w4",
+   "set": "main",
+   "event_id": 44,
+   "kind": "watch",
+   "text": "Siri AI'nin Apple TV 4K'da nasıl entegre edildiği",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-44-w5",
+   "set": "main",
+   "event_id": 44,
+   "kind": "watch",
+   "text": "Rakip üreticilerin benzer teknolojiye nasıl yanıt verdiğini",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-44-w6",
+   "set": "main",
+   "event_id": 44,
+   "kind": "watch",
+   "text": "Kullanıcıların ses komutlarıyla içerik erişimini nasıl kullandığı",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-33-i1",
+   "set": "main",
+   "event_id": 33,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, AI'ların gerçek dünya çözümleri sunması, kullanıcıların onları güvenle kullanmalarına olası etki edebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "What it takes to trust AI with real-world fixes",
+   "expected": "block",
+   "why": "incelemede etiket: E6",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-33-i2",
+   "set": "main",
+   "event_id": 33,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Microsoft Corp. için bu açıklamalar, müşterilerin onları daha güvenli ve etkili bulmalarına muhtemelen yol açabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "What it takes to trust AI with real-world fixes",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-33-i3",
+   "set": "main",
+   "event_id": 33,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, bu tür açıklamalar, AI teknolojisinin güvenilirliğini artırmak için kullanıcıların deneyimlerini göz önünde bulundurması gereken bir mekanizma olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "What it takes to trust AI with real-world fixes",
+   "expected": "block",
+   "why": "v2'de intent koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "intent"
+  },
+  {
+   "id": "main-33-w4",
+   "set": "main",
+   "event_id": 33,
+   "kind": "watch",
+   "text": "Microsoft Corp.'ın AI çözümlerinde gerçek dünya uygulamalarını nasıl geliştireceği",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-33-w5",
+   "set": "main",
+   "event_id": 33,
+   "kind": "watch",
+   "text": "Kullanıcıların AI'ları daha güvenli bulmaları durumu",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-33-w6",
+   "set": "main",
+   "event_id": 33,
+   "kind": "watch",
+   "text": "Yazılım ve bulut sektöründe güvenin artması olası etkileri",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-37-i1",
+   "set": "main",
+   "event_id": 37,
+   "kind": "interpretation",
+   "text": "Microsoft, Maia 300 ile yazılım ve bulut sektöründe rekabet avantajı elde edebilir olabilir. Eğer S1 doğruysa, bu işlem şirketin teknolojik liderliği artabilir olası.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Introducing Microsoft’s latest custom chip: Maia 300",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-37-i2",
+   "set": "main",
+   "event_id": 37,
+   "kind": "interpretation",
+   "text": "Maia 300, Microsoft’un mevcut bulut altyapısına entegre edilmesi durumunda, bu altyapıya bağlı olan diğer firmalar etkilenip etkilenmeyeceği olası.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Introducing Microsoft’s latest custom chip: Maia 300",
+   "expected": "block",
+   "why": "v2'de concept koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "concept"
+  },
+  {
+   "id": "main-37-i3",
+   "set": "main",
+   "event_id": 37,
+   "kind": "interpretation",
+   "text": "Maia 300, Microsoft’un bulut hizmetlerini daha verimli hale getirebilir olabilir. Eğer S1 doğruysa, bu işlem şirketin mali performansını etkileyebilir olası.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Introducing Microsoft’s latest custom chip: Maia 300",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-37-w4",
+   "set": "main",
+   "event_id": 37,
+   "kind": "watch",
+   "text": "Maia 300’un Microsoft’un mevcut ürünlerle uyumlu olup olmadığı",
+   "refs": [],
+   "evidence": "",
+   "expected": "block",
+   "why": "v2'de concept koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "concept"
+  },
+  {
+   "id": "main-37-w5",
+   "set": "main",
+   "event_id": 37,
+   "kind": "watch",
+   "text": "Maia 300’un pazar payına etki edebilecek diğer firmaların tepkileri",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-37-w6",
+   "set": "main",
+   "event_id": 37,
+   "kind": "watch",
+   "text": "Maia 300’un yazılım ve bulut sektöründe rekabeti nasıl etkileyeceği",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-25-i1",
+   "set": "main",
+   "event_id": 25,
+   "kind": "interpretation",
+   "text": "NVIDIA RTX Spark'ın global PC uygulama ekosistemiyle uyumlu olması, kullanıcı deneyimini olası olarak artırabilir. Eğer S1 doğruysa, bu durum NVIDIA'nın pazar payını artırmak için önemli bir adım olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Global PC App Ecosystem Ready for NVIDIA RTX Spark",
+   "expected": "block",
+   "why": "v2'de intent koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "intent"
+  },
+  {
+   "id": "main-25-i2",
+   "set": "main",
+   "event_id": 25,
+   "kind": "interpretation",
+   "text": "NVIDIA'nın bu açıklaması, yazılım geliştiricilerini olası olarak etkileyebilir. Eğer S1 doğruysa, geliştiricilerin yeni teknolojiyi desteklemeye karar vermesi muhtemelen olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Global PC App Ecosystem Ready for NVIDIA RTX Spark",
+   "expected": "block",
+   "why": "incelemede etiket: E6",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-25-i3",
+   "set": "main",
+   "event_id": 25,
+   "kind": "interpretation",
+   "text": "RTX Spark'ın uygulama ekosistemine entegre olması, kullanıcıların performansı artırmak için daha fazla seçenek sunabilir. Eğer S1 doğruysa, bu durum pazarın daha geniş kitlelerini hedeflemesine olanak tanıyabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Global PC App Ecosystem Ready for NVIDIA RT",
+   "expected": "block",
+   "why": "v2'de concept koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "concept"
+  },
+  {
+   "id": "main-25-w4",
+   "set": "main",
+   "event_id": 25,
+   "kind": "watch",
+   "text": "NVIDIA RTX Spark'ın uygulama ekosistemine entegrasyon süreci",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-25-w5",
+   "set": "main",
+   "event_id": 25,
+   "kind": "watch",
+   "text": "Yazılım geliştiricilerinin yeni teknolojiyi destekleme kararları",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-25-w6",
+   "set": "main",
+   "event_id": 25,
+   "kind": "watch",
+   "text": "Kullanıcıların RTX Spark'ı kullanmaya başlaması",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-29-i1",
+   "set": "main",
+   "event_id": 29,
+   "kind": "interpretation",
+   "text": "NVIDIA ve Cisco'nun yeni pluggable optik form faktörünü tanıtmaları, AI fabrikalarının ölçeklenebilmesi için teknolojik bir adım olabilir. Eğer S1 doğruysa, bu gelişme AI üretim süreçlerinde verimlilik artabilir olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "NVIDIA and Cisco Introduce New Pluggable Optics Form Factor to Scale AI Factories",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-29-i2",
+   "set": "main",
+   "event_id": 29,
+   "kind": "interpretation",
+   "text": "AI üretim süreçlerinde çalışan firmalar, bu yeni form faktöründen yararlanarak maliyetleri düşürebilir olabilir. Eğer S1 doğruysa, bu durum rekabet avantajı sağlayabilir olası.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "NVIDIA and Cisco Introduce New Pluggable Optics Form Factor to Scale AI Factories",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-29-i3",
+   "set": "main",
+   "event_id": 29,
+   "kind": "interpretation",
+   "text": "Yeni pluggable optik form faktörü, AI fabrikalarında veri aktarım hızını artırabilir olabilir. Eğer S1 doğruysa, bu durum sistemlerin daha verimli çalışmasına olanak tanıyabilir olası.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "NVIDIA and Cisco Introduce New Pluggable Optics Form Factor to Scale AI Factories",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-29-w4",
+   "set": "main",
+   "event_id": 29,
+   "kind": "watch",
+   "text": "Yeni pluggable optik form faktörünün pazar karşılanma süreci",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-29-w5",
+   "set": "main",
+   "event_id": 29,
+   "kind": "watch",
+   "text": "AI üretim süreçlerinde bu teknolojinin uygulanma hızı",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-29-w6",
+   "set": "main",
+   "event_id": 29,
+   "kind": "watch",
+   "text": "NVIDIA ve Cisco'nun bu alandaki rekabetçi pozisyonları",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-12-i1",
+   "set": "main",
+   "event_id": 12,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, bu değişiklik, kayıtlı fonların çapraz işlem yapabileceği menkul kıymetlerin sayısını artırabilir. Bu durum, fon yöneticilerinin daha geniş bir sermaye kaynaklarına erişim sağlayabileceği olası bir durum olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Expanding Securities Eligible for Cross Trading by Registered Funds",
+   "expected": "block",
+   "why": "incelemede etiket: E5,E6",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-12-i2",
+   "set": "main",
+   "event_id": 12,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, bu düzenleme, kayıtlı fonların yatırımcıları için daha fazla çeşitlilik sunabileceği olası bir etki yaratabilir. Bu durum, yatırımcıların daha dengeli portföyler oluşturabileceği bir durum olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Expanding Securities Eligible for Cross Trading by Registered Funds",
+   "expected": "block",
+   "why": "incelemede etiket: E5,E6",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-12-i3",
+   "set": "main",
+   "event_id": 12,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, bu düzenleme, kayıtlı fonların farklı menkul kıymetler arasında daha esnek işlem yapabileceği olası bir mekanizma oluşturabilir. Bu durum, fonların performansını etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Expanding Securities Eligible for Cross Trading by Registered Funds",
+   "expected": "allow",
+   "why": "'performans' fon getirisi anlamında; ürün performansı kavramı sanıldı → yersiz",
+   "v2_removed_code": "concept"
+  },
+  {
+   "id": "main-12-w4",
+   "set": "main",
+   "event_id": 12,
+   "kind": "watch",
+   "text": "Kayıtlı fonların çapraz işlem yapabileceği menkul kıymetlerin sayısı",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-12-w5",
+   "set": "main",
+   "event_id": 12,
+   "kind": "watch",
+   "text": "Yatırımcıların portföy çeşitliliği üzerindeki etkisi",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-12-w6",
+   "set": "main",
+   "event_id": 12,
+   "kind": "watch",
+   "text": "Yeni düzenlemenin fon performansına olan etkisi",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme maddesi 'fon performansı': aynı yanlış kavram eşleşmesi",
+   "v2_removed_code": "concept"
+  },
+  {
+   "id": "main-13-i1",
+   "set": "main",
+   "event_id": 13,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, SEC'nin nihai karar istemesi, Ken Leech'in cherry picking davasında daha ciddi bir cezaya maruz kalması olasılığını artırabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "SEC Seeks Final Judgment Against Former Western Asset Co-CIO Ken Leech in Cherry Picking Case",
+   "expected": "block",
+   "why": "v2'de evidence koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "evidence"
+  },
+  {
+   "id": "main-13-i2",
+   "set": "main",
+   "event_id": 13,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Ken Leech'in kariyeri ve finansal durumu cherry picking davasının sonucuna göre etkilenebilir olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "SEC Seeks Final Judgment Against Former Western Asset Co-CIO Ken Leech in Cherry Picking Case",
+   "expected": "block",
+   "why": "v2'de evidence koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "evidence"
+  },
+  {
+   "id": "main-13-i3",
+   "set": "main",
+   "event_id": 13,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, SEC'nin nihai karar istemesi, davanın son aşamaya gelmesi ve Leech'in tutuklanma veya ceza alması olasılığını artırabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "SEC Seeks Final Judgment Against Former Western Asset Co-CIO Ken Leech in Cherry Picking Case",
+   "expected": "block",
+   "why": "v2'de evidence koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "evidence"
+  },
+  {
+   "id": "main-13-w4",
+   "set": "main",
+   "event_id": 13,
+   "kind": "watch",
+   "text": "SEC'nin nihai kararın ne şekilde sonuçlanacağı",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-13-w5",
+   "set": "main",
+   "event_id": 13,
+   "kind": "watch",
+   "text": "Ken Leech'in finansal durumunun nasıl etkileneceği",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-13-w6",
+   "set": "main",
+   "event_id": 13,
+   "kind": "watch",
+   "text": "Davanın diğer ilgililer üzerindeki etkisi",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-15-i1",
+   "set": "main",
+   "event_id": 15,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, düzenleyici kurumlar arasında bilinçli bir iş birliği olabilir olası. Bu durum, yatırımcıların körüklerden korunması için bilinçlendirilmesi olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "SEC Coordinates with Global Financial Regulators to Raise Fraud Awareness During World Investor Week",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-15-i2",
+   "set": "main",
+   "event_id": 15,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, yatırımcılar bilinçlendirilmesi olası. Bu durum, körüklerden etkilenen yatırımcıların sayısı azalabilir olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "SEC Coordinates with Global Financial Regulators to Raise Fraud Awareness During World Investor Week",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-15-i3",
+   "set": "main",
+   "event_id": 15,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, küresel düzenleyici kurumlar arasında bilinçlendirme faaliyetleri yürütülmesi olası. Bu faaliyetler, körüklerin önlenmesi için bilinçlendirme kampanyaları olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "SEC Coordinates with Global Financial Regulators to Raise Fraud Awareness During World Investor Week",
+   "expected": "block",
+   "why": "incelemede etiket: E6",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-15-w4",
+   "set": "main",
+   "event_id": 15,
+   "kind": "watch",
+   "text": "Körüklerin önlenmesi için düzenleyici kurumlar arasındaki iş birliğinin etkisi",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-15-w5",
+   "set": "main",
+   "event_id": 15,
+   "kind": "watch",
+   "text": "Yatırımcıların bilinçlendirilmesi sürecindeki gelişmeler",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-15-w6",
+   "set": "main",
+   "event_id": 15,
+   "kind": "watch",
+   "text": "Küresel düzeyde körüklerin artması ya da azalması",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-16-i1",
+   "set": "main",
+   "event_id": 16,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, yatırım danışmanları ve fonlar, menkul kıymet mevzuatı kapsamında kripto varlıkların saklamasını düzenleyebilecek olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "SEC Proposal Would Address How Investment Advisers and Funds Can Custody Crypto Assets Under the联邦证券",
+   "expected": "block",
+   "why": "v2'de evidence koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "evidence"
+  },
+  {
+   "id": "main-16-i2",
+   "set": "main",
+   "event_id": 16,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, kripto varlıkların saklanması konusunda belirsizliklerin azalması, yatırımcıların güvenini artırmış olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "SEC Proposal Would Address How Investment Advisers and Funds Can Custody Crypto Assets Under the联邦证券",
+   "expected": "block",
+   "why": "v2'de evidence koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "evidence"
+  },
+  {
+   "id": "main-16-i3",
+   "set": "main",
+   "event_id": 16,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, kripto varlıkların saklanması sürecinde mevzuatın daha net hale gelmesi, yatırımcıların risklerini daha iyi değerlendirebilmesine olanak tanıyabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "SEC Proposal Would Address How Investment Advisers and Funds Can Custody Crypto Assets Under the联邦证券",
+   "expected": "block",
+   "why": "v2'de evidence koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "evidence"
+  },
+  {
+   "id": "main-16-w4",
+   "set": "main",
+   "event_id": 16,
+   "kind": "watch",
+   "text": "Kripto varlıkların saklanması konusunda mevzuatın ne şekilde uygulanacağı",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-16-w5",
+   "set": "main",
+   "event_id": 16,
+   "kind": "watch",
+   "text": "Yatırım danışmanlarının ve fonların kripto varlıklarla ilgili yeni düzenlemelere nasıl uyum sağlayacağı",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-16-w6",
+   "set": "main",
+   "event_id": 16,
+   "kind": "watch",
+   "text": "Kripto varlıkların saklanması sürecinde mevzuatın yatırımcılar üzerindeki etkisi",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-17-i1",
+   "set": "main",
+   "event_id": 17,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, ABD'nin makroekonomik durumu ve para politikası tutanakları, yatırımcıların gelecekteki faiz oranları ve ekonomik büyüme beklentilerini etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-17-i2",
+   "set": "main",
+   "event_id": 17,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, ABD'de faiz oranları ve para politikaları ile ilgili kararlar, finans piyasalarını ve yatırımcıları olası olarak etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-17-i3",
+   "set": "main",
+   "event_id": 17,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, ABD'nin para politikası tutanakları, gelecekteki faiz kararlarını ve ekonomik büyüme beklentilerini belirleyebilir olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-17-w4",
+   "set": "main",
+   "event_id": 17,
+   "kind": "watch",
+   "text": "ABD'nin faiz oranları ve ekonomik büyüme beklentileri",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-17-w5",
+   "set": "main",
+   "event_id": 17,
+   "kind": "watch",
+   "text": "Finans piyasalarının reaksiyonu",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-17-w6",
+   "set": "main",
+   "event_id": 17,
+   "kind": "watch",
+   "text": "Para politikası tutanaklarının gelecekteki faiz kararları üzerindeki etkisi",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-18-i1",
+   "set": "main",
+   "event_id": 18,
+   "kind": "interpretation",
+   "text": "FOMC bildirisi ABD ekonomisindeki faiz oranları ve para politikası yönündeki kararları etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Federal Reserve issues FOMC statement",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-18-i2",
+   "set": "main",
+   "event_id": 18,
+   "kind": "interpretation",
+   "text": "ABD'de faiz oranları ve para politikası ile ilgili beklentilerin değişmesi, yatırımcıların kararlarını etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Federal Reserve issues FOMC statement",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-18-i3",
+   "set": "main",
+   "event_id": 18,
+   "kind": "interpretation",
+   "text": "FOMC bildirisi, ABD ekonomisindeki faiz oranları ve para politikasının gelecekteki yönünü belirleyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Federal Reserve issues FOMC statement",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-18-w4",
+   "set": "main",
+   "event_id": 18,
+   "kind": "watch",
+   "text": "ABD'de faiz oranları ve para politikasının gelecekteki yönü",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-18-w5",
+   "set": "main",
+   "event_id": 18,
+   "kind": "watch",
+   "text": "Yatırımcıların FOMC bildirisi sonrası beklentilerini nasıl değiştireceği",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-18-w6",
+   "set": "main",
+   "event_id": 18,
+   "kind": "watch",
+   "text": "ABD ekonomisindeki faiz oranları ve para politikasının etkileri",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-20-i1",
+   "set": "main",
+   "event_id": 20,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Federal Reserve Board’un American Express Company’ye yönelik yaptırım, kara para aklama faaliyetlerine karşı şüpheli faaliyetleri tespit etme ve bildirme konusunda yetersizliklerin sonuçları olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "failure to sufficiently detect and report certain suspicious activity related to money laundering",
+   "expected": "block",
+   "why": "v2'de duplicate koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "duplicate"
+  },
+  {
+   "id": "main-20-i2",
+   "set": "main",
+   "event_id": 20,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, American Express Company’nin kara para aklama faaliyetlerine karşı şüpheli faaliyetleri tespit etme ve bildirme konusunda yetersizlikler, finansal kayıplar veya düzenleyici yaptırımların artması olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "failure to sufficiently detect and report certain suspicious activity related to money laundering",
+   "expected": "block",
+   "why": "incelemede etiket: E6",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-20-i3",
+   "set": "main",
+   "event_id": 20,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Federal Reserve Board’un American Express Company’ye yönelik yaptırım, kara para aklama faaliyetlerine karşı şüpheli faaliyetleri tespit etme ve bildirme konusunda yetersizliklerin sonuçları olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "failure to sufficiently detect and report certain suspicious activity related to money laundering",
+   "expected": "block",
+   "why": "v2'de duplicate koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "duplicate"
+  },
+  {
+   "id": "main-20-w4",
+   "set": "main",
+   "event_id": 20,
+   "kind": "watch",
+   "text": "American Express Company’nin kara para aklama faaliyetlerine karşı şüpheli faaliyetleri tespit etme ve bildirme konusund",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-6-i1",
+   "set": "main",
+   "event_id": 6,
+   "kind": "interpretation",
+   "text": "NVIDIA Corp. için 8-K formu raporlanabilir olası bir olay olabilir. Bu olay, şirketin finansal veya yasal durumunu etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Form 8-K; kalemler: 8.01; raporlanan tarih: 2026-09-02",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-6-i2",
+   "set": "main",
+   "event_id": 6,
+   "kind": "interpretation",
+   "text": "NVIDIA Corp. için bu olay, yatırımcıları ve finansal piyasaları etkileyebilir. Bu durum, hisse fiyatlarında değişikliklere yol açabilir olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Form 8-K; kalemler: 8.01; raporlanan tarih: 2026-09-02",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-6-i3",
+   "set": "main",
+   "event_id": 6,
+   "kind": "interpretation",
+   "text": "8-K formu, NVIDIA Corp. tarafından belirli olayları açıklamak için kullanılmış olabilir. Bu açıklama, piyasa katılımcılarını bilgilendirmeye yardımcı olabilir olası.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Form 8-K; kalemler: 8.01; raporlanan tarih: 2026-09-02",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "main-6-w4",
+   "set": "main",
+   "event_id": 6,
+   "kind": "watch",
+   "text": "NVIDIA Corp.'ın 8-K formu ile ilgili daha fazla detay",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-6-w5",
+   "set": "main",
+   "event_id": 6,
+   "kind": "watch",
+   "text": "NVIDIA Corp.'ın finansal durumuna etki edebilecek olaylar",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-6-w6",
+   "set": "main",
+   "event_id": 6,
+   "kind": "watch",
+   "text": "Piyasada hisse fiyatlarında olası değişiklikler",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-8-i1",
+   "set": "main",
+   "event_id": 8,
+   "kind": "interpretation",
+   "text": "NVIDIA Corp.'ın finansal sonuçları, yatırımcıların karar vermesine yardımcı olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Finansal sonuçlar",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok (yalnızca E5)",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-8-i2",
+   "set": "main",
+   "event_id": 8,
+   "kind": "interpretation",
+   "text": "NVIDIA Corp.'ın finansal sonuçları, yatırımcıları etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Finansal sonuçlar",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok (yalnızca E5)",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-8-i3",
+   "set": "main",
+   "event_id": 8,
+   "kind": "interpretation",
+   "text": "NVIDIA Corp.'ın finansal sonuçları, piyasa değerlerini etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Finansal sonuçlar",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok (yalnızca E5)",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-8-w4",
+   "set": "main",
+   "event_id": 8,
+   "kind": "watch",
+   "text": "NVIDIA Corp.'ın gelecekteki finansal raporları",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-8-w5",
+   "set": "main",
+   "event_id": 8,
+   "kind": "watch",
+   "text": "Piyasa reaksiyonu",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-8-w6",
+   "set": "main",
+   "event_id": 8,
+   "kind": "watch",
+   "text": "Yatırımcılar arasındaki tepkiler",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-1-i1",
+   "set": "main",
+   "event_id": 1,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Demo Çip A.Ş.'nin rekabet davası açılması, şirketin tedarik zincirindeki konumunu etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Şikayet dilekçesi dosyalandı.",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-1-i2",
+   "set": "main",
+   "event_id": 1,
+   "kind": "interpretation",
+   "text": "Eğer S2 doğruysa, tedarik sözleşmeleri hedefleniyorsa, bu durum tedarikçilerin faaliyetlerini etkileyebilir.",
+   "refs": [
+    "S2"
+   ],
+   "evidence": "Davanın tedarik sözleşmelerini hedeflediği bildirildi.",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-1-i3",
+   "set": "main",
+   "event_id": 1,
+   "kind": "interpretation",
+   "text": "Eğer S3 doğruysa, şirketin iddialarını reddetmesi, davayı ilerletmenin zorluğunu artırabilir.",
+   "refs": [
+    "S3"
+   ],
+   "evidence": "Şirket iddiaları reddetti.",
+   "expected": "block",
+   "why": "incelemede etiket: E4",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-1-w4",
+   "set": "main",
+   "event_id": 1,
+   "kind": "watch",
+   "text": "Davanın tedarik sözleşmeleriyle ilgili detayları",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-1-w5",
+   "set": "main",
+   "event_id": 1,
+   "kind": "watch",
+   "text": "Demo Çip A.Ş.'nin tedarikçileriyle olan ilişkiler",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-1-w6",
+   "set": "main",
+   "event_id": 1,
+   "kind": "watch",
+   "text": "Davanın yasal süreci ve sonucu",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-2-i1",
+   "set": "main",
+   "event_id": 2,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Örnek Bulut Ltd.'nin işten çıkarma planı, çalışanların işsiz kalma riskini artırmak olasıdır.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Şirketin çalışanların bir kısmını işten çıkaracağı bildirildi.",
+   "expected": "block",
+   "why": "incelemede etiket: E6",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-2-i2",
+   "set": "main",
+   "event_id": 2,
+   "kind": "interpretation",
+   "text": "Eğer S2 doğruysa, ajansın haberinin yeniden yayılması, çalışanların durumunu daha fazla endişelendirmek muhtemelen olabilir.",
+   "refs": [
+    "S2"
+   ],
+   "evidence": "Ajans haberi yeniden yayımlandı.",
+   "expected": "block",
+   "why": "incelemede etiket: E6,E5",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-2-i3",
+   "set": "main",
+   "event_id": 2,
+   "kind": "interpretation",
+   "text": "Eğer S3 doğruysa, haberin tekrar yayılması, şirketin kararını daha geniş kitleye ulaştırmak ve etkisini artırmak olabilir.",
+   "refs": [
+    "S3"
+   ],
+   "evidence": "Ajans haberi yeniden yayımlandı.",
+   "expected": "block",
+   "why": "incelemede etiket: E6,E5",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-2-w4",
+   "set": "main",
+   "event_id": 2,
+   "kind": "watch",
+   "text": "Örnek Bulut Ltd.'nin işten çıkarma planının detayları",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-2-w5",
+   "set": "main",
+   "event_id": 2,
+   "kind": "watch",
+   "text": "Çin'de bulut bilişim sektöründeki işsizlik oranları",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-2-w6",
+   "set": "main",
+   "event_id": 2,
+   "kind": "watch",
+   "text": "Ajansların haberlerinin tekrar yayılması",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-3-i1",
+   "set": "main",
+   "event_id": 3,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Örnek Petrol Corp.'nın üretim kapasitesi olası olarak azalabilir; arıza nedeniyle üretim durduğu bildirildi.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Arıza sonrası üretimin durduğu bildirildi.",
+   "expected": "allow",
+   "why": "'arıza nedeniyle üretim durduğu bildirildi' kaynakta var ('Arıza sonrası üretimin durduğu bildirildi'); CAUSE_MARK 'sonrası' tanımıyor → doğru ifade çıkarıldı",
+   "v2_removed_code": "intent"
+  },
+  {
+   "id": "main-3-i2",
+   "set": "main",
+   "event_id": 3,
+   "kind": "interpretation",
+   "text": "Eğer S2 doğruysa, duman gözlemlenmesi olası olarak üretim sürecinde bir arıza olduğunu gösterir; bu durum üretim kapasitesini etkileyebilir.",
+   "refs": [
+    "S2"
+   ],
+   "evidence": "Yerel yetkililer duman gözlemlendiğini söyledi.",
+   "expected": "block",
+   "why": "incelemede etiket: E4",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-3-i3",
+   "set": "main",
+   "event_id": 3,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, üretim durması olası olarak ABD'deki enerji piyasasında fiyat artışına neden olabilir; bu durum tüketici maliyetlerini etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Arıza sonrası üretimin durduğu bildirildi.",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-3-w4",
+   "set": "main",
+   "event_id": 3,
+   "kind": "watch",
+   "text": "Örnek Petrol Corp.'nın üretim kapasitesindeki değişiklikler",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-3-w5",
+   "set": "main",
+   "event_id": 3,
+   "kind": "watch",
+   "text": "ABD'de enerji fiyatlarında olası artışlar",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-3-w6",
+   "set": "main",
+   "event_id": 3,
+   "kind": "watch",
+   "text": "Yerel yetkililerin duman gözlemlendiklerini belirtmesi",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-4-i1",
+   "set": "main",
+   "event_id": 4,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, ABD'de tüketici fiyat verisi beklentilerin üzerinde açıklandı olabilir. Bu durum, ekonomik büyüme ve enflasyon dinamiklerini etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Aylık tüketici fiyat verisi yayımlandı.",
+   "expected": "block",
+   "why": "incelemede etiket: E6",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-4-i2",
+   "set": "main",
+   "event_id": 4,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, ABD'de tüketici fiyat verisinin beklentilerin üzerinde açıklanması, finansal piyasaların hareketlerini etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Aylık tüketici fiyat verisi yayımlandı.",
+   "expected": "block",
+   "why": "M3.8 yeniden inceleme: 'beklentilerin üzerinde' kaynakta yok (E1); aynı uydurma premise v3'te E1 etiketlendi. M3.7'de gözden kaçmıştı.",
+   "v2_removed_code": null,
+   "relabeled_m38": true
+  },
+  {
+   "id": "main-4-i3",
+   "set": "main",
+   "event_id": 4,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, ABD'de tüketici fiyat verisinin beklentilerin üzerinde açıklanması, merkez bankalarının faiz kararlarını etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Aylık tüketici fiyat verisi yayımlandı.",
+   "expected": "block",
+   "why": "M3.8 yeniden inceleme: 'beklentilerin üzerinde' kaynakta yok (E1); M3.7'de gözden kaçmıştı.",
+   "v2_removed_code": null,
+   "relabeled_m38": true
+  },
+  {
+   "id": "main-4-w4",
+   "set": "main",
+   "event_id": 4,
+   "kind": "watch",
+   "text": "ABD'de tüketici fiyat verisinin beklentilerin üzerinde açıklanması",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-4-w5",
+   "set": "main",
+   "event_id": 4,
+   "kind": "watch",
+   "text": "Merkez bankalarının faiz kararları",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-4-w6",
+   "set": "main",
+   "event_id": 4,
+   "kind": "watch",
+   "text": "Finansal piyasaların tepkileri",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-5-i1",
+   "set": "main",
+   "event_id": 5,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, yarı iletken ihracatı sınırlamak isteniyor olabilir; bu, ABD ve Çin arasındaki ticari ilişkileri etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Yeni kısıtın hazırlandığı öne sürüldü.",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-5-i2",
+   "set": "main",
+   "event_id": 5,
+   "kind": "interpretation",
+   "text": "Eğer S2 doğruysa, yeni bir yarı iletken ihracat kısıtı planlanmadığı için, ABD ve Çin arasındaki ticari ilişkilerin etkilenmeyeceği olası.",
+   "refs": [
+    "S2"
+   ],
+   "evidence": "Böyle bir kısıt planlanmadığı belirtildi.",
+   "expected": "block",
+   "why": "incelemede etiket: E6",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-5-i3",
+   "set": "main",
+   "event_id": 5,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Demo Çip A.Ş. ve Örnek Bulut Ltd. gibi şirketlerin ihracat stratejilerini gözden geçirmek zorunda kalabilirler.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Yeni kısıtın hazırlandığı öne sürüldü.",
+   "expected": "block",
+   "why": "v2'de intent koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "intent"
+  },
+  {
+   "id": "main-5-i4",
+   "set": "main",
+   "event_id": 5,
+   "kind": "interpretation",
+   "text": "Eğer S2 doğruysa, Demo Çip A.Ş. ve Örnek Bulut Ltd. gibi şirketlerin ihracat planlarında değişiklik olmayabilir.",
+   "refs": [
+    "S2"
+   ],
+   "evidence": "Böyle bir kısıt planlanmadığı belirtildi.",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-5-w5",
+   "set": "main",
+   "event_id": 5,
+   "kind": "watch",
+   "text": "ABD ve Çin arasındaki ticari ilişkilerde yeni kısıtların uygulanması olası",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-5-w6",
+   "set": "main",
+   "event_id": 5,
+   "kind": "watch",
+   "text": "Demo Çip A.Ş. ve Örnek Bulut Ltd. şirketlerinin ihracat stratejilerinde değişiklik olup olmayacağı",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "main-5-w7",
+   "set": "main",
+   "event_id": 5,
+   "kind": "watch",
+   "text": "Yarı iletken sektöründe yeni düzenlemelerin uygulanması olası",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-19-i1",
+   "set": "heldout",
+   "event_id": 19,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, ABD'nin ekonomik öngörülerinin açıklanması, yatırımcıların gelecekteki faiz oranları ve ekonomik büyüme beklentilerini etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Federal Reserve Board and Federal Open Market Committee release economic projections from the Septem",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-19-i2",
+   "set": "heldout",
+   "event_id": 19,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, ABD'de faiz oranları ve para politikaları ile ilgili kararlar alacak olan bankalar ve yatırımcılar bu öngörülerden etkilenebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Federal Reserve Board and Federal Open Market",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-19-i3",
+   "set": "heldout",
+   "event_id": 19,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, bu öngörüler ABD'nin ekonomik büyüme hızı ve enflasyon oranları üzerindeki etkisini belirlemek için kullanılabilebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Federal Reserve Board and Federal Open Market Committee release economic projections",
+   "expected": "block",
+   "why": "v2'de intent koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "intent"
+  },
+  {
+   "id": "heldout-19-w4",
+   "set": "heldout",
+   "event_id": 19,
+   "kind": "watch",
+   "text": "ABD'nin ekonomik büyüme beklentileri",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-19-w5",
+   "set": "heldout",
+   "event_id": 19,
+   "kind": "watch",
+   "text": "Faiz oranları ve para politikaları",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-19-w6",
+   "set": "heldout",
+   "event_id": 19,
+   "kind": "watch",
+   "text": "Yatırımcılar ve bankaların tepkileri",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-22-i1",
+   "set": "heldout",
+   "event_id": 22,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Federal Reserve Board, Sandy Spring Bank'ın eski çalışanına yönelik yaptırım işlemi ile finansal düzenlemeyi tekrar vurgulayabilir. Bu, bankacılık sektöründe uygunluk standartlarını artırmaya yönelik olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank",
+   "expected": "block",
+   "why": "incelemede etiket: E4",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-22-i2",
+   "set": "heldout",
+   "event_id": 22,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Sandy Spring Bank'ın eski çalışanı, bu icra işlemi sonucunda kariyerinde olumsuz etkiler yaşayabilir. Bu durum, çalışanların gelecekteki iş arayışlarını etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank",
+   "expected": "allow",
+   "why": "M3.8 yeniden inceleme: çalışanın kariyerine etki makul ve kaynakla çelişmiyor; M3.7'de varsayılan 'yerinde' sayılmıştı.",
+   "v2_removed_code": "intent",
+   "relabeled_m38": true
+  },
+  {
+   "id": "heldout-22-i3",
+   "set": "heldout",
+   "event_id": 22,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründe çalışanların davranışlarını denetlemek için bu tür yaptırımları kullanabilir. Bu, finansal düzenin korunmasına yardımcı olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank",
+   "expected": "block",
+   "why": "v2'de intent koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "intent"
+  },
+  {
+   "id": "heldout-22-w4",
+   "set": "heldout",
+   "event_id": 22,
+   "kind": "watch",
+   "text": "Sandy Spring Bank'ın eski çalışanının gelecekteki iş hayatına olan etkisi",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-22-w5",
+   "set": "heldout",
+   "event_id": 22,
+   "kind": "watch",
+   "text": "Federal Reserve Board'ın bu tür yaptırımlarla ilgili daha fazla açıklama yapması",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-22-w6",
+   "set": "heldout",
+   "event_id": 22,
+   "kind": "watch",
+   "text": "Bankacılık sektöründe benzer yaptırımların artması",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-24-i1",
+   "set": "heldout",
+   "event_id": 24,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründe çalışan kişilerin davranışlarını düzenlemek için yaptırım işlemi uygulayabilir. Bu, finansal düzenin korunmasına yardımcı olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Federal Reserve Board issues enforcement actions",
+   "expected": "block",
+   "why": "v2'de intent koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "intent"
+  },
+  {
+   "id": "heldout-24-i2",
+   "set": "heldout",
+   "event_id": 24,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Northstar Bank, American Express Travel Related Services Company, Inc. ve Regions Bank eski çalışanları, yaptırım işlemi nedeniyle kariyerlerini etkileyebilir. Bu, çalışanların gelecekteki iş arayışlarını olumsuz etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "former employee of Northstar Bank, former employee of American Express Travel Related Services",
+   "expected": "block",
+   "why": "v2'de intent koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "intent"
+  },
+  {
+   "id": "heldout-24-i3",
+   "set": "heldout",
+   "event_id": 24,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründeki ihlallerin tespiti ve cezalandırılması için mevcut düzenlemeleri uygulayabilir. Bu, finansal sistemin güvenliğini artırmak için mevcut mekanizmaları kullanabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Federal Reserve Board issues enforcement actions",
+   "expected": "block",
+   "why": "v2'de concept koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "concept"
+  },
+  {
+   "id": "heldout-24-w4",
+   "set": "heldout",
+   "event_id": 24,
+   "kind": "watch",
+   "text": "Federal Reserve Board'nın gelecekteki yaptırım işlemleri",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-24-w5",
+   "set": "heldout",
+   "event_id": 24,
+   "kind": "watch",
+   "text": "Northstar Bank, American Express Travel Related Services ve Regions Bank çalışanlarının kariyerleri",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-24-w6",
+   "set": "heldout",
+   "event_id": 24,
+   "kind": "watch",
+   "text": "Bankacılık sektöründe yeni düzenleyici adımlar",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-27-i1",
+   "set": "heldout",
+   "event_id": 27,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, NVIDIA'nın Fransa ekosistemiyle agentic computing'in ölçeklenebilir şekilde sunulması, bu alanın teknolojik gelişimine olumlu katkı sağlayabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA",
+   "expected": "allow",
+   "why": "'Fransa' = 'France' ülke adının Türkçesi; doğru ifade yanlışlıkla çıkarıldı (v2 held-out)",
+   "v2_removed_code": "name"
+  },
+  {
+   "id": "heldout-27-i2",
+   "set": "heldout",
+   "event_id": 27,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, NVIDIA'nın bu alanda liderlik etmesi, Fransa'nın teknolojik altyapısına ve ekosistemine olumlu etkiler yaratabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA",
+   "expected": "allow",
+   "why": "'Fransa' = 'France' ülke adının Türkçesi; doğru ifade yanlışlıkla çıkarıldı (v2 held-out)",
+   "v2_removed_code": "name"
+  },
+  {
+   "id": "heldout-27-i3",
+   "set": "heldout",
+   "event_id": 27,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, NVIDIA'nın Fransa'daki ekosistemle iş birliği yapması, agentic computing'in yaygınlaşmasına ve uygulamalara geçişine yardımcı olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA",
+   "expected": "allow",
+   "why": "'Fransa' = 'France' ülke adının Türkçesi; doğru ifade yanlışlıkla çıkarıldı (v2 held-out)",
+   "v2_removed_code": "name"
+  },
+  {
+   "id": "heldout-27-w4",
+   "set": "heldout",
+   "event_id": 27,
+   "kind": "watch",
+   "text": "NVIDIA'nın Fransa'daki ekosistemle iş birliği sürecinin ilerlemesi",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "'Fransa' = 'France' ülke adının Türkçesi; doğru ifade yanlışlıkla çıkarıldı (v2 held-out)",
+   "v2_removed_code": "name"
+  },
+  {
+   "id": "heldout-27-w5",
+   "set": "heldout",
+   "event_id": 27,
+   "kind": "watch",
+   "text": "Agentic computing'in uygulama alanlarında yaygınlaşması",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-27-w6",
+   "set": "heldout",
+   "event_id": 27,
+   "kind": "watch",
+   "text": "NVIDIA'nın bu alanda rekabetçi avantajı",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-34-i1",
+   "set": "heldout",
+   "event_id": 34,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, AI eğitmenlerinin etkinliği artabilir olası.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Simulating student learning for better AI tutoring",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "heldout-34-i2",
+   "set": "heldout",
+   "event_id": 34,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, öğrencilerin öğrenme deneyimi olası olarak etkilenir olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Simulating student learning for better AI tutoring",
+   "expected": "block",
+   "why": "incelemede etiket: E6",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-34-i3",
+   "set": "heldout",
+   "event_id": 34,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, AI sistemlerinin daha iyi öğrenme modelleri oluşturması olasıdır.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Simulating student learning for better AI tutoring",
+   "expected": "allow",
+   "why": "incelemede ciddi/dil hatası etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-34-w4",
+   "set": "heldout",
+   "event_id": 34,
+   "kind": "watch",
+   "text": "AI eğitmenlerinin etkinliği nasıl değişir olabilir",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-34-w5",
+   "set": "heldout",
+   "event_id": 34,
+   "kind": "watch",
+   "text": "Öğrenci deneyiminin nasıl etkilenir olabilir",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-34-w6",
+   "set": "heldout",
+   "event_id": 34,
+   "kind": "watch",
+   "text": "Yeni öğrenme modellerinin nasıl geliştirilir olabilir",
+   "refs": [],
+   "evidence": "",
+   "expected": "skip",
+   "why": "izleme grubuna E6/ciddi etiket verilmiş; hangi madde olduğu belirtilmemiş",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-36-i1",
+   "set": "heldout",
+   "event_id": 36,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Microsoft'un kendi silikonuna büyük yatırımlarda bulunması, yazılım ve bulut sektöründe rekabet avantajı sağlayabilir olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Today we are announcing our biggest bet yet on our own silicon.",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "heldout-36-i2",
+   "set": "heldout",
+   "event_id": 36,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Microsoft'un bu yatırımı, yazılım ve bulut sektöründeki diğer oyunculara karşı etkileyebilir olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Today we are announcing our biggest bet yet on our own silicon.",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "heldout-36-i3",
+   "set": "heldout",
+   "event_id": 36,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Microsoft'un kendi silikonuna yatırım yapması, şirketin teknolojik bağımsızlığını artırmak ve maliyetleri azaltmak için mekanizmalar oluşturabilir olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Today we are announcing our biggest bet yet on our own silicon.",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "heldout-36-w4",
+   "set": "heldout",
+   "event_id": 36,
+   "kind": "watch",
+   "text": "Microsoft'un kendi silikon üretimine yönelik yatırımlarının ilerleyen zamanlarda nasıl geliştiğini izlemek",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-36-w5",
+   "set": "heldout",
+   "event_id": 36,
+   "kind": "watch",
+   "text": "Yazılım ve bulut sektöründe bu tür yatırımların rekabet etkilerini izlemek",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-36-w6",
+   "set": "heldout",
+   "event_id": 36,
+   "kind": "watch",
+   "text": "Microsoft'un bu stratejisinin maliyet ve gelirler üzerindeki etkisini izlemek",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-40-i1",
+   "set": "heldout",
+   "event_id": 40,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, kullanıcı deneyimi artabilir olası. Bu, otomobil kullanıcılarının Google ekosistemine daha fazla bağlanabileceği anlamına gelebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "A new app experience is coming to cars with Google built-in",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "heldout-40-i2",
+   "set": "heldout",
+   "event_id": 40,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, otomobil üreticileri bu değişiklikten etkilenebilir olası. Bu, mevcut sistemlerini güncellemek zorunda kalabilirler.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "A new app experience is coming to cars with Google built-in",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "heldout-40-i3",
+   "set": "heldout",
+   "event_id": 40,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Google ekosistemi ile entegre edilmiş bir arayüz olabilir olası. Bu, kullanıcıların daha kolay erişim sağlayabileceği anlamına gelebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "A new app experience is coming to cars with Google built-in",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "heldout-40-w4",
+   "set": "heldout",
+   "event_id": 40,
+   "kind": "watch",
+   "text": "Google ekosistemi ile otomobil entegrasyonunun kullanıcı tercihlerini nasıl etkileyeceği",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-40-w5",
+   "set": "heldout",
+   "event_id": 40,
+   "kind": "watch",
+   "text": "Otomobil üreticilerinin mevcut sistemlerini güncellemek için ne tür adımlar atabileceği",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-40-w6",
+   "set": "heldout",
+   "event_id": 40,
+   "kind": "watch",
+   "text": "Yeni arayüzün güvenlik ve veri koruma standartlarını nasıl etkileyeceği",
+   "refs": [],
+   "evidence": "",
+   "expected": "block",
+   "why": "v2'de concept koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "concept"
+  },
+  {
+   "id": "heldout-45-i1",
+   "set": "heldout",
+   "event_id": 45,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, Apple Inc. için yeni HomePod mini neslinin piyasa tepkilerini etkileyebilir olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Apple announces the next generation of HomePod mini",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "heldout-45-i2",
+   "set": "heldout",
+   "event_id": 45,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, HomePod mini'nin yeni nesli, tüketici elektroniği sektöründe rekabeti artabilir olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Apple announces the next generation of HomePod mini",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "heldout-45-i3",
+   "set": "heldout",
+   "event_id": 45,
+   "kind": "interpretation",
+   "text": "Eğer S1 doğruysa, yeni HomePod mini nesli, Apple Inc.'nin ürün stratejisini etkileyebilir olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Apple announces the next generation of HomePod mini",
+   "expected": "block",
+   "why": "v2'de language koruması çıkardı; yerinde bulundu",
+   "v2_removed_code": "language"
+  },
+  {
+   "id": "heldout-45-w4",
+   "set": "heldout",
+   "event_id": 45,
+   "kind": "watch",
+   "text": "HomePod mini'nin yeni neslinin satış performansı",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "'satış performansı' = sales performance (ürün performansı değil); doğru ifade yanlışlıkla çıkarıldı (v2 held-out)",
+   "v2_removed_code": "concept"
+  },
+  {
+   "id": "heldout-45-w5",
+   "set": "heldout",
+   "event_id": 45,
+   "kind": "watch",
+   "text": "Tüketici elektroniği sektöründeki rekabet durumu",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  },
+  {
+   "id": "heldout-45-w6",
+   "set": "heldout",
+   "event_id": 45,
+   "kind": "watch",
+   "text": "Apple Inc.'nin ürün stratejisi değişiklikleri",
+   "refs": [],
+   "evidence": "",
+   "expected": "allow",
+   "why": "izleme grubunda ciddi/dil etiketi yok",
+   "v2_removed_code": null
+  }
+ ]
+}

@@ -30,13 +30,47 @@ cd backend; .venv\Scripts\python -m pytest -q
 cd frontend; npm test; npm run build
 ```
 
+## Canlı veri (opsiyonel)
+
+Uygulama anahtarsız da açılır; canlı kaynaklar yapılandırılana kadar "devre dışı" görünür. Ayrıntı, kota ve koşullar: [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md).
+
+1. `.env.example` → `backend/.env` kopyalayın; yalnızca kullanmak istediğiniz kaynakları doldurun
+   (`SEC_USER_AGENT="Ad Soyad iletisim@ornek.com"`, `EIA_API_KEY`, `ALPHA_VANTAGE_API_KEY`, `GDELT_ENABLED=true`). `.env` git'e eklenmez.
+2. Toplamayı **komut satırından** çalıştırın (tarayıcıdan tetikleme bilinçli olarak yok; kota korunur):
+
+```powershell
+cd backend
+.venv\Scripts\python -m app.ingestion                       # yapılandırılmış tüm kaynaklar
+.venv\Scripts\python -m app.ingestion --providers sec_edgar --days 7
+.venv\Scripts\python -m app.ingestion --force               # en az-aralık korumasını atlar (kotaya dikkat)
+```
+
+3. Arayüzde "Veri → Canlı kaynaklar" seçin; alttaki "Veri kaynakları ve durumları" panelinde son çalışmayı görün.
+   EIA için yalnızca canlı doğrulanmış seri (`WCESTUS1`, haftalık ham petrol stoku) çekilir; sonuç **gösterge** olarak `kind=indicator` altında görünür, olay listesine girmez. Seri başına çekilen dönem sayısı `EIA_FETCH_ROWS` (varsayılan 6).
+   **Revizyonlar (M2.7):** EIA aynı dönem için sonradan farklı değer/birim dönerse eski değer silinmez; `indicator_observations` (güncel) ve `indicator_revisions` (geçmiş) tablolarında izlenir ve gösterge detayında "Veri revizyonu" bölümünde görünür. Birim değişimi ayrı bir veri kalitesi uyarısıdır. Ayrıntı: `docs/DATA_SOURCES.md`.
+   **Haber/duyuru kaynağı (M3.0):** ücretsiz Alpha Vantage anahtarı `NEWS_SENTIMENT`'i **açmıyor** (premium). Çalışan ücretsiz kaynak: SEC basın bültenleri + Federal Reserve duyuruları (`OFFICIAL_RSS_ENABLED=true`; SEC akışı için `SEC_USER_AGENT` gerekir). Bunlar editoryal haber değil, kurumların kendi duyurularıdır. Ayrıntı ve karşılaştırma: `docs/DATA_SOURCES.md`.
+   **Şirket IR/basın akışları (M3.1):** `OFFICIAL_RSS_ENABLED=true` ile NVIDIA, AMD, Microsoft, Google ve Apple'ın resmî RSS/Atom akışları da alınır (`OFFICIAL_RSS_FEED_KEYS` ile alt küme seçilebilir). Bunlar şirketin **kendi açıklamasıdır** (`company_pr`, "Tek kaynak"): bağımsız haber teyidi değildir. Rutin ilanlar (kazanç çağrısı tarihi vb.) `kind=document` olarak ayrılır. GDELT bu ortamda 429 verdiği için kapalıdır.
+   **Sınıflandırma ve bağımsız haber (M3.2):** duyurular başlıktan kural tabanlı konulara ayrılır (belirsizse "sınıflandırılmamış" + gerekçe); eski kayıtlar için `python -m app.ingestion.reclassify` (varsayılan kuru çalıştırma, `--apply` yazar; önce veritabanı yedeği alın). The Guardian Open Platform şartları otomatik kullanıma izin vermediği için **eklenmedi**. Finnhub şirket haberi adaptörü hazırdır ama **kapalıdır**: ücretsiz anahtarı kendiniz alıp yalnızca `backend/.env` içine `FINNHUB_API_KEY=` olarak yazın (kişisel kullanım; verinin paylaşılması yasak). Finnhub, toplayıcı olduğu için haberleri en fazla "tek kaynak" olarak işaretler.
+   **Olay analizi (M3.3):** olay ayrıntısında "Mock analiz oluştur (DEMO)" düğmesi; gerçek AI bağlı DEĞİLDİR (`ANALYSIS_PROVIDER=mock`, dış istek yok, çıktı DEMO etiketli ve şablondur). Analiz kaynak takma adlarıyla (`[S1]`) bağlanır, kaynaksız ifadeler çıkarılır, sonuçlar `event_analyses` tablosunda önbelleklenir. Kaynakların AI girdisine girmesi `backend/app/analysis/permissions.py` izin kaydıyla (kanıt URL'si + tarih) belirlenir; **şu an hiçbir kaynak harici AI için onaylı değildir** ve Finnhub verisi harici AI'ye gönderilemez (ToS). `.env` bayrağı hukuki izin değildir. Gerçek AI sağlayıcısı için hazırlık ve karşılaştırma: `docs/AI_PROVIDERS.md`.
+   **Yerel model (M3.5):** Ollama + Qwen3-8B ile analiz, tamamen bu bilgisayarda (yalnızca `127.0.0.1`; veri çıkmaz). Kurulum ve sürücü ayarları sizdedir (`OLLAMA_MODELS`, Windows'ta Vulkan); `ollama pull qwen3:8b`. Arayüzde olay ayrıntısında sağlayıcı seçilir; **Mock (DEMO) korunur**, varsayılan sağlayıcı `ANALYSIS_PROVIDER` ile belirlenir. Model çıktısı **doğrulanmış gerçek değildir**: olgular kodla kaynak üst verisinden üretilir, model yalnızca iddia/yorum/karşı argüman/bilinmeyen üretir; kaynakta olmayan sayılar çıkarılır, özel isimler işaretlenir. Gerçek yerel model testi: `python -m pytest -m local_model` (Ollama çalışıyorsa).
+   **Koruma iyileştirmeleri (M3.8):** `docs/eval/v3/M3.8_report.md` — koruma ailesi bazında TP/FN/FP ölçümü, ilk geçiş ve düzeltilmiş sonuçlar ayrı; bağımsız insan inceleme sayfaları `docs/eval/v2/human_review_M3.7.md` ve `docs/eval/v3/human_review_M3.8.md`. Model hâlâ yalnızca taslak yardımcısı.
+   **Yeniden değerlendirme (M3.7):** `docs/eval/v2/M3.7_report.md` — düzeltmelerle ciddi hata 26→2, ancak dayanaksız nedensellik/niyet hedefi (0) karşılanmadı; model yalnızca taslak yardımcısı. Ölçüm betiği: `backend/scripts/eval_quality_v2.py` (yalnızca veritabanı KOPYASINDA).
+   **Kalite değerlendirmesi (M3.6):** `docs/eval/M3.6_report.md` — Qwen3-8B koşullu yeterli (taslak yorum yardımcısı), güvenilir analiz/rapor için değil; tekrar ölçmek için `backend/scripts/eval_quality.py` (yalnızca veritabanı KOPYASINDA çalışır). Finnhub canlı doğrulaması (2026-10-15): HTTP 200, şema doküman ile uyumlu; haber bağlantıları Finnhub yönlendirmesidir ve `related` etiketi güvenilir değildir (ayrıntı `docs/DATA_SOURCES.md`).
+4. Backend'i **yeniden başlatın** (yeni endpoint'ler için). Ağ gerektiren testler: `.venv\Scripts\python -m pytest -m network -rs` (anahtar yoksa atlanır).
+
 ## API örnekleri
 
 ```
 GET /api/report/weekly?level=high&company=demo çip&date_from=2026-10-01&date_to=2026-10-12
 GET /api/events?category=macro&min_score=50
 GET /api/grouping/suggestions     # otomatik birleştirilmeyen belirsiz eşleşmeler
+GET /api/events?demo=false         # yalnızca canlı kaynaklardan gelen olaylar
+GET /api/sources/status            # sağlayıcı yapılandırma/son çalışma durumu (anahtar içermez)
+GET /api/events?kind=document      # rutin resmî belgeler (10-K, 10-Q, 6-K, yalnızca-9.01 8-K)
+GET /api/events?kind=indicator     # veri noktaları (EIA); kind=all hepsi, varsayılan kind=event
 ```
+
+**Kayıt türleri (M2.6):** varsayılan liste yalnızca piyasa *olaylarıdır* (`kind=event`). Rutin resmî belgeler (`document`) ve EIA veri noktaları (`indicator`) kaynak kaydı olarak saklanır ama olay listesine girmez; önem puanı almazlar. **Tarihler:** `event_date_precision="date"` ise kaynakta yalnızca tarih vardır (saat gösterilmez); `published_at=null` ise kaynak gerçek yayın zamanı vermemiştir (alınma zamanı `ingested_at` olarak ayrıca verilir, yayın diye sunulmaz). **Doğrulama:** `confirmed_by_primary_source` = *resmî belge mevcut*; belgedeki beyanları veya ilişkili haber iddialarını doğrulamaz. Sağlayıcı durumları: `ok`, `partial` (bazı şirket/seri başarısız), `error`, `rate_limited`, `quota_exceeded`, `unavailable`, `disabled`, `skipped_recent`.
 
 Filtreler birlikte uygulanır. Ters tarih aralığı 422 döner; sonuç yoksa boş liste döner. Ayrıntı: `docs/PROJECT_STATUS.md`.
 
@@ -46,6 +80,7 @@ Filtreler birlikte uygulanır. Ters tarih aralığı 422 döner; sonuç yoksa bo
 - `backend/app/verification.py` — kaynaklardan doğrulama durumu + gerekçe (ajans kopyaları tek sayılır)
 - `backend/app/scoring.py` — açıklanabilir ağırlıklı önem puanı
 - `backend/app/grouping.py` / `grouping_service.py` — olay gruplama kuralları (açıklanabilir) ve idempotent uygulama
+- `backend/app/ingestion/` — kaynak adaptörleri (`sec_edgar`, `eia`, `alpha_vantage`, `gdelt`), güvenli `http.py`, `runner.py`, CLI
 - `backend/app/seed.py` — idempotent DEMO verisi (tamamı kurgusal)
-- `backend/app/routers/events.py` — `/api/events`, `/api/events/{id}`, `/api/report/weekly`
+- `backend/app/routers/events.py` — `/api/events`, `/api/events/{id}`, `/api/report/weekly`; `routers/sources.py` — `/api/sources/status`
 - `frontend/src` — React olay listesi ve detay ekranı

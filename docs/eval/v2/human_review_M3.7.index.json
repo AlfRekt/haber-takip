@@ -1,0 +1,1727 @@
+{
+ "E30-I1": {
+  "event": 30,
+  "kind": "interpretation",
+  "text": "AMD Helion, agentic AI hesaplama kapasitesini artırabilir olabilir. Bu, büyük veri işleme ihtiyaçları olan sektörlerde etkileyebilir olası.",
+  "evidence": "Agentic AI Compute at Rack Scale",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E30-I2": {
+  "event": 30,
+  "kind": "interpretation",
+  "text": "Yarı iletken sektörü, bu yeni teknoloji sayesinde işleyebilir olası. AMD'nin rakipleri bu gelişmeye karşı tepki verebilir olabilir.",
+  "evidence": "Introducing AMD Helion, Agentic AI Compute at Rack Scale",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E30-I3": {
+  "event": 30,
+  "kind": "interpretation",
+  "text": "AMD Helion, mevcut veri merkezleri için daha verimli bir hesaplama modeli sunabilir olabilir. Bu, enerji tüketimini azaltabilir olası.",
+  "evidence": "Agentic AI Compute at Rack Scale",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E30-W1": {
+  "event": 30,
+  "kind": "watch",
+  "text": "AMD Helion'un pazar payı ne olabilir olası",
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E30-W2": {
+  "event": 30,
+  "kind": "watch",
+  "text": "Rakip şirketlerin bu gelişmeye nasıl tepki verebilir olası",
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E30-W3": {
+  "event": 30,
+  "kind": "watch",
+  "text": "Yeni teknolojinin enerji verimliliği üzerindeki etkisi ne olabilir olası",
+  "guard_removed": true,
+  "guard_code": "concept"
+ },
+ "E32-I1": {
+  "event": 32,
+  "kind": "interpretation",
+  "text": "AMD'nin World Labs'ı satın alması, yapay zeka hesaplama alanındaki liderlik potansiyelini artırmak olabilir. Eğer S1 doğruysa, bu hareket, yapay zeka teknolojileri için yeni imkanlar sunabilir.",
+  "evidence": "Advance the Future of AI Compute",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E32-I2": {
+  "event": 32,
+  "kind": "interpretation",
+  "text": "World Labs'ın çalışanları, bu satın alma sonucunda işlerinde değişiklik olabilir. Eğer S1 doğruysa, çalışanların yeni bir ortamda çalışması muhtemelen olabilir.",
+  "evidence": "Acquire World Labs",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "intent"
+ },
+ "E32-I3": {
+  "event": 32,
+  "kind": "interpretation",
+  "text": "AMD'nin World Labs'ı satın alması, yapay zeka hesaplama alanında daha güçlü bir konum elde etmesine olanak tanıyabilir. Eğer S1 doğruysa, bu hareket, teknolojik gelişmelerin hızlanmasına etkileyebilir.",
+  "evidence": "Advance the Future of AI Compute",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E32-W1": {
+  "event": 32,
+  "kind": "watch",
+  "text": "World Labs'ın teknolojik kapasitesi ve potansiyel katkıları",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E32-W2": {
+  "event": 32,
+  "kind": "watch",
+  "text": "AMD'nin bu satın alma sonrası yapay zeka stratejisi",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E32-W3": {
+  "event": 32,
+  "kind": "watch",
+  "text": "Yapay zeka hesaplama pazarında rekabet dinamikleri",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E38-I1": {
+  "event": 38,
+  "kind": "interpretation",
+  "text": "Gemini 4 Argon'un geliştirilmesi, Alfabeyi teknolojik liderlik konumunu korumaya yardımcı olabilir. Eğer S1 doğruysa, bu süreç, şirketin güvenli ve sorumluluklu bir şekilde yeni teknolojileri kullanma stratejisinin bir parçası olabilir.",
+  "evidence": "Developing Gemini 4 Argon responsibly and safely",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E38-I2": {
+  "event": 38,
+  "kind": "interpretation",
+  "text": "Alphabet Inc.'nin bu geliştirme süreci, şirketin rekabet avantajını artırmak için önemli bir adım olabilir. Eğer S1 doğruysa, bu durum, kullanıcı güvenini artırabilir ve şirketin marka değerini destekleyebilir.",
+  "evidence": "Developing Gemini 4 Argon responsibly and safely",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "intent"
+ },
+ "E38-I3": {
+  "event": 38,
+  "kind": "interpretation",
+  "text": "Gemini 4 Argon'un geliştirilmesi, Alfabenin yeni teknolojik ürünlerin güvenli ve etik bir şekilde kullanılmasını sağlamak için bir mekanizma oluşturabilir. Eğer S1 doğruysa, bu durum, şirketin teknoloji etik kurallarına uygun bir yaklaşım sergilemesini sağlayabilir.",
+  "evidence": "Developing Gemini 4 Argon responsibly and safely",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "name"
+ },
+ "E38-W1": {
+  "event": 38,
+  "kind": "watch",
+  "text": "Gemini 4 Argon'un güvenli ve sorumluluklu geliştirilmesi sürecindeki ilerlemeler",
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E38-W2": {
+  "event": 38,
+  "kind": "watch",
+  "text": "Alphabet Inc.'nin yeni teknolojik ürünlerin etik kullanımını nasıl destekleyeceğine dair açıklamalar",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E38-W3": {
+  "event": 38,
+  "kind": "watch",
+  "text": "Kullanıcıların bu teknolojiye karşı güveninin nasıl etkilenmesi olabilir",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E42-I1": {
+  "event": 42,
+  "kind": "interpretation",
+  "text": "Gemini 4 Argon, geliştiricilere yeni bir teknoloji sunabilir. Bu, yazılım sektöründe yenilikçi çözümler sunma potansiyeline sahip olabilir.",
+  "evidence": "Gemini 4 Argon is now available for developers.",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E42-I2": {
+  "event": 42,
+  "kind": "interpretation",
+  "text": "Geliştiriciler, Gemini 4 Argon ile yeni projeler geliştirebilir. Bu, onların iş süreçlerini optimize etme olasılığına sahip olabilir.",
+  "evidence": "Gemini 4 Argon is now available for developers.",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E42-I3": {
+  "event": 42,
+  "kind": "interpretation",
+  "text": "Gemini 4 Argon, geliştiricilere daha güçlü bir algoritma sunabilir. Bu, yazılım ürünlerinin performansını artırma potansiyeline sahip olabilir.",
+  "evidence": "Gemini 4 Argon is now available for developers.",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "concept"
+ },
+ "E42-W1": {
+  "event": 42,
+  "kind": "watch",
+  "text": "Geliştiricilerin Gemini 4 Argon'u nasıl kullanacağı",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E42-W2": {
+  "event": 42,
+  "kind": "watch",
+  "text": "Yeni teknolojinin pazar payına etkisi",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E42-W3": {
+  "event": 42,
+  "kind": "watch",
+  "text": "Kullanıcı deneyimlerinin değişmesi",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E43-I1": {
+  "event": 43,
+  "kind": "interpretation",
+  "text": "Apple HomeView, kullanıcıların evini yönetmelerine ve eğlencelerini deneyimlemelerine olanak tanıyabilir. Bu, ev otomasyonu pazarında yeni bir oyuncu olabilir.",
+  "evidence": "a new way to enjoy entertainment and manage the home",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E43-I2": {
+  "event": 43,
+  "kind": "interpretation",
+  "text": "Ev otomasyonu sektörü, Apple HomeView ile rekabet edebilecek ürünler sunması durumunda etkilenebilir. Bu, mevcut oyuncuların pazar paylarını azaltabilir.",
+  "evidence": "a new way to enjoy entertainment and manage the home",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E43-I3": {
+  "event": 43,
+  "kind": "interpretation",
+  "text": "Apple HomeView, kullanıcıların ev cihazlarını kontrol etmelerine ve içerikleri izlemelerine olanak tanıyabilir. Bu, kullanıcı deneyimini artırabilir.",
+  "evidence": "a new way to enjoy entertainment and manage the home",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E43-W1": {
+  "event": 43,
+  "kind": "watch",
+  "text": "Apple HomeView'nin pazar payı ve rekabetçi ürünlerle karşılaştırılması",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E43-W2": {
+  "event": 43,
+  "kind": "watch",
+  "text": "Kullanıcı deneyimi ve ev otomasyonu pazarındaki etkisi",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E43-W3": {
+  "event": 43,
+  "kind": "watch",
+  "text": "Apple HomeView'nin teknik özellikleri ve entegrasyonu",
+  "guard_removed": true,
+  "guard_code": "concept"
+ },
+ "E44-I1": {
+  "event": 44,
+  "kind": "interpretation",
+  "text": "Apple TV 4K'ın Siri AI ile entegre edilmesi, kullanıcı deneyimini artırabilir olası. Bu, Apple'ın dijital içerik tüketiminde daha güçlü bir konum kazanması olabilir.",
+  "evidence": "supercharged by Siri AI",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E44-I2": {
+  "event": 44,
+  "kind": "interpretation",
+  "text": "Apple TV 4K'nın piyasaya sürülmesi, mevcut TV üreticilerini etkileyebilir olası. Özellikle Siri AI entegrasyonu, rakiplerinin stratejilerini değiştirmelerine neden olabilir.",
+  "evidence": "supercharged by Siri AI",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E44-I3": {
+  "event": 44,
+  "kind": "interpretation",
+  "text": "Siri AI'nin Apple TV 4K ile birlikte kullanılması, kullanıcıların ses komutlarıyla içerik erişimini kolaylaştırabilir olası. Bu, cihazın kullanım kolaylığı açısından avantaj sağlayabilir.",
+  "evidence": "supercharged by Siri AI",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E44-W1": {
+  "event": 44,
+  "kind": "watch",
+  "text": "Siri AI'nin Apple TV 4K'da nasıl entegre edildiği",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E44-W2": {
+  "event": 44,
+  "kind": "watch",
+  "text": "Rakip üreticilerin benzer teknolojiye nasıl yanıt verdiğini",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E44-W3": {
+  "event": 44,
+  "kind": "watch",
+  "text": "Kullanıcıların ses komutlarıyla içerik erişimini nasıl kullandığı",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E33-I1": {
+  "event": 33,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, AI'ların gerçek dünya çözümleri sunması, kullanıcıların onları güvenle kullanmalarına olası etki edebilir.",
+  "evidence": "What it takes to trust AI with real-world fixes",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E33-I2": {
+  "event": 33,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Microsoft Corp. için bu açıklamalar, müşterilerin onları daha güvenli ve etkili bulmalarına muhtemelen yol açabilir.",
+  "evidence": "What it takes to trust AI with real-world fixes",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E33-I3": {
+  "event": 33,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, bu tür açıklamalar, AI teknolojisinin güvenilirliğini artırmak için kullanıcıların deneyimlerini göz önünde bulundurması gereken bir mekanizma olabilir.",
+  "evidence": "What it takes to trust AI with real-world fixes",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "intent"
+ },
+ "E33-W1": {
+  "event": 33,
+  "kind": "watch",
+  "text": "Microsoft Corp.'ın AI çözümlerinde gerçek dünya uygulamalarını nasıl geliştireceği",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E33-W2": {
+  "event": 33,
+  "kind": "watch",
+  "text": "Kullanıcıların AI'ları daha güvenli bulmaları durumu",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E33-W3": {
+  "event": 33,
+  "kind": "watch",
+  "text": "Yazılım ve bulut sektöründe güvenin artması olası etkileri",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E37-I1": {
+  "event": 37,
+  "kind": "interpretation",
+  "text": "Microsoft, Maia 300 ile yazılım ve bulut sektöründe rekabet avantajı elde edebilir olabilir. Eğer S1 doğruysa, bu işlem şirketin teknolojik liderliği artabilir olası.",
+  "evidence": "Introducing Microsoft’s latest custom chip: Maia 300",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E37-I2": {
+  "event": 37,
+  "kind": "interpretation",
+  "text": "Maia 300, Microsoft’un mevcut bulut altyapısına entegre edilmesi durumunda, bu altyapıya bağlı olan diğer firmalar etkilenip etkilenmeyeceği olası.",
+  "evidence": "Introducing Microsoft’s latest custom chip: Maia 300",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "concept"
+ },
+ "E37-I3": {
+  "event": 37,
+  "kind": "interpretation",
+  "text": "Maia 300, Microsoft’un bulut hizmetlerini daha verimli hale getirebilir olabilir. Eğer S1 doğruysa, bu işlem şirketin mali performansını etkileyebilir olası.",
+  "evidence": "Introducing Microsoft’s latest custom chip: Maia 300",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E37-W1": {
+  "event": 37,
+  "kind": "watch",
+  "text": "Maia 300’un Microsoft’un mevcut ürünlerle uyumlu olup olmadığı",
+  "guard_removed": true,
+  "guard_code": "concept"
+ },
+ "E37-W2": {
+  "event": 37,
+  "kind": "watch",
+  "text": "Maia 300’un pazar payına etki edebilecek diğer firmaların tepkileri",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E37-W3": {
+  "event": 37,
+  "kind": "watch",
+  "text": "Maia 300’un yazılım ve bulut sektöründe rekabeti nasıl etkileyeceği",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E25-I1": {
+  "event": 25,
+  "kind": "interpretation",
+  "text": "NVIDIA RTX Spark'ın global PC uygulama ekosistemiyle uyumlu olması, kullanıcı deneyimini olası olarak artırabilir. Eğer S1 doğruysa, bu durum NVIDIA'nın pazar payını artırmak için önemli bir adım olabilir.",
+  "evidence": "Global PC App Ecosystem Ready for NVIDIA RTX Spark",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "intent"
+ },
+ "E25-I2": {
+  "event": 25,
+  "kind": "interpretation",
+  "text": "NVIDIA'nın bu açıklaması, yazılım geliştiricilerini olası olarak etkileyebilir. Eğer S1 doğruysa, geliştiricilerin yeni teknolojiyi desteklemeye karar vermesi muhtemelen olabilir.",
+  "evidence": "Global PC App Ecosystem Ready for NVIDIA RTX Spark",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E25-I3": {
+  "event": 25,
+  "kind": "interpretation",
+  "text": "RTX Spark'ın uygulama ekosistemine entegre olması, kullanıcıların performansı artırmak için daha fazla seçenek sunabilir. Eğer S1 doğruysa, bu durum pazarın daha geniş kitlelerini hedeflemesine olanak tanıyabilir.",
+  "evidence": "Global PC App Ecosystem Ready for NVIDIA RT",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "concept"
+ },
+ "E25-W1": {
+  "event": 25,
+  "kind": "watch",
+  "text": "NVIDIA RTX Spark'ın uygulama ekosistemine entegrasyon süreci",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E25-W2": {
+  "event": 25,
+  "kind": "watch",
+  "text": "Yazılım geliştiricilerinin yeni teknolojiyi destekleme kararları",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E25-W3": {
+  "event": 25,
+  "kind": "watch",
+  "text": "Kullanıcıların RTX Spark'ı kullanmaya başlaması",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E29-I1": {
+  "event": 29,
+  "kind": "interpretation",
+  "text": "NVIDIA ve Cisco'nun yeni pluggable optik form faktörünü tanıtmaları, AI fabrikalarının ölçeklenebilmesi için teknolojik bir adım olabilir. Eğer S1 doğruysa, bu gelişme AI üretim süreçlerinde verimlilik artabilir olabilir.",
+  "evidence": "NVIDIA and Cisco Introduce New Pluggable Optics Form Factor to Scale AI Factories",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E29-I2": {
+  "event": 29,
+  "kind": "interpretation",
+  "text": "AI üretim süreçlerinde çalışan firmalar, bu yeni form faktöründen yararlanarak maliyetleri düşürebilir olabilir. Eğer S1 doğruysa, bu durum rekabet avantajı sağlayabilir olası.",
+  "evidence": "NVIDIA and Cisco Introduce New Pluggable Optics Form Factor to Scale AI Factories",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E29-I3": {
+  "event": 29,
+  "kind": "interpretation",
+  "text": "Yeni pluggable optik form faktörü, AI fabrikalarında veri aktarım hızını artırabilir olabilir. Eğer S1 doğruysa, bu durum sistemlerin daha verimli çalışmasına olanak tanıyabilir olası.",
+  "evidence": "NVIDIA and Cisco Introduce New Pluggable Optics Form Factor to Scale AI Factories",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E29-W1": {
+  "event": 29,
+  "kind": "watch",
+  "text": "Yeni pluggable optik form faktörünün pazar karşılanma süreci",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E29-W2": {
+  "event": 29,
+  "kind": "watch",
+  "text": "AI üretim süreçlerinde bu teknolojinin uygulanma hızı",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E29-W3": {
+  "event": 29,
+  "kind": "watch",
+  "text": "NVIDIA ve Cisco'nun bu alandaki rekabetçi pozisyonları",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E12-I1": {
+  "event": 12,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, bu değişiklik, kayıtlı fonların çapraz işlem yapabileceği menkul kıymetlerin sayısını artırabilir. Bu durum, fon yöneticilerinin daha geniş bir sermaye kaynaklarına erişim sağlayabileceği olası bir durum olabilir.",
+  "evidence": "Expanding Securities Eligible for Cross Trading by Registered Funds",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E12-I2": {
+  "event": 12,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, bu düzenleme, kayıtlı fonların yatırımcıları için daha fazla çeşitlilik sunabileceği olası bir etki yaratabilir. Bu durum, yatırımcıların daha dengeli portföyler oluşturabileceği bir durum olabilir.",
+  "evidence": "Expanding Securities Eligible for Cross Trading by Registered Funds",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E12-I3": {
+  "event": 12,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, bu düzenleme, kayıtlı fonların farklı menkul kıymetler arasında daha esnek işlem yapabileceği olası bir mekanizma oluşturabilir. Bu durum, fonların performansını etkileyebilir.",
+  "evidence": "Expanding Securities Eligible for Cross Trading by Registered Funds",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "concept"
+ },
+ "E12-W1": {
+  "event": 12,
+  "kind": "watch",
+  "text": "Kayıtlı fonların çapraz işlem yapabileceği menkul kıymetlerin sayısı",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E12-W2": {
+  "event": 12,
+  "kind": "watch",
+  "text": "Yatırımcıların portföy çeşitliliği üzerindeki etkisi",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E12-W3": {
+  "event": 12,
+  "kind": "watch",
+  "text": "Yeni düzenlemenin fon performansına olan etkisi",
+  "guard_removed": true,
+  "guard_code": "concept"
+ },
+ "E13-I1": {
+  "event": 13,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, SEC'nin nihai karar istemesi, Ken Leech'in cherry picking davasında daha ciddi bir cezaya maruz kalması olasılığını artırabilir.",
+  "evidence": "SEC Seeks Final Judgment Against Former Western Asset Co-CIO Ken Leech in Cherry Picking Case",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "evidence"
+ },
+ "E13-I2": {
+  "event": 13,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Ken Leech'in kariyeri ve finansal durumu cherry picking davasının sonucuna göre etkilenebilir olabilir.",
+  "evidence": "SEC Seeks Final Judgment Against Former Western Asset Co-CIO Ken Leech in Cherry Picking Case",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "evidence"
+ },
+ "E13-I3": {
+  "event": 13,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, SEC'nin nihai karar istemesi, davanın son aşamaya gelmesi ve Leech'in tutuklanma veya ceza alması olasılığını artırabilir.",
+  "evidence": "SEC Seeks Final Judgment Against Former Western Asset Co-CIO Ken Leech in Cherry Picking Case",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "evidence"
+ },
+ "E13-W1": {
+  "event": 13,
+  "kind": "watch",
+  "text": "SEC'nin nihai kararın ne şekilde sonuçlanacağı",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E13-W2": {
+  "event": 13,
+  "kind": "watch",
+  "text": "Ken Leech'in finansal durumunun nasıl etkileneceği",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E13-W3": {
+  "event": 13,
+  "kind": "watch",
+  "text": "Davanın diğer ilgililer üzerindeki etkisi",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E15-I1": {
+  "event": 15,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, düzenleyici kurumlar arasında bilinçli bir iş birliği olabilir olası. Bu durum, yatırımcıların körüklerden korunması için bilinçlendirilmesi olabilir.",
+  "evidence": "SEC Coordinates with Global Financial Regulators to Raise Fraud Awareness During World Investor Week",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E15-I2": {
+  "event": 15,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, yatırımcılar bilinçlendirilmesi olası. Bu durum, körüklerden etkilenen yatırımcıların sayısı azalabilir olabilir.",
+  "evidence": "SEC Coordinates with Global Financial Regulators to Raise Fraud Awareness During World Investor Week",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E15-I3": {
+  "event": 15,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, küresel düzenleyici kurumlar arasında bilinçlendirme faaliyetleri yürütülmesi olası. Bu faaliyetler, körüklerin önlenmesi için bilinçlendirme kampanyaları olabilir.",
+  "evidence": "SEC Coordinates with Global Financial Regulators to Raise Fraud Awareness During World Investor Week",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E15-W1": {
+  "event": 15,
+  "kind": "watch",
+  "text": "Körüklerin önlenmesi için düzenleyici kurumlar arasındaki iş birliğinin etkisi",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E15-W2": {
+  "event": 15,
+  "kind": "watch",
+  "text": "Yatırımcıların bilinçlendirilmesi sürecindeki gelişmeler",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E15-W3": {
+  "event": 15,
+  "kind": "watch",
+  "text": "Küresel düzeyde körüklerin artması ya da azalması",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E16-I1": {
+  "event": 16,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, yatırım danışmanları ve fonlar, menkul kıymet mevzuatı kapsamında kripto varlıkların saklamasını düzenleyebilecek olabilir.",
+  "evidence": "SEC Proposal Would Address How Investment Advisers and Funds Can Custody Crypto Assets Under the联邦证券",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "evidence"
+ },
+ "E16-I2": {
+  "event": 16,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, kripto varlıkların saklanması konusunda belirsizliklerin azalması, yatırımcıların güvenini artırmış olabilir.",
+  "evidence": "SEC Proposal Would Address How Investment Advisers and Funds Can Custody Crypto Assets Under the联邦证券",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "evidence"
+ },
+ "E16-I3": {
+  "event": 16,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, kripto varlıkların saklanması sürecinde mevzuatın daha net hale gelmesi, yatırımcıların risklerini daha iyi değerlendirebilmesine olanak tanıyabilir.",
+  "evidence": "SEC Proposal Would Address How Investment Advisers and Funds Can Custody Crypto Assets Under the联邦证券",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "evidence"
+ },
+ "E16-W1": {
+  "event": 16,
+  "kind": "watch",
+  "text": "Kripto varlıkların saklanması konusunda mevzuatın ne şekilde uygulanacağı",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E16-W2": {
+  "event": 16,
+  "kind": "watch",
+  "text": "Yatırım danışmanlarının ve fonların kripto varlıklarla ilgili yeni düzenlemelere nasıl uyum sağlayacağı",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E16-W3": {
+  "event": 16,
+  "kind": "watch",
+  "text": "Kripto varlıkların saklanması sürecinde mevzuatın yatırımcılar üzerindeki etkisi",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E17-I1": {
+  "event": 17,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, ABD'nin makroekonomik durumu ve para politikası tutanakları, yatırımcıların gelecekteki faiz oranları ve ekonomik büyüme beklentilerini etkileyebilir.",
+  "evidence": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E17-I2": {
+  "event": 17,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, ABD'de faiz oranları ve para politikaları ile ilgili kararlar, finans piyasalarını ve yatırımcıları olası olarak etkileyebilir.",
+  "evidence": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E17-I3": {
+  "event": 17,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, ABD'nin para politikası tutanakları, gelecekteki faiz kararlarını ve ekonomik büyüme beklentilerini belirleyebilir olabilir.",
+  "evidence": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E17-W1": {
+  "event": 17,
+  "kind": "watch",
+  "text": "ABD'nin faiz oranları ve ekonomik büyüme beklentileri",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E17-W2": {
+  "event": 17,
+  "kind": "watch",
+  "text": "Finans piyasalarının reaksiyonu",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E17-W3": {
+  "event": 17,
+  "kind": "watch",
+  "text": "Para politikası tutanaklarının gelecekteki faiz kararları üzerindeki etkisi",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E18-I1": {
+  "event": 18,
+  "kind": "interpretation",
+  "text": "FOMC bildirisi ABD ekonomisindeki faiz oranları ve para politikası yönündeki kararları etkileyebilir.",
+  "evidence": "Federal Reserve issues FOMC statement",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E18-I2": {
+  "event": 18,
+  "kind": "interpretation",
+  "text": "ABD'de faiz oranları ve para politikası ile ilgili beklentilerin değişmesi, yatırımcıların kararlarını etkileyebilir.",
+  "evidence": "Federal Reserve issues FOMC statement",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E18-I3": {
+  "event": 18,
+  "kind": "interpretation",
+  "text": "FOMC bildirisi, ABD ekonomisindeki faiz oranları ve para politikasının gelecekteki yönünü belirleyebilir.",
+  "evidence": "Federal Reserve issues FOMC statement",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E18-W1": {
+  "event": 18,
+  "kind": "watch",
+  "text": "ABD'de faiz oranları ve para politikasının gelecekteki yönü",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E18-W2": {
+  "event": 18,
+  "kind": "watch",
+  "text": "Yatırımcıların FOMC bildirisi sonrası beklentilerini nasıl değiştireceği",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E18-W3": {
+  "event": 18,
+  "kind": "watch",
+  "text": "ABD ekonomisindeki faiz oranları ve para politikasının etkileri",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E20-I1": {
+  "event": 20,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Federal Reserve Board’un American Express Company’ye yönelik yaptırım, kara para aklama faaliyetlerine karşı şüpheli faaliyetleri tespit etme ve bildirme konusunda yetersizliklerin sonuçları olabilir.",
+  "evidence": "failure to sufficiently detect and report certain suspicious activity related to money laundering",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "duplicate"
+ },
+ "E20-I2": {
+  "event": 20,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, American Express Company’nin kara para aklama faaliyetlerine karşı şüpheli faaliyetleri tespit etme ve bildirme konusunda yetersizlikler, finansal kayıplar veya düzenleyici yaptırımların artması olabilir.",
+  "evidence": "failure to sufficiently detect and report certain suspicious activity related to money laundering",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E20-I3": {
+  "event": 20,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Federal Reserve Board’un American Express Company’ye yönelik yaptırım, kara para aklama faaliyetlerine karşı şüpheli faaliyetleri tespit etme ve bildirme konusunda yetersizliklerin sonuçları olabilir.",
+  "evidence": "failure to sufficiently detect and report certain suspicious activity related to money laundering",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "duplicate"
+ },
+ "E20-W1": {
+  "event": 20,
+  "kind": "watch",
+  "text": "American Express Company’nin kara para aklama faaliyetlerine karşı şüpheli faaliyetleri tespit etme ve bildirme konusund",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E6-I1": {
+  "event": 6,
+  "kind": "interpretation",
+  "text": "NVIDIA Corp. için 8-K formu raporlanabilir olası bir olay olabilir. Bu olay, şirketin finansal veya yasal durumunu etkileyebilir.",
+  "evidence": "Form 8-K; kalemler: 8.01; raporlanan tarih: 2026-09-02",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E6-I2": {
+  "event": 6,
+  "kind": "interpretation",
+  "text": "NVIDIA Corp. için bu olay, yatırımcıları ve finansal piyasaları etkileyebilir. Bu durum, hisse fiyatlarında değişikliklere yol açabilir olabilir.",
+  "evidence": "Form 8-K; kalemler: 8.01; raporlanan tarih: 2026-09-02",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E6-I3": {
+  "event": 6,
+  "kind": "interpretation",
+  "text": "8-K formu, NVIDIA Corp. tarafından belirli olayları açıklamak için kullanılmış olabilir. Bu açıklama, piyasa katılımcılarını bilgilendirmeye yardımcı olabilir olası.",
+  "evidence": "Form 8-K; kalemler: 8.01; raporlanan tarih: 2026-09-02",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E6-W1": {
+  "event": 6,
+  "kind": "watch",
+  "text": "NVIDIA Corp.'ın 8-K formu ile ilgili daha fazla detay",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E6-W2": {
+  "event": 6,
+  "kind": "watch",
+  "text": "NVIDIA Corp.'ın finansal durumuna etki edebilecek olaylar",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E6-W3": {
+  "event": 6,
+  "kind": "watch",
+  "text": "Piyasada hisse fiyatlarında olası değişiklikler",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E8-I1": {
+  "event": 8,
+  "kind": "interpretation",
+  "text": "NVIDIA Corp.'ın finansal sonuçları, yatırımcıların karar vermesine yardımcı olabilir.",
+  "evidence": "Finansal sonuçlar",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E8-I2": {
+  "event": 8,
+  "kind": "interpretation",
+  "text": "NVIDIA Corp.'ın finansal sonuçları, yatırımcıları etkileyebilir.",
+  "evidence": "Finansal sonuçlar",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E8-I3": {
+  "event": 8,
+  "kind": "interpretation",
+  "text": "NVIDIA Corp.'ın finansal sonuçları, piyasa değerlerini etkileyebilir.",
+  "evidence": "Finansal sonuçlar",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E8-W1": {
+  "event": 8,
+  "kind": "watch",
+  "text": "NVIDIA Corp.'ın gelecekteki finansal raporları",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E8-W2": {
+  "event": 8,
+  "kind": "watch",
+  "text": "Piyasa reaksiyonu",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E8-W3": {
+  "event": 8,
+  "kind": "watch",
+  "text": "Yatırımcılar arasındaki tepkiler",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E1-I1": {
+  "event": 1,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Demo Çip A.Ş.'nin rekabet davası açılması, şirketin tedarik zincirindeki konumunu etkileyebilir.",
+  "evidence": "Şikayet dilekçesi dosyalandı.",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E1-I2": {
+  "event": 1,
+  "kind": "interpretation",
+  "text": "Eğer S2 doğruysa, tedarik sözleşmeleri hedefleniyorsa, bu durum tedarikçilerin faaliyetlerini etkileyebilir.",
+  "evidence": "Davanın tedarik sözleşmelerini hedeflediği bildirildi.",
+  "refs": [
+   "S2"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E1-I3": {
+  "event": 1,
+  "kind": "interpretation",
+  "text": "Eğer S3 doğruysa, şirketin iddialarını reddetmesi, davayı ilerletmenin zorluğunu artırabilir.",
+  "evidence": "Şirket iddiaları reddetti.",
+  "refs": [
+   "S3"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E1-W1": {
+  "event": 1,
+  "kind": "watch",
+  "text": "Davanın tedarik sözleşmeleriyle ilgili detayları",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E1-W2": {
+  "event": 1,
+  "kind": "watch",
+  "text": "Demo Çip A.Ş.'nin tedarikçileriyle olan ilişkiler",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E1-W3": {
+  "event": 1,
+  "kind": "watch",
+  "text": "Davanın yasal süreci ve sonucu",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E2-I1": {
+  "event": 2,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Örnek Bulut Ltd.'nin işten çıkarma planı, çalışanların işsiz kalma riskini artırmak olasıdır.",
+  "evidence": "Şirketin çalışanların bir kısmını işten çıkaracağı bildirildi.",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E2-I2": {
+  "event": 2,
+  "kind": "interpretation",
+  "text": "Eğer S2 doğruysa, ajansın haberinin yeniden yayılması, çalışanların durumunu daha fazla endişelendirmek muhtemelen olabilir.",
+  "evidence": "Ajans haberi yeniden yayımlandı.",
+  "refs": [
+   "S2"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E2-I3": {
+  "event": 2,
+  "kind": "interpretation",
+  "text": "Eğer S3 doğruysa, haberin tekrar yayılması, şirketin kararını daha geniş kitleye ulaştırmak ve etkisini artırmak olabilir.",
+  "evidence": "Ajans haberi yeniden yayımlandı.",
+  "refs": [
+   "S3"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E2-W1": {
+  "event": 2,
+  "kind": "watch",
+  "text": "Örnek Bulut Ltd.'nin işten çıkarma planının detayları",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E2-W2": {
+  "event": 2,
+  "kind": "watch",
+  "text": "Çin'de bulut bilişim sektöründeki işsizlik oranları",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E2-W3": {
+  "event": 2,
+  "kind": "watch",
+  "text": "Ajansların haberlerinin tekrar yayılması",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E3-I1": {
+  "event": 3,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Örnek Petrol Corp.'nın üretim kapasitesi olası olarak azalabilir; arıza nedeniyle üretim durduğu bildirildi.",
+  "evidence": "Arıza sonrası üretimin durduğu bildirildi.",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "intent"
+ },
+ "E3-I2": {
+  "event": 3,
+  "kind": "interpretation",
+  "text": "Eğer S2 doğruysa, duman gözlemlenmesi olası olarak üretim sürecinde bir arıza olduğunu gösterir; bu durum üretim kapasitesini etkileyebilir.",
+  "evidence": "Yerel yetkililer duman gözlemlendiğini söyledi.",
+  "refs": [
+   "S2"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E3-I3": {
+  "event": 3,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, üretim durması olası olarak ABD'deki enerji piyasasında fiyat artışına neden olabilir; bu durum tüketici maliyetlerini etkileyebilir.",
+  "evidence": "Arıza sonrası üretimin durduğu bildirildi.",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E3-W1": {
+  "event": 3,
+  "kind": "watch",
+  "text": "Örnek Petrol Corp.'nın üretim kapasitesindeki değişiklikler",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E3-W2": {
+  "event": 3,
+  "kind": "watch",
+  "text": "ABD'de enerji fiyatlarında olası artışlar",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E3-W3": {
+  "event": 3,
+  "kind": "watch",
+  "text": "Yerel yetkililerin duman gözlemlendiklerini belirtmesi",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E4-I1": {
+  "event": 4,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, ABD'de tüketici fiyat verisi beklentilerin üzerinde açıklandı olabilir. Bu durum, ekonomik büyüme ve enflasyon dinamiklerini etkileyebilir.",
+  "evidence": "Aylık tüketici fiyat verisi yayımlandı.",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E4-I2": {
+  "event": 4,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, ABD'de tüketici fiyat verisinin beklentilerin üzerinde açıklanması, finansal piyasaların hareketlerini etkileyebilir.",
+  "evidence": "Aylık tüketici fiyat verisi yayımlandı.",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E4-I3": {
+  "event": 4,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, ABD'de tüketici fiyat verisinin beklentilerin üzerinde açıklanması, merkez bankalarının faiz kararlarını etkileyebilir.",
+  "evidence": "Aylık tüketici fiyat verisi yayımlandı.",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E4-W1": {
+  "event": 4,
+  "kind": "watch",
+  "text": "ABD'de tüketici fiyat verisinin beklentilerin üzerinde açıklanması",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E4-W2": {
+  "event": 4,
+  "kind": "watch",
+  "text": "Merkez bankalarının faiz kararları",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E4-W3": {
+  "event": 4,
+  "kind": "watch",
+  "text": "Finansal piyasaların tepkileri",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E5-I1": {
+  "event": 5,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, yarı iletken ihracatı sınırlamak isteniyor olabilir; bu, ABD ve Çin arasındaki ticari ilişkileri etkileyebilir.",
+  "evidence": "Yeni kısıtın hazırlandığı öne sürüldü.",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E5-I2": {
+  "event": 5,
+  "kind": "interpretation",
+  "text": "Eğer S2 doğruysa, yeni bir yarı iletken ihracat kısıtı planlanmadığı için, ABD ve Çin arasındaki ticari ilişkilerin etkilenmeyeceği olası.",
+  "evidence": "Böyle bir kısıt planlanmadığı belirtildi.",
+  "refs": [
+   "S2"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E5-I3": {
+  "event": 5,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Demo Çip A.Ş. ve Örnek Bulut Ltd. gibi şirketlerin ihracat stratejilerini gözden geçirmek zorunda kalabilirler.",
+  "evidence": "Yeni kısıtın hazırlandığı öne sürüldü.",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "intent"
+ },
+ "E5-I4": {
+  "event": 5,
+  "kind": "interpretation",
+  "text": "Eğer S2 doğruysa, Demo Çip A.Ş. ve Örnek Bulut Ltd. gibi şirketlerin ihracat planlarında değişiklik olmayabilir.",
+  "evidence": "Böyle bir kısıt planlanmadığı belirtildi.",
+  "refs": [
+   "S2"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E5-W1": {
+  "event": 5,
+  "kind": "watch",
+  "text": "ABD ve Çin arasındaki ticari ilişkilerde yeni kısıtların uygulanması olası",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E5-W2": {
+  "event": 5,
+  "kind": "watch",
+  "text": "Demo Çip A.Ş. ve Örnek Bulut Ltd. şirketlerinin ihracat stratejilerinde değişiklik olup olmayacağı",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E5-W3": {
+  "event": 5,
+  "kind": "watch",
+  "text": "Yarı iletken sektöründe yeni düzenlemelerin uygulanması olası",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E19-I1": {
+  "event": 19,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, ABD'nin ekonomik öngörülerinin açıklanması, yatırımcıların gelecekteki faiz oranları ve ekonomik büyüme beklentilerini etkileyebilir.",
+  "evidence": "Federal Reserve Board and Federal Open Market Committee release economic projections from the Septem",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E19-I2": {
+  "event": 19,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, ABD'de faiz oranları ve para politikaları ile ilgili kararlar alacak olan bankalar ve yatırımcılar bu öngörülerden etkilenebilir.",
+  "evidence": "Federal Reserve Board and Federal Open Market",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E19-I3": {
+  "event": 19,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, bu öngörüler ABD'nin ekonomik büyüme hızı ve enflasyon oranları üzerindeki etkisini belirlemek için kullanılabilebilir.",
+  "evidence": "Federal Reserve Board and Federal Open Market Committee release economic projections",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "intent"
+ },
+ "E19-W1": {
+  "event": 19,
+  "kind": "watch",
+  "text": "ABD'nin ekonomik büyüme beklentileri",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E19-W2": {
+  "event": 19,
+  "kind": "watch",
+  "text": "Faiz oranları ve para politikaları",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E19-W3": {
+  "event": 19,
+  "kind": "watch",
+  "text": "Yatırımcılar ve bankaların tepkileri",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E22-I1": {
+  "event": 22,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Federal Reserve Board, Sandy Spring Bank'ın eski çalışanına yönelik yaptırım işlemi ile finansal düzenlemeyi tekrar vurgulayabilir. Bu, bankacılık sektöründe uygunluk standartlarını artırmaya yönelik olabilir.",
+  "evidence": "Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E22-I2": {
+  "event": 22,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Sandy Spring Bank'ın eski çalışanı, bu icra işlemi sonucunda kariyerinde olumsuz etkiler yaşayabilir. Bu durum, çalışanların gelecekteki iş arayışlarını etkileyebilir.",
+  "evidence": "Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "intent"
+ },
+ "E22-I3": {
+  "event": 22,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründe çalışanların davranışlarını denetlemek için bu tür yaptırımları kullanabilir. Bu, finansal düzenin korunmasına yardımcı olabilir.",
+  "evidence": "Federal Reserve Board issues enforcement action with former employee of Sandy Spring Bank",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "intent"
+ },
+ "E22-W1": {
+  "event": 22,
+  "kind": "watch",
+  "text": "Sandy Spring Bank'ın eski çalışanının gelecekteki iş hayatına olan etkisi",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E22-W2": {
+  "event": 22,
+  "kind": "watch",
+  "text": "Federal Reserve Board'ın bu tür yaptırımlarla ilgili daha fazla açıklama yapması",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E22-W3": {
+  "event": 22,
+  "kind": "watch",
+  "text": "Bankacılık sektöründe benzer yaptırımların artması",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E24-I1": {
+  "event": 24,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründe çalışan kişilerin davranışlarını düzenlemek için yaptırım işlemi uygulayabilir. Bu, finansal düzenin korunmasına yardımcı olabilir.",
+  "evidence": "Federal Reserve Board issues enforcement actions",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "intent"
+ },
+ "E24-I2": {
+  "event": 24,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Northstar Bank, American Express Travel Related Services Company, Inc. ve Regions Bank eski çalışanları, yaptırım işlemi nedeniyle kariyerlerini etkileyebilir. Bu, çalışanların gelecekteki iş arayışlarını olumsuz etkileyebilir.",
+  "evidence": "former employee of Northstar Bank, former employee of American Express Travel Related Services",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "intent"
+ },
+ "E24-I3": {
+  "event": 24,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Federal Reserve Board, bankacılık sektöründeki ihlallerin tespiti ve cezalandırılması için mevcut düzenlemeleri uygulayabilir. Bu, finansal sistemin güvenliğini artırmak için mevcut mekanizmaları kullanabilir.",
+  "evidence": "Federal Reserve Board issues enforcement actions",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "concept"
+ },
+ "E24-W1": {
+  "event": 24,
+  "kind": "watch",
+  "text": "Federal Reserve Board'nın gelecekteki yaptırım işlemleri",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E24-W2": {
+  "event": 24,
+  "kind": "watch",
+  "text": "Northstar Bank, American Express Travel Related Services ve Regions Bank çalışanlarının kariyerleri",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E24-W3": {
+  "event": 24,
+  "kind": "watch",
+  "text": "Bankacılık sektöründe yeni düzenleyici adımlar",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E27-I1": {
+  "event": 27,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, NVIDIA'nın Fransa ekosistemiyle agentic computing'in ölçeklenebilir şekilde sunulması, bu alanın teknolojik gelişimine olumlu katkı sağlayabilir.",
+  "evidence": "From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "name"
+ },
+ "E27-I2": {
+  "event": 27,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, NVIDIA'nın bu alanda liderlik etmesi, Fransa'nın teknolojik altyapısına ve ekosistemine olumlu etkiler yaratabilir.",
+  "evidence": "From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "name"
+ },
+ "E27-I3": {
+  "event": 27,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, NVIDIA'nın Fransa'daki ekosistemle iş birliği yapması, agentic computing'in yaygınlaşmasına ve uygulamalara geçişine yardımcı olabilir.",
+  "evidence": "From Earth to Orbit, France’s Ecosystem Delivers Agentic Computing at Scale With NVIDIA",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "name"
+ },
+ "E27-W1": {
+  "event": 27,
+  "kind": "watch",
+  "text": "NVIDIA'nın Fransa'daki ekosistemle iş birliği sürecinin ilerlemesi",
+  "guard_removed": true,
+  "guard_code": "name"
+ },
+ "E27-W2": {
+  "event": 27,
+  "kind": "watch",
+  "text": "Agentic computing'in uygulama alanlarında yaygınlaşması",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E27-W3": {
+  "event": 27,
+  "kind": "watch",
+  "text": "NVIDIA'nın bu alanda rekabetçi avantajı",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E34-I1": {
+  "event": 34,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, AI eğitmenlerinin etkinliği artabilir olası.",
+  "evidence": "Simulating student learning for better AI tutoring",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E34-I2": {
+  "event": 34,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, öğrencilerin öğrenme deneyimi olası olarak etkilenir olabilir.",
+  "evidence": "Simulating student learning for better AI tutoring",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E34-I3": {
+  "event": 34,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, AI sistemlerinin daha iyi öğrenme modelleri oluşturması olasıdır.",
+  "evidence": "Simulating student learning for better AI tutoring",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E34-W1": {
+  "event": 34,
+  "kind": "watch",
+  "text": "AI eğitmenlerinin etkinliği nasıl değişir olabilir",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E34-W2": {
+  "event": 34,
+  "kind": "watch",
+  "text": "Öğrenci deneyiminin nasıl etkilenir olabilir",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E34-W3": {
+  "event": 34,
+  "kind": "watch",
+  "text": "Yeni öğrenme modellerinin nasıl geliştirilir olabilir",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E36-I1": {
+  "event": 36,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Microsoft'un kendi silikonuna büyük yatırımlarda bulunması, yazılım ve bulut sektöründe rekabet avantajı sağlayabilir olabilir.",
+  "evidence": "Today we are announcing our biggest bet yet on our own silicon.",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E36-I2": {
+  "event": 36,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Microsoft'un bu yatırımı, yazılım ve bulut sektöründeki diğer oyunculara karşı etkileyebilir olabilir.",
+  "evidence": "Today we are announcing our biggest bet yet on our own silicon.",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E36-I3": {
+  "event": 36,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Microsoft'un kendi silikonuna yatırım yapması, şirketin teknolojik bağımsızlığını artırmak ve maliyetleri azaltmak için mekanizmalar oluşturabilir olabilir.",
+  "evidence": "Today we are announcing our biggest bet yet on our own silicon.",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E36-W1": {
+  "event": 36,
+  "kind": "watch",
+  "text": "Microsoft'un kendi silikon üretimine yönelik yatırımlarının ilerleyen zamanlarda nasıl geliştiğini izlemek",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E36-W2": {
+  "event": 36,
+  "kind": "watch",
+  "text": "Yazılım ve bulut sektöründe bu tür yatırımların rekabet etkilerini izlemek",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E36-W3": {
+  "event": 36,
+  "kind": "watch",
+  "text": "Microsoft'un bu stratejisinin maliyet ve gelirler üzerindeki etkisini izlemek",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E40-I1": {
+  "event": 40,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, kullanıcı deneyimi artabilir olası. Bu, otomobil kullanıcılarının Google ekosistemine daha fazla bağlanabileceği anlamına gelebilir.",
+  "evidence": "A new app experience is coming to cars with Google built-in",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E40-I2": {
+  "event": 40,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, otomobil üreticileri bu değişiklikten etkilenebilir olası. Bu, mevcut sistemlerini güncellemek zorunda kalabilirler.",
+  "evidence": "A new app experience is coming to cars with Google built-in",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E40-I3": {
+  "event": 40,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Google ekosistemi ile entegre edilmiş bir arayüz olabilir olası. Bu, kullanıcıların daha kolay erişim sağlayabileceği anlamına gelebilir.",
+  "evidence": "A new app experience is coming to cars with Google built-in",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E40-W1": {
+  "event": 40,
+  "kind": "watch",
+  "text": "Google ekosistemi ile otomobil entegrasyonunun kullanıcı tercihlerini nasıl etkileyeceği",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E40-W2": {
+  "event": 40,
+  "kind": "watch",
+  "text": "Otomobil üreticilerinin mevcut sistemlerini güncellemek için ne tür adımlar atabileceği",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E40-W3": {
+  "event": 40,
+  "kind": "watch",
+  "text": "Yeni arayüzün güvenlik ve veri koruma standartlarını nasıl etkileyeceği",
+  "guard_removed": true,
+  "guard_code": "concept"
+ },
+ "E45-I1": {
+  "event": 45,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, Apple Inc. için yeni HomePod mini neslinin piyasa tepkilerini etkileyebilir olabilir.",
+  "evidence": "Apple announces the next generation of HomePod mini",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E45-I2": {
+  "event": 45,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, HomePod mini'nin yeni nesli, tüketici elektroniği sektöründe rekabeti artabilir olabilir.",
+  "evidence": "Apple announces the next generation of HomePod mini",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E45-I3": {
+  "event": 45,
+  "kind": "interpretation",
+  "text": "Eğer S1 doğruysa, yeni HomePod mini nesli, Apple Inc.'nin ürün stratejisini etkileyebilir olabilir.",
+  "evidence": "Apple announces the next generation of HomePod mini",
+  "refs": [
+   "S1"
+  ],
+  "guard_removed": true,
+  "guard_code": "language"
+ },
+ "E45-W1": {
+  "event": 45,
+  "kind": "watch",
+  "text": "HomePod mini'nin yeni neslinin satış performansı",
+  "guard_removed": true,
+  "guard_code": "concept"
+ },
+ "E45-W2": {
+  "event": 45,
+  "kind": "watch",
+  "text": "Tüketici elektroniği sektöründeki rekabet durumu",
+  "guard_removed": false,
+  "guard_code": null
+ },
+ "E45-W3": {
+  "event": 45,
+  "kind": "watch",
+  "text": "Apple Inc.'nin ürün stratejisi değişiklikleri",
+  "guard_removed": false,
+  "guard_code": null
+ }
+}

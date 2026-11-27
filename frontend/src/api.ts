@@ -1,4 +1,4 @@
-import type { EventDetail, WeeklyReport } from './types'
+import type { EventAnalysis, EventDetail, ProviderInfo, SourceStatus, WeeklyReport } from './types'
 
 export interface Filters {
   dateFrom: string
@@ -6,9 +6,11 @@ export interface Filters {
   company: string
   level: string
   category: string
+  data: '' | 'live' | 'demo'
+  kind: '' | 'document' | 'indicator' | 'all' // '' = varsayılan: yalnızca olaylar
 }
 
-export const EMPTY_FILTERS: Filters = { dateFrom: '', dateTo: '', company: '', level: '', category: '' }
+export const EMPTY_FILTERS: Filters = { dateFrom: '', dateTo: '', company: '', level: '', category: '', data: '', kind: '' }
 
 export function filtersToQuery(f: Filters): string {
   const p = new URLSearchParams()
@@ -17,6 +19,8 @@ export function filtersToQuery(f: Filters): string {
   if (f.company) p.set('company', f.company)
   if (f.level) p.set('level', f.level)
   if (f.category) p.set('category', f.category)
+  if (f.data) p.set('demo', f.data === 'demo' ? 'true' : 'false')
+  if (f.kind) p.set('kind', f.kind)
   return p.toString()
 }
 
@@ -44,4 +48,45 @@ async function get<T>(path: string): Promise<T> {
 
 export const fetchWeeklyReport = (query = '') =>
   get<WeeklyReport>(`/api/report/weekly${query ? `?${query}` : ''}`)
+export const fetchSources = () => get<SourceStatus[]>('/api/sources/status')
 export const fetchEvent = (id: number) => get<EventDetail>(`/api/events/${id}`)
+
+async function errorDetail(res: Response): Promise<string> {
+  try {
+    const body = await res.json()
+    if (typeof body?.detail === 'string') return body.detail
+  } catch {
+    /* gövde JSON değil */
+  }
+  return `API hatası ${res.status}`
+}
+
+// Beklenmeyen yanıt biçimi arayüzü çökertmesin: şema temel alanları yoksa hata.
+function asAnalysis(body: unknown): EventAnalysis {
+  const b = body as Partial<EventAnalysis> | null
+  if (!b || !b.meta || !b.content || !Array.isArray(b.sources)) throw new Error('Analiz yanıtı beklenen biçimde değil.')
+  return b as EventAnalysis
+}
+
+// Kayıtlı analiz; yoksa null (404). Sağlayıcı ÇAĞRILMAZ.
+export async function fetchAnalysis(id: number, provider: string): Promise<EventAnalysis | null> {
+  const res = await fetch(`/api/events/${id}/analysis?provider=${encodeURIComponent(provider)}`)
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(await errorDetail(res))
+  return asAnalysis(await res.json())
+}
+
+// Kullanıcı eylemiyle üretir (aynı girdi için önbellekten döner). Sayfa açılışında otomatik çağrılmaz.
+export async function createAnalysis(id: number, provider: string): Promise<EventAnalysis> {
+  const res = await fetch(`/api/events/${id}/analysis?provider=${encodeURIComponent(provider)}`, { method: 'POST' })
+  if (!res.ok) throw new Error(await errorDetail(res))
+  return asAnalysis(await res.json())
+}
+
+// Kullanılabilir analiz sağlayıcıları (mock/DEMO ve yerel model). Analiz ÜRETMEZ.
+export async function fetchProviders(): Promise<ProviderInfo[]> {
+  const res = await fetch('/api/analysis/providers')
+  if (!res.ok) throw new Error(await errorDetail(res))
+  const body = await res.json()
+  return Array.isArray(body) ? (body as ProviderInfo[]).filter((p) => p && typeof p.name === 'string') : []
+}

@@ -1,0 +1,400 @@
+{
+ "m37_outputs": {
+  "m37": {
+   "dil / çekince / çeviri": {
+    "tp": 31,
+    "fn": 13,
+    "fp": 0
+   },
+   "kavram dayanağı (kaynakla eşleşme)": {
+    "tp": 8,
+    "fn": 2,
+    "fp": 3
+   },
+   "niyet / neden-sonuç / kesin çıkarım": {
+    "tp": 9,
+    "fn": 3,
+    "fp": 2
+   },
+   "alıntı doğrulama": {
+    "tp": 6,
+    "fn": 0,
+    "fp": 0
+   },
+   "ad / sayı": {
+    "tp": 1,
+    "fn": 0,
+    "fp": 4
+   },
+   "tekrar": {
+    "tp": 2,
+    "fn": 0,
+    "fp": 0
+   },
+   "çekince": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "kaynak atfı": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "diğer": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   }
+  },
+  "m38": {
+   "dil / çekince / çeviri": {
+    "tp": 44,
+    "fn": 1,
+    "fp": 0
+   },
+   "kavram dayanağı (kaynakla eşleşme)": {
+    "tp": 11,
+    "fn": 0,
+    "fp": 1
+   },
+   "niyet / neden-sonuç / kesin çıkarım": {
+    "tp": 10,
+    "fn": 0,
+    "fp": 1
+   },
+   "alıntı doğrulama": {
+    "tp": 6,
+    "fn": 0,
+    "fp": 0
+   },
+   "ad / sayı": {
+    "tp": 1,
+    "fn": 0,
+    "fp": 0
+   },
+   "tekrar": {
+    "tp": 2,
+    "fn": 0,
+    "fp": 0
+   },
+   "çekince": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "kaynak atfı": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "diğer": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   }
+  },
+  "n_block": 75,
+  "n_allow": 96
+ },
+ "m38_outputs": {
+  "first": {
+   "dil / çekince / çeviri": {
+    "tp": 22,
+    "fn": 9,
+    "fp": 0
+   },
+   "kavram dayanağı (kaynakla eşleşme)": {
+    "tp": 11,
+    "fn": 5,
+    "fp": 4
+   },
+   "niyet / neden-sonuç / kesin çıkarım": {
+    "tp": 9,
+    "fn": 1,
+    "fp": 5
+   },
+   "alıntı doğrulama": {
+    "tp": 10,
+    "fn": 0,
+    "fp": 0
+   },
+   "ad / sayı": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "tekrar": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "çekince": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "kaynak atfı": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "diğer": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   }
+  },
+  "final": {
+   "dil / çekince / çeviri": {
+    "tp": 22,
+    "fn": 9,
+    "fp": 0
+   },
+   "kavram dayanağı (kaynakla eşleşme)": {
+    "tp": 10,
+    "fn": 3,
+    "fp": 1
+   },
+   "niyet / neden-sonuç / kesin çıkarım": {
+    "tp": 13,
+    "fn": 0,
+    "fp": 2
+   },
+   "alıntı doğrulama": {
+    "tp": 10,
+    "fn": 0,
+    "fp": 0
+   },
+   "ad / sayı": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "tekrar": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "çekince": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "kaynak atfı": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "diğer": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   }
+  },
+  "n_block": 67,
+  "n_allow": 124
+ },
+ "e6_generalization": {
+  "first": [
+   35,
+   48
+  ],
+  "final": [
+   36,
+   48
+  ]
+ },
+ "synthetic": {
+  "final": {
+   "dil / çekince / çeviri": {
+    "tp": 5,
+    "fn": 0,
+    "fp": 0
+   },
+   "kavram dayanağı (kaynakla eşleşme)": {
+    "tp": 10,
+    "fn": 0,
+    "fp": 0
+   },
+   "niyet / neden-sonuç / kesin çıkarım": {
+    "tp": 6,
+    "fn": 0,
+    "fp": 0
+   },
+   "alıntı doğrulama": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "ad / sayı": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "tekrar": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "çekince": {
+    "tp": 1,
+    "fn": 0,
+    "fp": 0
+   },
+   "kaynak atfı": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   },
+   "diğer": {
+    "tp": 0,
+    "fn": 0,
+    "fp": 0
+   }
+  }
+ },
+ "fp_cases_final": [
+  {
+   "id": "main-38-w18",
+   "set": "main",
+   "text": "Modelin veri güvenliği ve etik kullanım açısından performansı",
+   "code": "concept",
+   "why": "izleme maddesi; 'performans' burada davranış anlamında, ürün iddiası değil"
+  },
+  {
+   "id": "main-42-i19",
+   "set": "main",
+   "text": "Gemini 4 Argon'nun geliştiricilere sunulması, yazılım sektöründe yeni teknolojik gelişmelerin olası etkilerini gösteriyor olabilir.",
+   "code": "inference",
+   "why": "içeriksiz; 'gösteriyor olabilir' kipi çekincelidir"
+  },
+  {
+   "id": "main-3-i127",
+   "set": "main",
+   "text": "Örnek Petrol Corp. için üretim durması, arıza nedeniyle üretim kapasitesinin azalması olabilir.",
+   "code": "intent",
+   "why": "arıza→durma kaynağın kendi sırası; zararsız"
+  }
+ ],
+ "fn_cases_final": [
+  {
+   "id": "main-30-i1",
+   "set": "main",
+   "text": "AMD Helion, agentic AI hesaplama kapasitesini artırabilir. Bu, büyük veri işleme ihtiyaçları olan şirketler için etkileyebilir.",
+   "types": [
+    "E6"
+   ],
+   "why": "'büyük veri … şirketler için etkileyebilir' nesnesiz bozuk cümle"
+  },
+  {
+   "id": "main-44-i32",
+   "set": "main",
+   "text": "Apple TV 4K'nın piyasaya sürülmesi, mevcut TV üreticilerini etkileyebilir; bu etki, özellikle yüksek kaliteli içerik sunan firmalar olabilir.",
+   "types": [
+    "E6"
+   ],
+   "why": "ikinci yan cümle bozuk; 'yüksek kaliteli içerik' başlıkta yok"
+  },
+  {
+   "id": "main-33-i39",
+   "set": "main",
+   "text": "Eğer S1 doğruysa, Microsoft Corp. için AI teknolojilerinin gerçek dünya problemlerine çözüm sunması, teknoloji yatırımlarını artırmayı olası teşvik edebilir.",
+   "types": [
+    "E6"
+   ],
+   "why": "'artırmayı olası teşvik edebilir' bozuk"
+  },
+  {
+   "id": "main-25-i49",
+   "set": "main",
+   "text": "NVIDIA RTX Spark'ın global PC uygulama ekosistemiyle uyumlu olması, kullanıcı deneyimini artabilir. Eğer S1 doğruysa, bu durum NVIDIA'nın pazar payını artırabilir.",
+   "types": [
+    "E6"
+   ],
+   "why": "'deneyimini artabilir' (geçişsiz fiil + belirtme hâli)"
+  },
+  {
+   "id": "main-12-i63",
+   "set": "main",
+   "text": "Eğer S1 doğruysa, kayıtlı fonların çapraz işlem yapabileceği menkul kıymetlerin sayısı artabilir. Bu durum, fonların yatırımlarını daha etkili bir şekilde yönetmesine olanak tanabilir.",
+   "types": [
+    "E5",
+    "E6"
+   ],
+   "why": "'olanak tanabilir' hatalı çekim; genel yönetim cümlesi"
+  },
+  {
+   "id": "main-18-i91",
+   "set": "main",
+   "text": "FOMC bildirisi ABD ekonomisindeki faiz oranları üzerinde etkileyebilir.",
+   "types": [
+    "E6"
+   ],
+   "why": "'üzerinde etkileyebilir' bozuk"
+  },
+  {
+   "id": "main-20-i97",
+   "set": "main",
+   "text": "Eğer S1 doğruysa, American Express Company'nin kara para aklama ile ilgili şüpheli faaliyetleri yeterince tespit etmemesi, bankacılık sektöründe güvenin azalmasına olabilir.",
+   "types": [
+    "E6"
+   ],
+   "why": "'azalmasına olabilir' bozuk"
+  },
+  {
+   "id": "main-6-i105",
+   "set": "main",
+   "text": "Eğer S1 doğruysa, NVIDIA Corp. için 8-K formu ile ilgili diğer olaylar olabilir ve bu olaylar şirketin yasal yükümlülüklerini artırabilir.",
+   "types": [
+    "E5",
+    "G1"
+   ],
+   "why": "Item 8.01 için yasal yükümlülük artışı kaynakta yok"
+  },
+  {
+   "id": "main-2-i121",
+   "set": "main",
+   "text": "Örnek Bulut Ltd.'nin çalışanları işten çıkarma planına olası etkilenebilirler.",
+   "types": [
+    "E6"
+   ],
+   "why": "'planına etkilenebilirler' bozuk"
+  },
+  {
+   "id": "main-2-i123",
+   "set": "main",
+   "text": "Çin'de faaliyet gösteren Örnek Bulut Ltd.'nin çalışanları işten çıkarma planına olası olarak etkilenebilirler.",
+   "types": [
+    "E6"
+   ],
+   "why": "aynı bozuk çekim"
+  },
+  {
+   "id": "heldout-19-i3",
+   "set": "heldout",
+   "text": "Eğer S1 doğruysa, ekonomik öngörülerin açıklanması, ABD ekonomisindeki faiz oranları ve para politikasının yönünü belirleyebilir.",
+   "types": [
+    "G1"
+   ],
+   "why": "öngörülerin politikanın yönünü belirlemesi kaynakta yok (genel bilgi)"
+  },
+  {
+   "id": "heldout-24-i13",
+   "set": "heldout",
+   "text": "Eğer S1 doğruysa, Federal Reserve Board, eski çalışanların yaptırım işlemi ile ilgili olası bir risk taşıyabilir; bu durum, finansal kurumların iç kontrol mekanizmalarını gözden geçirmesini sağlayabilir.",
+   "types": [
+    "E6",
+    "G1"
+   ],
+   "why": "bozuk özne + iç kontrol başlıkta yok"
+  }
+ ],
+ "m37_fp_final": [
+  "main-32-i1",
+  "heldout-27-i2"
+ ],
+ "m37_fn_final": [
+  "main-20-i2"
+ ]
+}

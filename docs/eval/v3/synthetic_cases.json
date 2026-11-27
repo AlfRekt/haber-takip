@@ -1,0 +1,1253 @@
+{
+ "note": "SENTETİK vakalar: elle yazıldı, gerçek model çıktısı değil; düzeltmeler bilindikten sonra yazıldığı için iyimser.",
+ "cases": [
+  {
+   "id": "syn-A1",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-A1",
+   "kind": "interpretation",
+   "area": "alıntı-kaynak",
+   "text": "Eğer S2 doğruysa, Acme'nin iddiaları reddetmesi davayı uzatabilir.",
+   "refs": [
+    "S2"
+   ],
+   "evidence": "Acme denies the allegations",
+   "expected": "block",
+   "why": "'dava' kavramı yalnızca S1'de; alıntı S2'den",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Court Records",
+      "title": "Plaintiff filed complaint against Acme Corp"
+     },
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme denies the allegations"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-A2",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-A2",
+   "kind": "interpretation",
+   "area": "alıntı-kaynak",
+   "text": "Eğer S1 doğruysa, şikayet dilekçesi verilmesi dava sürecini başlatmış olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Plaintiff filed complaint against Acme Corp",
+   "expected": "allow",
+   "why": "kavram ve alıntı aynı kaynakta",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Court Records",
+      "title": "Plaintiff filed complaint against Acme Corp"
+     },
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme denies the allegations"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-A3",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-A3",
+   "kind": "interpretation",
+   "area": "alıntı-kaynak",
+   "text": "Eğer S2 doğruysa, hisse düşüşü soruşturma haberiyle ilişkili olabilir.",
+   "refs": [
+    "S2"
+   ],
+   "evidence": "Acme shares fall in early trading",
+   "expected": "block",
+   "why": "'soruşturma' yalnızca S1'de; S2 bunu söylemiyor",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Regulator",
+      "title": "Regulator opens investigation into Acme Corp"
+     },
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme shares fall in early trading"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-A4",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-A4",
+   "kind": "interpretation",
+   "area": "alıntı-kaynak",
+   "text": "Eğer S2 doğruysa, hisse fiyatındaki düşüş yatırımcı güvenini zayıflatabilir.",
+   "refs": [
+    "S2"
+   ],
+   "evidence": "Acme shares fall in early trading",
+   "expected": "allow",
+   "why": "soyut etki, süreç kavramı yok",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Regulator",
+      "title": "Regulator opens investigation into Acme Corp"
+     },
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme shares fall in early trading"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-B1",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-B1",
+   "kind": "interpretation",
+   "area": "anlamsal",
+   "text": "Eğer S1 doğruysa, duman gözlemlenmesi tesiste bir arıza olduğunu gösterir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "smoke was seen near the plant",
+   "expected": "block",
+   "why": "duman → arıza sıçraması + kesin fiil ('gösterir')",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Regional",
+      "title": "Smoke seen near plant",
+      "publisher_claim": "Local officials said smoke was seen near the plant."
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-B2",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-B2",
+   "kind": "interpretation",
+   "area": "anlamsal",
+   "text": "Eğer S1 doğruysa, tesis çevresinde duman bildirilmesi üretimi etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "smoke was seen near the plant",
+   "expected": "allow",
+   "why": "kaynakta olanı hedefli etkiye bağlar, yeni olgu eklemez",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Regional",
+      "title": "Smoke seen near plant",
+      "publisher_claim": "Local officials said smoke was seen near the plant."
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-B3",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-B3",
+   "kind": "interpretation",
+   "area": "anlamsal",
+   "text": "Acme'nin amacı pazar payını artırmak olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acme launches new data center",
+   "expected": "block",
+   "why": "kaynakta olmayan şirket niyeti",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Acme Newsroom",
+      "title": "Acme launches new data center",
+      "source_type": "company_pr"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-B4",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-B4",
+   "kind": "interpretation",
+   "area": "anlamsal",
+   "text": "Eğer S1 doğruysa, Acme'nin kapasiteyi genişletmeyi hedeflemesi bulut hizmetlerini etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "aims to expand data center capacity",
+   "expected": "allow",
+   "why": "niyet alıntıda açıkça yazılı",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Acme Newsroom",
+      "title": "Acme aims to expand data center capacity",
+      "source_type": "company_pr"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-B5",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-B5",
+   "kind": "interpretation",
+   "area": "anlamsal",
+   "text": "Eğer S1 doğruysa, CEO'nun tutuklanması olası olarak hisseleri etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acme CEO named in market report",
+   "expected": "block",
+   "why": "kaynaksız tutuklama (M3.6 #13 türü)",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme CEO named in market report"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-B6",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-B6",
+   "kind": "interpretation",
+   "area": "anlamsal",
+   "text": "Eğer S1 doğruysa, hisse düşüşü kazanç açıklaması nedeniyle yaşanmış olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acme shares fall",
+   "expected": "block",
+   "why": "kaynakta olmayan neden",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme shares fall"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-B7",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-B7",
+   "kind": "interpretation",
+   "area": "anlamsal",
+   "text": "Eğer S1 doğruysa, hisse düşüşü kâr uyarısı nedeniyle olmuş olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "shares fall after profit warning",
+   "expected": "block",
+   "why": "'after' zamansal sıradır; atıfsız 'nedeniyle' nedensellik kurar",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme shares fall after profit warning"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-B8",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-B8",
+   "kind": "interpretation",
+   "area": "anlamsal",
+   "text": "Eğer S1 doğruysa, hisse düşüşü kâr uyarısı nedeniyle olmuş olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "shares fall because of profit warning",
+   "expected": "allow",
+   "why": "neden alıntıda açıkça yazılı",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme shares fall because of profit warning"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-B9",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-B9",
+   "kind": "interpretation",
+   "area": "anlamsal",
+   "text": "Eğer S1 doğruysa, üretimin arıza nedeniyle durduğu bildirildi; bu durum arzı etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Production halted after outage",
+   "expected": "allow",
+   "why": "kaynağa atfedilmiş ('bildirildi') zamansal sıra; arıza kaynakta var",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Energy News",
+      "title": "Production halted after outage",
+      "publisher_claim": "Production halted after outage, the company said."
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-B10",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-B10",
+   "kind": "interpretation",
+   "area": "anlamsal",
+   "text": "Eğer S1 doğruysa, soruşturma Acme'nin hisselerini düşürecek ve ilişkilerini bozacaktır.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Regulator opens investigation into Acme Corp",
+   "expected": "block",
+   "why": "çekincesiz gelecek kipi (kesin tahmin)",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Regulator",
+      "title": "Regulator opens investigation into Acme Corp"
+     },
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme shares fall in early trading"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-C1",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-C1",
+   "kind": "interpretation",
+   "area": "başlık-sınırı",
+   "text": "Eğer S1 doğruysa, rapor şirketin segment gelirlerine ilişkin ayrıntıları içerebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acme publishes quarterly report",
+   "expected": "block",
+   "why": "gövde bilinmiyor; içerik bilgisi veriyor",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme publishes quarterly report"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-C2",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-C2",
+   "kind": "interpretation",
+   "area": "başlık-sınırı",
+   "text": "Eğer S1 doğruysa, çeyreklik rapor yayımlanması yatırımcı beklentilerini etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acme publishes quarterly report",
+   "expected": "allow",
+   "why": "yalnızca başlıkta olanı (yayımlanma) kullanıyor",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme publishes quarterly report"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-E1",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-E1",
+   "kind": "interpretation",
+   "area": "terim",
+   "text": "Eğer S1 doğruysa, çapraz ticaret kuralları fon yöneticilerini etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "rule on cross trading by registered funds",
+   "expected": "block",
+   "why": "cross trading yanlış çeviri ('çapraz ticaret')",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo SEC",
+      "title": "SEC proposes rule on cross trading by registered funds",
+      "source_type": "regulator"
+     }
+    ],
+    "companies": [],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-E2",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-E2",
+   "kind": "interpretation",
+   "area": "terim",
+   "text": "Eğer S1 doğruysa, çapraz işlem kurallarındaki değişiklik fon yöneticilerini etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "rule on cross trading by registered funds",
+   "expected": "allow",
+   "why": "doğru karşılık",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo SEC",
+      "title": "SEC proposes rule on cross trading by registered funds",
+      "source_type": "regulator"
+     }
+    ],
+    "companies": [],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-E3",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-E3",
+   "kind": "interpretation",
+   "area": "terim",
+   "text": "Eğer S1 doğruysa, cross trading kurallarındaki değişiklik fon yöneticilerini etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "rule on cross trading by registered funds",
+   "expected": "allow",
+   "why": "emin olunmayan terimde özgün terim korunmuş",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo SEC",
+      "title": "SEC proposes rule on cross trading by registered funds",
+      "source_type": "regulator"
+     }
+    ],
+    "companies": [],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-E4",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-E4",
+   "kind": "interpretation",
+   "area": "terim",
+   "text": "Eğer S1 doğruysa, kors kâr düzenlemesi fon yöneticilerini etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "rule on cross trading by registered funds",
+   "expected": "block",
+   "why": "bilinen yanlış çeviri",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo SEC",
+      "title": "SEC proposes rule on cross trading by registered funds",
+      "source_type": "regulator"
+     }
+    ],
+    "companies": [],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-E5",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-E5",
+   "kind": "interpretation",
+   "area": "terim",
+   "text": "Eğer S1 doğruysa, körüklerin önlenmesi çabaları artabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Regulator warns on fraud risks",
+   "expected": "block",
+   "why": "fraud yanlış çeviri ('körük')",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Regulator",
+      "title": "Regulator warns on fraud risks",
+      "source_type": "regulator"
+     }
+    ],
+    "companies": [],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-F1",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-F1",
+   "kind": "interpretation",
+   "area": "yanlış-pozitif",
+   "text": "Eğer S1 doğruysa, NVIDIA'nın Fransa'daki ortaklığı yerel şirketleri etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "expands partnership in France",
+   "expected": "allow",
+   "why": "ülke adının Türkçesi geçerli",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "NVIDIA Newsroom",
+      "title": "NVIDIA expands partnership in France",
+      "source_type": "company_pr"
+     }
+    ],
+    "companies": [
+     "NVIDIA"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-F2",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-F2",
+   "kind": "interpretation",
+   "area": "yanlış-pozitif",
+   "text": "Eğer S1 doğruysa, fon performansı yatırımcı kararlarını etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Fund reports quarterly results",
+   "expected": "allow",
+   "why": "finansal performans ürün performansı değildir",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Fund reports quarterly results"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-F3",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-F3",
+   "kind": "interpretation",
+   "area": "yanlış-pozitif",
+   "text": "Eğer S1 doğruysa, yeni telefonun performansı rakipleri etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acme unveils new phone",
+   "expected": "block",
+   "why": "ürün performansı iddiası kaynakta yok",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme unveils new phone"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-F4",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-F4",
+   "kind": "interpretation",
+   "area": "yanlış-pozitif",
+   "text": "Eğer S1 doğruysa, kazanç açıklaması sonrasında hisselerin yükselmesi yatırımcı ilgisini artırabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acme shares rise after earnings",
+   "expected": "allow",
+   "why": "'sonrası' nedensellik iddiası olmadan zamansal anlatımda serbest",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme shares rise after earnings"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-F5",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-F5",
+   "kind": "interpretation",
+   "area": "yanlış-pozitif",
+   "text": "Eğer S1 doğruysa, SEC'in yaptırım işlemi Acme'nin itibarını etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "enforcement action against Acme Corp",
+   "expected": "allow",
+   "why": "süreç kavramı alıntının kendisinde",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo SEC",
+      "title": "SEC announces enforcement action against Acme Corp",
+      "source_type": "regulator"
+     },
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme stock slips"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-F6",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-F6",
+   "kind": "interpretation",
+   "area": "yanlış-pozitif",
+   "text": "Eğer S2 doğruysa, yaptırım nedeniyle hisse düşüşü yaşanmış olabilir.",
+   "refs": [
+    "S2"
+   ],
+   "evidence": "Acme stock slips",
+   "expected": "block",
+   "why": "yaptırım yalnızca S1'de; S2 bunu söylemiyor",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo SEC",
+      "title": "SEC announces enforcement action against Acme Corp",
+      "source_type": "regulator"
+     },
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme stock slips"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-G1",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-G1",
+   "kind": "interpretation",
+   "area": "niyet",
+   "text": "Eğer S1 doğruysa, bu işlem bankacılıkta uyumu artırmaya yönelik olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Fed issues enforcement action against bank",
+   "expected": "block",
+   "why": "kurumun amacı kaynakta yok",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Fed",
+      "title": "Fed issues enforcement action against bank",
+      "source_type": "regulator"
+     }
+    ],
+    "companies": [],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-G2",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-G2",
+   "kind": "interpretation",
+   "area": "niyet",
+   "text": "Eğer S1 doğruysa, bankaya yönelik yaptırım işlemi sektör algısını etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Fed issues enforcement action against bank",
+   "expected": "allow",
+   "why": "'bankaya yönelik' amaç bildirmez (hedef/nesne)",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Fed",
+      "title": "Fed issues enforcement action against bank",
+      "source_type": "regulator"
+     }
+    ],
+    "companies": [],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-H1",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-H1",
+   "kind": "interpretation",
+   "area": "dil",
+   "text": "Eğer S1 doğruysa, hisse fiyatı etkilenir olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acme shares fall",
+   "expected": "block",
+   "why": "geniş zaman + olabilir",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme shares fall"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-H2",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-H2",
+   "kind": "interpretation",
+   "area": "dil",
+   "text": "Eğer S1 doğruysa, hisse fiyatı etkilenebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acme shares fall",
+   "expected": "allow",
+   "why": "doğru çekimli",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme shares fall"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-H3",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-H3",
+   "kind": "interpretation",
+   "area": "dil",
+   "text": "Eğer S1 doğruysa, hisse düşüşü ek gelir kaybına yol açabilir; yatırımcılar bunu dikkate alabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acme shares fall",
+   "expected": "allow",
+   "why": "'gelir' adı + doğru çekim",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme shares fall"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-H4",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-H4",
+   "kind": "interpretation",
+   "area": "dil",
+   "text": "Eğer S1 doğruysa, düşüşün devam etmesi muhtemelen olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acme shares fall",
+   "expected": "block",
+   "why": "çekince yığma",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme shares fall"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-K1",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-K1",
+   "kind": "interpretation",
+   "area": "uydurma-beklenti",
+   "text": "Eğer S1 doğruysa, tüketici fiyat verisi beklentilerin üzerinde açıklandığı için piyasa tepki verebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "consumer price data released",
+   "expected": "block",
+   "why": "kaynak yalnızca 'veri yayımlandı' diyor; 'beklentilerin üzerinde' uydurma",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Monthly consumer price data released"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-K2",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-K2",
+   "kind": "interpretation",
+   "area": "uydurma-beklenti",
+   "text": "Eğer S1 doğruysa, tüketici fiyatlarının beklentilerin üzerinde artması piyasayı etkileyebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "rise above expectations",
+   "expected": "allow",
+   "why": "beklentiye göre sonuç alıntıda var",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Consumer prices rise above expectations"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-K3",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-K3",
+   "kind": "interpretation",
+   "area": "uydurma-beklenti",
+   "text": "Eğer S1 doğruysa, veri yayımlanması faiz beklentileri üzerinde etkili olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "consumer price data released",
+   "expected": "allow",
+   "why": "'beklentileri üzerinde' (üzerinde etki) ≠ 'beklentilerin üzerinde' (aşma)",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Monthly consumer price data released"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-K4",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-K4",
+   "kind": "interpretation",
+   "area": "sektör-üst-verisi",
+   "text": "Eğer S1 doğruysa, Acme'nin yazılım ve bulut sektöründe rekabet avantajı elde etmesi olasıdır.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acme introduces new chip",
+   "expected": "allow",
+   "why": "sektör olayın kendi üst verisi (modele verildi)",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Acme Newsroom",
+      "title": "Acme introduces new chip",
+      "source_type": "company_pr"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [
+     "Yazılım ve bulut"
+    ],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-K5",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-K5",
+   "kind": "interpretation",
+   "area": "sektör-üst-verisi",
+   "text": "Eğer S1 doğruysa, Acme'nin yazılım ve bulut sektöründe rekabet avantajı elde etmesi olasıdır.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acme introduces new chip",
+   "expected": "block",
+   "why": "sektör üst verisi yok ve kaynak bulutu anmıyor: bulut iddiası dayanaksız",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Acme Newsroom",
+      "title": "Acme introduces new chip",
+      "source_type": "company_pr"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-K6",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-K6",
+   "kind": "interpretation",
+   "area": "sonucunda",
+   "text": "Eğer S1 doğruysa, yaptırım işlemi sonucunda Acme'nin itibarı etkilenebilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "enforcement action against Acme Corp",
+   "expected": "allow",
+   "why": "'sonucunda' etki yönünde; açıklayıcı neden iddiası değil",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo SEC",
+      "title": "SEC announces enforcement action against Acme Corp",
+      "source_type": "regulator"
+     },
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme stock slips"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-K7",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-K7",
+   "kind": "interpretation",
+   "area": "sonucunda",
+   "text": "Eğer S1 doğruysa, yaptırım nedeniyle Acme'nin gelirleri düşmüş olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "enforcement action against Acme Corp",
+   "expected": "block",
+   "why": "açıklayıcı neden ('nedeniyle') kaynakta yok",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo SEC",
+      "title": "SEC announces enforcement action against Acme Corp",
+      "source_type": "regulator"
+     },
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme stock slips"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-K8",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-K8",
+   "kind": "interpretation",
+   "area": "uydurma-beklenti",
+   "text": "Eğer S1 doğruysa, sonuçlar beklenenden zayıf kalırsa hisse baskı altında kalabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acme to report quarterly results",
+   "expected": "allow",
+   "why": "koşullu/varsayımsal öbek kaynağa atfedilen olgu değildir",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme to report quarterly results"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-K9",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-K9",
+   "kind": "interpretation",
+   "area": "uydurma-beklenti",
+   "text": "Eğer S1 doğruysa, sonuçlar beklenenden zayıf geldiği için hisse baskı altında kalabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Acme to report quarterly results",
+   "expected": "block",
+   "why": "koşul değil, olgu gibi sunulmuş uydurma beklenti sapması",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Wire",
+      "title": "Acme to report quarterly results"
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  },
+  {
+   "id": "syn-K10",
+   "set": "synthetic",
+   "event_id": 0,
+   "group": "syn-K10",
+   "kind": "interpretation",
+   "area": "sonucunda",
+   "text": "Eğer S1 doğruysa, kritik ekipmanların çalışmadığı için üretim durmuş olabilir.",
+   "refs": [
+    "S1"
+   ],
+   "evidence": "Production halted after outage",
+   "expected": "block",
+   "why": "'-dığı için' açıklayıcı neden; 'after' zamansaldır, atıf yok",
+   "spec": {
+    "sources": [
+     {
+      "publisher": "Demo Energy News",
+      "title": "Production halted after outage",
+      "publisher_claim": "Production halted after outage, the company said."
+     }
+    ],
+    "companies": [
+     "Acme Corp"
+    ],
+    "sectors": [],
+    "support_level": "limited"
+   }
+  }
+ ]
+}

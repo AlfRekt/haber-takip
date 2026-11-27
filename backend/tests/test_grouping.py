@@ -60,7 +60,7 @@ def test_uncertain_when_only_mandatory_conditions_hold():
 def test_helpers():
     assert numbers_in("2,5 milyar ve 1.200 kişi") == {"25", "1200"}
     assert title_similarity("", "x") == 0.0
-    assert canonical_url("https://www.X.com/a/b/?utm=1#f") == canonical_url("http://x.com/a/b")
+    assert canonical_url("https://www.X.com/a/b/?utm_source=1#f") == canonical_url("http://x.com/a/b")
 
 
 def test_decide_duplicate_url():
@@ -78,3 +78,16 @@ def test_decide_attach_new_and_uncertain():
 def test_decide_ambiguous_multiple_matches_not_merged():
     out = decide(art(), [event(key=1), event(key=2)], set())
     assert out.action == "new_event_uncertain" and out.suggested_keys == [1, 2]
+
+
+def test_timestamps_and_machine_claims_are_not_numeric_support_for_merging():
+    """M3.1 regresyonu: iki FARKLI duyuru, `claim` içindeki ortak zaman damgası rakamlarıyla birleşmemeli."""
+    from app.grouping import numbers_in
+    assert numbers_in("güncelleme 2026-10-13T12:58:10.680Z ve 3 kişi") == {"3"}
+    ev = event(key=9, title="Apple unveils the new Apple TV 4K", event_type="product_or_partnership",
+               companies=("Apple Inc.",), event_date=T0,
+               text="Apple unveils the new Apple TV 4K Kaynak akışı yalnızca güncelleme zamanı (updated): 2026-10-13T12:58:10.680Z; yayın tarihi akışta yok.")
+    other = art(title="Introducing Apple Home Collection, a new lineup of smart home accessories", event_type="product_or_partnership",
+                companies=("Apple Inc.",), published_at=T0 + timedelta(minutes=2),
+                claim="Kaynak akışı yalnızca güncelleme zamanı (updated): 2026-10-13T12:56:12.276Z; yayın tarihi akışta yok.")
+    assert match(other, ev).decision == "uncertain"  # destek yok -> birleşmez (eskiden sahte "ortak sayı" ile merge)

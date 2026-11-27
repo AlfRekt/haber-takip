@@ -1,0 +1,385 @@
+"""Analiz servisi (M3.3): girdi hazırlama → politika → (önbellek) → sağlayıcı → KAYNAK DENETİMİ → kayıt.
+
+Sağlayıcı çıktısına güvenilmez: `ground()` her ifadeyi kaynak takma adlarına karşı denetler; kaynaksız/geçersiz ifade
+tahmin olarak SUNULMAZ, `unknowns` içine "desteklenmeyen ifade çıkarıldı" olarak taşınır. Analiz sayfa açılışında OTOMATİK
+üretilmez; kullanıcı eylemiyle üretilir ve önbelleğe alınır.
+"""
+import dataclasses
+import hashlib
+import json
+import logging
+import re
+import time
+from datetime import UTC, datetime
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..ingestion.classify import TOPIC_LABELS, topic_for
+from ..config import settings
+from ..models import Event, EventAnalysisRow
+from ..verification import verify
+from .errors import (InvalidProviderOutput, ProviderAuthFailed, ProviderError, ProviderModelNotFound, ProviderQuotaExceeded,
+                     ProviderUnavailable, redact)
+from .concepts import fold, process_concepts_in, ungrounded_concepts
+from .glossary import bad_term, english_leak
+from .guards import Corpus, unhedged_sentences, ungrounded_numbers, ungrounded_terms
+from .strict import (content_claim_problem, evidence_ref, inference_problem, intent_cause_problem, process_effect_problem,
+                     unqualified_sentences)
+from .permissions import exclusion_reason
+from .provider import AnalysisInput, AnalysisProvider
+from .compose import compose_effect
+from .schema import (SCHEMA_VERSION, AnalysisContent, AnalysisMeta, Counterargument, EventAnalysis, Fact, Interpretation,
+                     SourceClaim, SourceRef, SupportLevel, Unknown)
+
+
+log = logging.getLogger(__name__)
+
+
+class AnalysisError(Exception):
+    pass
+
+
+class NotAnalyzable(AnalysisError):
+    """Olay türü analiz edilemez (belge/gösterge) veya uygun kaynak yok."""
+
+
+def _iso(dt) -> str | None:
+    return dt.isoformat() if dt else None
+
+
+def prepare(event: Event, external: bool = False) -> tuple[AnalysisInput, list, list[str], str]:
+    """(girdi, uygun kaynak nesneleri, hariç tutulanların nedenleri, destek gerekçesi)"""
+    eligible, excluded = [], []
+    for s in event.sources:
+        why = exclusion_reason(s, external)
+        if why is None:
+            eligible.append(s)
+        else:
+            excluded.append(f"{s.publisher} ({s.provider}): {why}")
+    # Kimlikten bağımsız kararlı sıra: yayın zamanı, sonra URL
+    eligible.sort(key=lambda s: (s.published_at, s.url))
+    refs = [SourceRef(ref=f"S{i}", source_id=s.id, url=s.url, publisher=s.publisher, source_type=s.source_type, title=s.title,
+                      published_at=None if s.published_at_estimated else _iso(s.published_at), contradicts=bool(s.contradicts))
+            for i, s in enumerate(eligible, 1)]
+    if not eligible:
+        level, reason = "insufficient", "AI girdisine alınabilecek kaynak yok"
+    else:
+        v = verify(eligible)
+        level = "adequate" if v.independent_sources >= 2 else "limited"
+        reason = f"Bağımsız kaynak sayısı: {v.independent_sources}. {v.reason}"
+    topic = TOPIC_LABELS.get(topic_for(event.event_type), "Sınıflandırılmamış")
+    data = AnalysisInput(
+        event_id=event.id, title=event.title, event_type=event.event_type, topic_label=topic,
+        companies=tuple(event.companies or ()), sectors=tuple(event.sectors or ()), countries=tuple(event.countries or ()),
+        event_date=_iso(event.event_date) or "", verification_status=event.verification_status, support_level=level,
+        sources=tuple(refs), source_notes={r.ref: s.claim for r, s in zip(refs, eligible) if s.claim},
+        publisher_claims={r.ref: s.claim for r, s in zip(refs, eligible) if s.claim and s.provider is None},
+    )
+    return data, eligible, excluded, reason
+
+
+def input_hash(data: AnalysisInput, provider: AnalysisProvider) -> str:
+    """Kaynak DB kimliklerinden (event_id, source_id) bağımsız: modele/korumalara görünen TÜM içerik alanları + sürümler.
+    Not ve yayıncı iddiası kaynak takma adıyla (S1…) birlikte hesaplanır: aynı not başka kaynağa taşınırsa hash değişir."""
+    blob = {
+        "event": [data.title, data.event_type, sorted(data.companies), list(data.sectors), list(data.countries), data.topic_label,
+                  data.verification_status, data.event_date, data.support_level],
+        "sources": [[s.ref, s.url, s.title, s.publisher, s.source_type, s.published_at, s.contradicts] for s in data.sources],
+        "notes": sorted(data.source_notes.items()), "pub_claims": sorted(data.publisher_claims.items()),
+        "v": [SCHEMA_VERSION, provider.name, provider.model, provider.prompt_version],
+    }
+    if settings.analysis_compose_enabled:  # M3.9: composer açıkken çıktı farklıdır → önbellek anahtarı ayrılır (kapalıyken anahtar DEĞİŞMEZ)
+        blob["compose"] = True
+    return hashlib.sha256(json.dumps(blob, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def build_corpus(data: AnalysisInput) -> Corpus:
+    """Korumalar için girdide gerçekten geçen metinler (olay üst verisi + kaynak üst verisi + sistem notları + yayıncı iddiaları)."""
+    texts = [data.title, data.event_date, *data.companies, *data.sectors, *data.countries]
+    for s in data.sources:
+        texts += [s.title or "", s.publisher, s.published_at or "", s.source_type]
+    texts += list(data.source_notes.values()) + list(data.publisher_claims.values())
+    base = Corpus.build(texts)
+    ref_texts = {s.ref: fold(" ".join(x for x in (s.title, data.publisher_claims.get(s.ref), data.source_notes.get(s.ref)) if x)) for s in data.sources}
+    concept_text = " ".join([data.title, *data.companies, *data.sectors, *data.countries, *ref_texts.values()])
+    # Şirket, SEKTÖR ve ÜLKE adları olayın kendi üst verisidir (modele girdi olarak verildi): ifadede geçmeleri kavram denetimini tetiklemez
+    # ('Yazılım ve bulut' sektörü, 'Örnek Bulut Ltd.' şirketi). Bu, v3 ilk geçişinde gözlenen 4 yanlış pozitifin düzeltmesidir.
+    names = tuple(n for n in (*data.companies, *data.sectors, *data.countries) if n)
+    return dataclasses.replace(base, ref_texts=ref_texts, concept_text=concept_text, names=names)
+
+
+def scrub_names(text: str, names) -> str:
+    """Şirket adlarını ifadeden çıkarır (kavram denetimi için): adın içindeki 'Bulut', 'Çip' gibi sözcükler kavram sayılmasın."""
+    for n in sorted(names, key=len, reverse=True):
+        text = re.sub(re.escape(n.strip()), " ", text, flags=re.I)
+    return text
+
+
+def ground(content: AnalysisContent, valid_refs: set[str], level: SupportLevel, corpus: Corpus | None = None,
+           compose: bool | None = None) -> tuple[AnalysisContent, int]:
+    """`ground_detailed` ile aynı; yalnızca (içerik, çıkarılan ifade sayısı) döner."""
+    out, removed = ground_detailed(content, valid_refs, level, corpus, compose)
+    return out, len(removed)
+
+
+LABELS = {"duplicate": "Tekrar eden yorum", "ref": "Dayanak bulunamadı", "evidence": "Dayanak bulunamadı (alıntı kaynakta yok)", "number": "Kaynakta olmayan sayı",
+          "name": "Kaynakta olmayan özel isim", "concept": "Kaynakta dayanağı olmayan kavram", "intent": "Dayanaksız niyet/neden-sonuç ifadesi",
+          "unhedged": "Çekincesiz ifade", "language": "Terminoloji/dil denetimi", "inference": "Kesin çıkarım fiili",
+          "process": "Dayanaksız süreç-etki iddiası", "content": "Haber içeriği bilgisi (gövde yok)", "other": "Çıkarıldı"}
+
+
+def ground_detailed(content: AnalysisContent, valid_refs: set[str], level: SupportLevel,
+                    corpus: Corpus | None = None, compose: bool | None = None) -> tuple[AnalysisContent, list[dict]]:
+    """Kaynaksız/geçersiz/dayanaksız ifadeleri çıkarıp `unknowns`a ("Dayanak bulunamadı …") taşır.
+    Dönüş: (temiz içerik, çıkarılan ifadelerin AYRINTISI: [{layer, text, code, reason}]).
+
+    `corpus` verilirse (gerçek modeller) sayı/özel isim denetimi uygulanır; `corpus.ref_texts` doluysa (varsayılan) ek olarak M3.7 KATI
+    yorum denetimleri (alıntı doğrulama, kavram dayanağı, niyet/neden-sonuç, çekince, dil) uygulanır."""
+    unknowns = list(content.unknowns)
+    removed: list[dict] = []
+    strict = corpus is not None and bool(corpus.ref_texts)
+
+    def keep(refs: list[str]) -> list[str]:
+        return [r for r in dict.fromkeys(refs) if r in valid_refs]
+
+    def drop(layer: str, text: str, code: str, reason: str, label: str | None = None):
+        removed.append({"layer": layer, "text": text, "code": code, "reason": reason})
+        unknowns.append(Unknown(question=f"{label or LABELS.get(code, LABELS['other'])}: «{text[:120]}»", reason=reason, origin="guard"))
+
+    NOREF = "Geçerli bir kaynağa dayandırılamadığı için çıkarıldı; tahmin olarak sunulmadı."
+
+    def numbers_names(text: str, names_too: bool) -> tuple[str | None, str | None, list[str]]:
+        """(sayı nedeni, isim nedeni, işaretlenecek terimler)"""
+        if corpus is None:
+            return None, None, []
+        nums = ungrounded_numbers(text, corpus)
+        if nums:
+            return (f"Kaynak başlıklarında/üst verisinde bulunmayan sayı içerdiği için çıkarıldı ({', '.join(nums[:3])}); "
+                    "model bilgisi olgu olarak sunulmaz."), None, []
+        terms = ungrounded_terms(text, corpus)
+        if terms and names_too:
+            return None, (f"Kaynak başlıklarında/üst verisinde bulunmayan özel isim içerdiği için çıkarıldı ({', '.join(terms[:3])}); "
+                          "model bilgisi olgu olarak sunulmaz."), []
+        return None, None, ([] if names_too else terms[:5])
+
+    facts = []
+    for f in content.facts:
+        refs = keep(f.source_refs)
+        if not refs:
+            drop("facts", f.text, "ref", NOREF, "Desteklenmeyen olgu")
+            continue
+        n, nm, _ = numbers_names(f.text, True)
+        if n or nm:
+            drop("facts", f.text, "number" if n else "name", n or nm, "Kaynakta olmayan olgu")
+        else:
+            facts.append(Fact(text=f.text, source_refs=refs))
+    claims = []
+    for c in content.source_claims:
+        refs = keep(c.source_refs)
+        if not refs:
+            drop("source_claims", c.text, "ref", NOREF, "Desteklenmeyen kaynak iddiası")
+            continue
+        n, nm, _ = numbers_names(c.text, True)
+        if n or nm:
+            drop("source_claims", c.text, "number" if n else "name", n or nm, "Kaynakta olmayan iddia")
+        else:
+            claims.append(SourceClaim(text=c.text, attributed_to=c.attributed_to, source_refs=refs, verified=False))
+
+    interps = []
+    seen_texts: set[str] = set()
+    for i in content.interpretations:
+        refs = keep(i.basis_refs)
+        if not refs:
+            drop("interpretations", i.text, "ref", NOREF, "Desteklenmeyen yorum")
+            continue
+        if strict:
+            ev_ref = evidence_ref(i.evidence, refs, corpus.ref_texts)
+            if ev_ref is None:
+                drop("interpretations", i.text, "evidence",
+                     "Yorumun dayanak olarak gösterdiği alıntı (veya alıntı yok) gösterilen kaynakta kelimesi kelimesine bulunamadı; "
+                     "kaynakla desteklenemediği için çıkarıldı.")
+                continue
+            lang = bad_term(i.text) or ("metin Türkçe değil (İngilizce sızıntı)" if english_leak(i.text) else None)
+            if lang:
+                drop("interpretations", i.text, "language", f"Terminoloji/dil denetimi: {lang}.")
+                continue
+            n, nm, _ = numbers_names(i.text, True)
+            if n or nm:
+                drop("interpretations", i.text, "number" if n else "name", n or nm)
+                continue
+            # M3.8: kavram dayanağı, alıntının GERÇEKTEN geçtiği kaynağın metnine karşı aranır (başka bir kaynakta geçmesi yetmez)
+            bad = [(name, w) for name, w in ungrounded_concepts(scrub_names(i.text, corpus.names), corpus.ref_texts[ev_ref])]
+            if bad:
+                drop("interpretations", i.text, "concept",
+                     f"Alıntının geldiği kaynakta ({ev_ref}) karşılığı olmayan kavram içeriyor ({', '.join(b[0] for b in bad[:3])}); "
+                     "bu kavram başka bir kaynakta geçse bile bu kaynakla desteklenmediği için çıkarıldı.")
+                continue
+            why = process_effect_problem(i.text, i.evidence, process_concepts_in(i.text))
+            if why:
+                drop("interpretations", i.text, "process", f"{why}; kaynakta açık dayanak olmadığı için çıkarıldı.")
+                continue
+            why = intent_cause_problem(i.text, i.evidence)
+            if why:
+                drop("interpretations", i.text, "intent", f"{why}; kaynakta açık dayanak olmadığı için çıkarıldı.")
+                continue
+            why = inference_problem(i.text)
+            if why:
+                drop("interpretations", i.text, "inference", f"{why}; yorumlar 'olabilir/olası' gibi çekinceli olmalı.")
+                continue
+            why = content_claim_problem(i.text, i.evidence)
+            if why:
+                drop("interpretations", i.text, "content", f"{why}; kaynakta açık dayanak olmadığı için çıkarıldı.")
+                continue
+            bad_sents = unqualified_sentences(i.text)
+            if bad_sents:
+                drop("interpretations", i.text, "unhedged",
+                     f"Çekincesiz/genelleyici ifade içeriyor («{bad_sents[0][:80]}»); yorumlar 'olabilir/olası/eğer' gibi çekinceli olmalı.",
+                     "Çekincesiz kesin yargı içeren yorum")
+                continue
+            # M3.9: tüm mevcut denetimleri GEÇEN yorumda hedef/yön doğrulanırsa cümleyi kod kurar (dar grup; doğrulanamazsa model metni aynen kalır)
+            # Varsayılan KAPALI (`settings.analysis_compose_enabled`; `compose` verilirse o geçerli): kapalıyken model metni aynen kalır, composed=False
+            out_text = (compose_effect(kind=i.kind, target=i.effect_target, direction=i.effect_direction, evidence=i.evidence)
+                        if (settings.analysis_compose_enabled if compose is None else compose) else None)
+            if fold(out_text or i.text) in seen_texts:
+                drop("interpretations", i.text, "duplicate", "Aynı metin başka bir yorumda zaten var; tekrar gösterilmedi.")
+                continue
+            seen_texts.add(fold(out_text or i.text))
+            interps.append(Interpretation(kind=i.kind, text=out_text or i.text, basis_refs=refs, confidence="low", evidence=i.evidence,
+                                          evidence_ref=ev_ref, speculative=True, effect_target=i.effect_target,
+                                          effect_direction=i.effect_direction, composed=out_text is not None))
+            continue
+        # ---- eski (M3.5/M3.6) yol: yalnızca sayı/isim + 'definitive' çekince ----
+        n, nm, terms = numbers_names(i.text, False)
+        if n:
+            drop("interpretations", i.text, "number", n, "Kaynakta olmayan sayı içeren yorum")
+            continue
+        if corpus is not None and (flat := unhedged_sentences(i.text)):
+            drop("interpretations", i.text, "unhedged",
+                 f"Niyet/sonuç bir olgu gibi çekincesiz yazıldığı için çıkarıldı («{flat[0][:80]}»); yorumlar 'olabilir/olası' gibi çekinceli olmalı.",
+                 "Çekincesiz kesin yargı içeren yorum")
+            continue
+        conf = i.confidence if level == "adequate" and not terms else "low"  # teyit yok / kaynakta olmayan terim → düşük güven
+        interps.append(Interpretation(kind=i.kind, text=i.text, basis_refs=refs, confidence=conf, ungrounded_terms=terms, evidence=i.evidence,
+                                      generic=i.generic))
+    counters = []
+    for c in content.counterarguments:
+        refs = keep(c.source_refs)
+        if not refs:
+            drop("counterarguments", c.text, "ref", NOREF, "Desteklenmeyen karşı argüman")
+            continue
+        n, _, terms = numbers_names(c.text, False)
+        if n:
+            drop("counterarguments", c.text, "number", n, "Kaynakta olmayan sayı içeren karşı argüman")
+        else:
+            counters.append(Counterargument(text=c.text, source_refs=refs, ungrounded_terms=terms, basis=c.basis))
+    watch = []
+    for w in content.watch_items:
+        if strict:
+            n, nm, _ = numbers_names(w, True)
+            if n or nm:
+                drop("watch_items", w, "number" if n else "name", n or nm, "Çıkarıldı (izleme maddesi)")
+                continue
+            bad = ungrounded_concepts(scrub_names(w, corpus.names), corpus.concept_text)
+            lang = bad_term(w) or ("metin Türkçe değil (İngilizce sızıntı)" if english_leak(w) else None)
+            if bad or lang:
+                drop("watch_items", w, "concept" if bad else "language",
+                     (f"Kaynakta karşılığı olmayan kavram ({', '.join(b[0] for b in bad[:3])})" if bad else f"Terminoloji/dil denetimi: {lang}") + "; çıkarıldı.",
+                     "Çıkarıldı (izleme maddesi)")
+                continue
+        watch.append(w)
+    if strict and not interps:
+        unknowns.append(Unknown(question="Yapay zekâ yorumu var mı?", origin="guard",
+                                reason="Model yorum üretmedi veya ürettiği yorumların tümü denetimde çıkarıldı (bkz. 'Dayanak bulunamadı' kayıtları)."))
+    if not facts:
+        unknowns.append(Unknown(question="Kaynaklı hangi olgular var?", reason="Hiçbir olgu geçerli kaynakla desteklenemedi.", origin="guard"))
+    return AnalysisContent(facts=facts, source_claims=claims, interpretations=interps, counterarguments=counters,
+                           unknowns=unknowns, watch_items=watch), removed
+
+
+def _to_analysis(row: EventAnalysisRow, cached: bool, stale: bool) -> EventAnalysis:
+    p = row.payload
+    meta = AnalysisMeta(
+        analysis_id=row.id, event_id=row.event_id, provider=row.provider, model=row.model, is_demo=row.is_demo,
+        schema_version=row.schema_version, prompt_version=row.prompt_version, input_hash=row.input_hash,
+        source_ids=list(row.source_ids or []), support_level=row.support_level, support_reason=p.get("support_reason", ""),
+        created_at=row.created_at.isoformat(), cached=cached, stale=stale, dropped_statements=p.get("dropped_statements", 0),
+        excluded_sources=p.get("excluded_sources", []), external=p.get("external", False),
+        duration_seconds=p.get("duration_seconds"), body_available=p.get("body_available", False),
+    )
+    return EventAnalysis(meta=meta, sources=[SourceRef(**s) for s in p["sources"]], content=AnalysisContent(**p["content"]))
+
+
+class AnalysisProviderFailure(AnalysisError):
+    """Sağlayıcı çağrısı başarısız. `kind`: quota | auth | model_not_found | unavailable | invalid_output | unexpected. Mesaj maskelenmiştir."""
+
+    def __init__(self, kind: str, message: str):
+        super().__init__(message)
+        self.kind, self.message = kind, message
+
+
+def _call_provider(provider: AnalysisProvider, data: AnalysisInput) -> AnalysisContent:
+    """Sağlayıcıyı BİR KEZ çağırır (otomatik yeniden deneme yok). Hatalar sınıflandırılır, sırlar maskelenir; başarısız sonuç
+    önbelleğe/veritabanına yazılmaz."""
+    secrets = tuple(getattr(provider, "secrets", ()) or ())
+    try:
+        out = provider.analyze(data)
+    except ProviderError as exc:
+        kind = ("quota" if isinstance(exc, ProviderQuotaExceeded) else "auth" if isinstance(exc, ProviderAuthFailed)
+                else "model_not_found" if isinstance(exc, ProviderModelNotFound) else "unavailable" if isinstance(exc, ProviderUnavailable) else "invalid_output" if isinstance(exc, InvalidProviderOutput) else "unexpected")
+        msg = redact(str(exc), secrets)
+    except Exception as exc:  # noqa: BLE001 — sağlayıcı kodu güvenilmez; tür adı + maskelenmiş mesaj
+        kind, msg = "unexpected", f"{type(exc).__name__}: {redact(str(exc), secrets)}"[:300]
+    else:
+        if not isinstance(out, AnalysisContent):
+            raise AnalysisProviderFailure("invalid_output", "Sağlayıcı beklenen şemada çıktı döndürmedi.")
+        return out
+    log.warning("AI sağlayıcı hatası (%s/%s): %s", provider.name, kind, msg)
+    raise AnalysisProviderFailure(kind, msg[:300])
+
+
+def _load_event(db: Session, event_id: int) -> Event:
+    e = db.get(Event, event_id)
+    if e is None:
+        raise LookupError("Olay bulunamadı")
+    if e.kind != "event":
+        raise NotAnalyzable("Yalnızca piyasa olayları analiz edilir; belge/gösterge kayıtları analiz edilmez.")
+    return e
+
+
+def latest(db: Session, event_id: int, provider: AnalysisProvider) -> EventAnalysis | None:
+    """En yeni kayıtlı analiz (varsa) ve güncel girdiye göre bayat olup olmadığı. Sağlayıcı ÇAĞRILMAZ."""
+    e = _load_event(db, event_id)
+    row = db.scalar(select(EventAnalysisRow).where(EventAnalysisRow.event_id == event_id, EventAnalysisRow.provider == provider.name).order_by(EventAnalysisRow.created_at.desc(), EventAnalysisRow.id.desc()).limit(1))
+    if row is None:
+        return None
+    data = prepare(e, provider.external)[0]
+    return _to_analysis(row, cached=True, stale=row.input_hash != input_hash(data, provider))
+
+
+def generate(db: Session, event_id: int, provider: AnalysisProvider, now: datetime | None = None) -> EventAnalysis:
+    e = _load_event(db, event_id)
+    data, eligible, excluded, reason = prepare(e, provider.external)
+    if data.support_level == "insufficient":
+        raise NotAnalyzable("Analiz için kullanılabilir kaynak yok" + (f" ({'; '.join(excluded)})" if excluded else "") + ".")
+    h = input_hash(data, provider)
+    row = db.scalar(select(EventAnalysisRow).where(EventAnalysisRow.event_id == event_id, EventAnalysisRow.input_hash == h))
+    if row is not None:  # önbellek isabeti: sağlayıcı çağrılmaz
+        return _to_analysis(row, cached=True, stale=False)
+    t0 = time.monotonic()
+    draft = _call_provider(provider, data)
+    duration = round(time.monotonic() - t0, 2)
+    corpus = build_corpus(data) if getattr(provider, "guards", True) else None
+    content, dropped = ground(draft, {r.ref for r in data.sources}, data.support_level, corpus)
+    row = EventAnalysisRow(
+        event_id=event_id, input_hash=h, provider=provider.name, model=provider.model, prompt_version=provider.prompt_version,
+        schema_version=SCHEMA_VERSION, is_demo=provider.is_demo, support_level=data.support_level,
+        source_ids=[s.id for s in eligible],
+        payload={"sources": [r.model_dump() for r in data.sources], "content": content.model_dump(), "support_reason": reason,
+                 "dropped_statements": dropped, "excluded_sources": excluded, "external": provider.external,
+                 "duration_seconds": duration},
+        created_at=now or datetime.now(UTC).replace(tzinfo=None),
+    )
+    db.add(row)
+    db.commit()
+    return _to_analysis(row, cached=False, stale=False)
