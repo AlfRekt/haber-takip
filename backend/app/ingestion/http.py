@@ -99,13 +99,36 @@ class HttpClient:
             except (TypeError, ValueError):
                 return None
 
-    def get(self, url: str, params: dict | None = None, headers: dict | None = None) -> httpx.Response:
+    @staticmethod
+    def _read_capped(resp: httpx.Response, max_bytes: int, where: str) -> httpx.Response:
+        """Reads a streamed body, aborting as soon as it exceeds max_bytes (counted after decompression)."""
+        try:
+            declared = resp.headers.get("content-length", "")
+            if declared.isdigit() and int(declared) > max_bytes:
+                raise ProviderError(f"{where}: yanıt boyut sınırını aşıyor ({declared} > {max_bytes} bayt)")
+            body, size = [], 0
+            for chunk in resp.iter_bytes():
+                size += len(chunk)
+                if size > max_bytes:
+                    raise ProviderError(f"{where}: yanıt boyut sınırını aşıyor (> {max_bytes} bayt)")
+                body.append(chunk)
+        except httpx.HTTPError as exc:  # mid-body timeout/decoding error: raw text may contain the URL
+            raise ProviderError(f"{where}: yanıt okunamadı ({type(exc).__name__})") from None
+        finally:
+            resp.close()
+        headers = {k: v for k, v in resp.headers.items() if k.lower() not in ("content-encoding", "content-length")}
+        return httpx.Response(resp.status_code, headers=headers, content=b"".join(body), request=resp.request)
+
+    def get(self, url: str, params: dict | None = None, headers: dict | None = None,
+            max_bytes: int | None = None) -> httpx.Response:
+        """`max_bytes`: stream the body and stop reading once it is larger (no full download of oversized replies)."""
         where = self._where(url)
         for attempt in range(self.max_retries + 1):
             last_attempt = attempt == self.max_retries
             self._throttle()
             try:
-                resp = self._client.get(url, params=params, headers=headers)
+                req = self._client.build_request("GET", url, params=params, headers=headers)
+                resp = self._client.send(req, stream=max_bytes is not None)
             except (httpx.TimeoutException, httpx.TransportError) as exc:
                 if last_attempt:
                     raise ProviderError(f"{where}: ağ hatası veya zaman aşımı ({type(exc).__name__})") from None
@@ -115,6 +138,10 @@ class HttpClient:
                 raise ProviderError(f"{where}: istek hatası ({type(exc).__name__})") from None
 
             code = resp.status_code
+            if max_bytes is not None and code < 400:
+                return self._read_capped(resp, max_bytes, where)
+            if code >= 400:
+                resp.close()  # streamed error reply: body is not used
             if code == 429:
                 wait = self._retry_after(resp)
                 if last_attempt or wait is None or wait > MAX_RETRY_AFTER_SECONDS:

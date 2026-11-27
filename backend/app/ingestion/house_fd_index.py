@@ -98,7 +98,7 @@ class HouseFdIndexAdapter(SourceAdapter):
             headers["If-None-Match"] = state.etag
         if state and state.last_modified:
             headers["If-Modified-Since"] = state.last_modified
-        resp = self.http.get(INDEX_URL.format(year=year), headers=headers)
+        resp = self.http.get(INDEX_URL.format(year=year), headers=headers, max_bytes=MAX_ZIP_BYTES)
         if resp.status_code == 304:
             report.message = f"{index_file} değişmedi (HTTP 304); hiçbir şey yazılmadı."
             return

@@ -1,0 +1,131 @@
+import { useEffect, useState } from 'react'
+import {
+  EMPTY_CONGRESS_FILTERS, congressQuery, fetchCongressReview, fetchCongressTrades, validateCongressFilters,
+  type CongressFilters,
+} from './api'
+import { CONGRESS_NOTICE, OWNER_LABELS, PARSE_STATUS_LABELS, TX_TYPE_LABELS, fmtDate, fmtIsoDay } from './labels'
+import type { CongressReviewItem, CongressTradePage } from './types'
+
+const PAGE = 50
+
+// M5.4: salt okunur liste. Puan, sıralama önerisi, toplam/net tutar veya tahmini tutar YOK.
+export default function CongressTrades() {
+  const [filters, setFilters] = useState<CongressFilters>(EMPTY_CONGRESS_FILTERS)
+  const [offset, setOffset] = useState(0)
+  const [page, setPage] = useState<CongressTradePage | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [review, setReview] = useState<CongressReviewItem[] | null>(null)
+  const [reviewError, setReviewError] = useState<string | null>(null)
+  const invalid = validateCongressFilters(filters)
+
+  useEffect(() => {
+    if (invalid) return
+    let alive = true
+    fetchCongressTrades(congressQuery(filters, offset, PAGE))
+      .then((p) => { if (alive) { setPage(p); setError(null) } })
+      .catch((e: Error) => { if (alive) setError(e.message) })
+    return () => { alive = false }
+  }, [filters, offset, invalid])
+
+  useEffect(() => {
+    fetchCongressReview().then(setReview).catch((e: Error) => setReviewError(e.message))
+  }, [])
+
+  const set = (k: keyof CongressFilters) => (e: { target: { value: string } }) => {
+    setFilters({ ...filters, [k]: e.target.value })
+    setOffset(0)
+  }
+
+  return (
+    <section>
+      <h2>ABD Kongresi İşlemleri</h2>
+      <div className="banner" role="note" data-testid="congress-notice">{CONGRESS_NOTICE}</div>
+      <p className="muted">
+        Kaynak: ABD Temsilciler Meclisi resmî PTR bildirimleri (yalnızca elektronik PDF'ler ayrıştırılır). Tutar, belgede
+        bildirilen aralık etiketidir; kesin tutar değildir. İşlem tarihi ile bildirim tarihi arasında yasal olarak 45 güne
+        kadar fark olabilir.
+      </p>
+
+      <form className="filters" onSubmit={(e) => e.preventDefault()} aria-label="Kongre filtreleri">
+        <label>Üye adı<input value={filters.member} onChange={set('member')} maxLength={100} /></label>
+        <label>Sembol<input value={filters.ticker} onChange={set('ticker')} maxLength={20} /></label>
+        <label>İşlem türü
+          <select value={filters.transactionType} onChange={set('transactionType')}>
+            <option value="">Tümü</option>
+            {Object.entries(TX_TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
+        <label>İşlem tarihi (başlangıç)<input type="date" value={filters.txFrom} onChange={set('txFrom')} /></label>
+        <label>İşlem tarihi (bitiş)<input type="date" value={filters.txTo} onChange={set('txTo')} /></label>
+        <label>Bildirim tarihi (başlangıç)<input type="date" value={filters.filedFrom} onChange={set('filedFrom')} /></label>
+        <label>Bildirim tarihi (bitiş)<input type="date" value={filters.filedTo} onChange={set('filedTo')} /></label>
+        <button type="button" onClick={() => { setFilters(EMPTY_CONGRESS_FILTERS); setOffset(0) }}>Temizle</button>
+      </form>
+
+      {invalid ? <p className="error" role="alert">{invalid}</p>
+        : error ? <p className="error" role="alert">Kongre işlemleri yüklenemedi: {error}</p>
+        : !page ? <p>Yükleniyor…</p>
+        : page.items.length === 0 ? <p className="muted">Bu filtrelerle kayıtlı işlem yok.</p>
+        : (
+          <>
+            <p className="muted">{page.total} kayıttan {page.offset + 1}–{page.offset + page.items.length} gösteriliyor (bildirim tarihine göre, en yeni önce).</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Üye</th><th>Meclis</th><th>Varlık (belgedeki gibi)</th><th>Sembol</th><th>İşlem türü</th>
+                  <th>İşlem tarihi</th><th>Bildirim tarihi</th><th>Tutar aralığı (bildirilen)</th><th>Sahip</th><th>Belge</th>
+                </tr>
+              </thead>
+              <tbody>
+                {page.items.map((t) => (
+                  <tr key={t.id}>
+                    <td>{t.member_name}{t.state_district && <span className="muted"> ({t.state_district})</span>}</td>
+                    <td>{t.chamber === 'house' ? 'Temsilciler Meclisi' : t.chamber}</td>
+                    <td>{t.asset_name_raw}</td>
+                    <td>{t.ticker ?? '—'}</td>
+                    <td>{TX_TYPE_LABELS[t.transaction_type] ?? t.transaction_type} <span className="muted">({t.transaction_type_raw})</span></td>
+                    <td data-testid="tx-date">{fmtIsoDay(t.transaction_date)}</td>
+                    <td data-testid="filed-date">
+                      {fmtIsoDay(t.filed_date)}
+                      {t.notified_date && <div className="muted">Haberdar olunma: {fmtIsoDay(t.notified_date)}</div>}
+                    </td>
+                    <td data-testid="amount">{t.amount_range_label}</td>
+                    <td>
+                      {OWNER_LABELS[t.owner] ?? t.owner}{t.owner_code_raw && <span className="muted"> ({t.owner_code_raw})</span>}
+                      {t.owner_inferred && <div className="muted" title="Belgede sahip sütunu boş; üyenin kendisi varsayıldı.">varsayım</div>}
+                    </td>
+                    <td>
+                      <a href={t.document_url} target="_blank" rel="noreferrer noopener">Resmî PDF</a>
+                      <div className="muted">{PARSE_STATUS_LABELS[t.parse_status] ?? t.parse_status}{t.parsed_at && ` · alındı ${fmtDate(t.parsed_at)}`}</div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p>
+              <button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>Önceki</button>{' '}
+              <button type="button" disabled={offset + PAGE >= page.total} onClick={() => setOffset(offset + PAGE)}>Sonraki</button>
+            </p>
+          </>
+        )}
+
+      <h3>Elle kontrol gerekli</h3>
+      <p className="muted">Taranmış veya kısmen ayrıştırılamayan belgeler ile tekrar tekrar indirilemeyen PDF'ler. Bu belgelerdeki işlemler yukarıdaki tabloda eksik olabilir.</p>
+      {reviewError ? <p className="error" role="alert">Elle kontrol listesi yüklenemedi: {reviewError}</p>
+        : !review ? <p>Yükleniyor…</p>
+        : review.length === 0 ? <p className="muted">Elle kontrol bekleyen belge yok.</p>
+        : (
+          <ul data-testid="review-list">
+            {review.map((r) => (
+              <li key={r.id}>
+                <strong>{r.member_name}</strong> · belge {r.source_doc_id} · bildirim {fmtIsoDay(r.filed_date)} ·{' '}
+                {PARSE_STATUS_LABELS[r.parse_status] ?? r.parse_status} · kaydedilen satır: {r.trade_rows}
+                {r.parse_notes && <div className="muted">Neden: {r.parse_notes}</div>}
+                <a href={r.document_url} target="_blank" rel="noreferrer noopener">Resmî PDF</a>
+              </li>
+            ))}
+          </ul>
+        )}
+    </section>
+  )
+}

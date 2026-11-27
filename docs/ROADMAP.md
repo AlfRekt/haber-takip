@@ -184,10 +184,7 @@
 - [x] M5.2 (HABA-27): `CongressFiling` modeli + `CongressTrade` şeması, `house_fd_index` adaptörü (yalnızca PTR indeksi, koşullu istek, varsayılan kapalı `HOUSE_FD_ENABLED`). Canlı: 483 PTR.
 - [x] M5.3 (HABA-29): elektronik PTR PDF satır ayrıştırma (`house_fd_pdf`, varsayılan kapalı `HOUSE_FD_PDF_ENABLED`, çalıştırma başına ≤10/kod tavanı 25; taranmış → elle kontrol, OCR yok). Canlı: 5 PDF → 4 `parsed` (194 satır), 1 taranmış.
 - [ ] Senate: kurul kararı (ertele / şart metnini elle sağla).
-- [ ] İşlem ve bildirim tarihlerini ayrı sakla.
-- [ ] Açıklanan tutar aralıklarını koru.
-- [ ] Orijinal belge bağlantısı göster.
-- [ ] Bildirim gecikmesi uyarısı ekle.
+- [x] M5.4 (HABA-31): salt okunur API (`/api/congress/trades`, `/api/congress/review`) + "Kongre İşlemleri" ekranı: işlem/bildirim tarihleri ayrı, tutar etiketi birebir, resmî PDF bağlantısı, sabit gecikme/sinyal-değildir uyarısı, elle kontrol listesi; inmeyen PDF için deneme sayacı → `failing`.
 - [ ] Bildirimleri ilgili şirketlerle ilişkilendir.
 
 ## M6 — Kişisel kullanım ve değerlendirme

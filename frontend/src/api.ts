@@ -1,4 +1,4 @@
-import type { EventAnalysis, EventDetail, ProviderInfo, SourceStatus, WeeklyReport } from './types'
+import type { CongressReviewItem, CongressTradePage, EventAnalysis, EventDetail, ProviderInfo, SourceStatus, WeeklyReport } from './types'
 
 export interface Filters {
   dateFrom: string
@@ -90,3 +90,40 @@ export async function fetchProviders(): Promise<ProviderInfo[]> {
   const body = await res.json()
   return Array.isArray(body) ? (body as ProviderInfo[]).filter((p) => p && typeof p.name === 'string') : []
 }
+
+// M5.4: Kongre işlemleri (salt okunur).
+export interface CongressFilters {
+  member: string
+  ticker: string
+  transactionType: string
+  txFrom: string
+  txTo: string
+  filedFrom: string
+  filedTo: string
+}
+
+export const EMPTY_CONGRESS_FILTERS: CongressFilters = { member: '', ticker: '', transactionType: '', txFrom: '', txTo: '', filedFrom: '', filedTo: '' }
+
+export function congressQuery(f: CongressFilters, offset: number, limit: number): string {
+  const p = new URLSearchParams()
+  if (f.member.trim()) p.set('member', f.member.trim())
+  if (f.ticker.trim()) p.set('ticker', f.ticker.trim())
+  if (f.transactionType) p.set('transaction_type', f.transactionType)
+  if (f.txFrom) p.set('tx_from', f.txFrom)
+  if (f.txTo) p.set('tx_to', f.txTo)
+  if (f.filedFrom) p.set('filed_from', f.filedFrom)
+  if (f.filedTo) p.set('filed_to', f.filedTo)
+  p.set('limit', String(limit))
+  p.set('offset', String(offset))
+  return p.toString()
+}
+
+export function validateCongressFilters(f: CongressFilters): string | null {
+  if (f.txFrom && f.txTo && f.txFrom > f.txTo) return 'İşlem tarihi: başlangıç bitişten sonra olamaz.'
+  if (f.filedFrom && f.filedTo && f.filedFrom > f.filedTo) return 'Bildirim tarihi: başlangıç bitişten sonra olamaz.'
+  if (f.ticker.trim() && !/^[A-Za-z0-9.$-]+$/.test(f.ticker.trim())) return 'Sembol yalnızca harf, rakam, nokta, $ ve - içerebilir.'
+  return null
+}
+
+export const fetchCongressTrades = (query: string) => get<CongressTradePage>(`/api/congress/trades?${query}`)
+export const fetchCongressReview = () => get<CongressReviewItem[]>('/api/congress/review')

@@ -115,7 +115,11 @@ GET /api/events?demo=false         # yalnızca canlı kaynaklardan gelen olaylar
 GET /api/sources/status            # sağlayıcı yapılandırma/son çalışma durumu (anahtar içermez)
 GET /api/events?kind=document      # rutin resmî belgeler (10-K, 10-Q, 6-K, yalnızca-9.01 8-K)
 GET /api/events?kind=indicator     # veri noktaları (EIA); kind=all hepsi, varsayılan kind=event
+GET /api/congress/trades?member=demo&tx_from=2026-01-01&sort=transaction_date&limit=50   # House PTR satırları (salt okunur)
+GET /api/congress/review           # elle kontrol gereken / indirilemeyen (failing) belgeler
 ```
+
+**Kongre işlemleri (M5.4, arayüzde `#/congress`):** bildirimler gecikmeli ve eksik olabilir; kişinin gerçek zamanlı ve eksiksiz portföyünü göstermez; yatırım sinyali değildir. İşlem, haberdar olunma ve bildirim (dosyalama) tarihleri ayrıdır; tutar yalnızca bildirilen aralık etiketidir (toplanmaz, tahmin edilmez).
 
 **Kayıt türleri (M2.6):** varsayılan liste yalnızca piyasa *olaylarıdır* (`kind=event`). Rutin resmî belgeler (`document`) ve EIA veri noktaları (`indicator`) kaynak kaydı olarak saklanır ama olay listesine girmez; önem puanı almazlar. **Tarihler:** `event_date_precision="date"` ise kaynakta yalnızca tarih vardır (saat gösterilmez); `published_at=null` ise kaynak gerçek yayın zamanı vermemiştir (alınma zamanı `ingested_at` olarak ayrıca verilir, yayın diye sunulmaz). **Doğrulama:** `confirmed_by_primary_source` = *resmî belge mevcut*; belgedeki beyanları veya ilişkili haber iddialarını doğrulamaz. Sağlayıcı durumları: `ok`, `partial` (bazı şirket/seri başarısız), `error`, `rate_limited`, `quota_exceeded`, `unavailable`, `disabled`, `skipped_recent`.
 

@@ -209,3 +209,54 @@ export interface ProviderInfo {
   available: boolean
   detail: string | null
 }
+
+// M5.4: ABD Kongresi bildirimleri (salt okunur). Tutar etiketi belgedeki gibidir; tahmini tutar/puan yoktur.
+export interface CongressTrade {
+  id: number
+  chamber: string
+  member_name: string
+  state_district: string | null
+  asset_name_raw: string
+  ticker: string | null
+  asset_type_code: string | null
+  transaction_type_raw: string
+  transaction_type: string
+  transaction_date: string | null // işlem tarihi (YYYY-MM-DD)
+  notified_date: string | null // üyenin işlemden haberdar olduğu tarih (belge sütunu)
+  filed_date: string | null // bildirimin dosyalandığı tarih (indeks)
+  amount_range_label: string
+  owner_code_raw: string | null
+  owner: string
+  owner_inferred: boolean
+  description_raw: string | null
+  source_doc_id: string
+  document_url: string
+  retrieved_at: string
+  parsed_at: string | null
+  parse_status: string
+  parser_version: string | null
+}
+
+export interface CongressTradePage {
+  total: number
+  limit: number
+  offset: number
+  items: CongressTrade[]
+  notice: string
+}
+
+export interface CongressReviewItem {
+  id: number
+  chamber: string
+  member_name: string
+  state_district: string | null
+  source_doc_id: string
+  filed_date: string | null
+  document_url: string
+  document_format: string
+  parse_status: string
+  parse_notes: string | null
+  download_attempts: number
+  parsed_at: string | null
+  trade_rows: number
+}

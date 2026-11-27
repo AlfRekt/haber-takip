@@ -40,6 +40,10 @@ DESC_WRAP_RISK_CHARS = 40
 # Default 10 PDFs x >=2 s ~ 20 s per run; at a 6 h interval ~40 requests/day, enough for ~1.5 new PTRs/day plus
 # the backlog. The hard cap keeps a mistyped setting/--limit from turning a run into a bulk download.
 HARD_MAX_PER_RUN = 25
+# M5.4: after this many consecutive failed downloads a filing becomes parse_status="failing" and is no longer selected,
+# so a permanently broken URL does not use up the per-run limit. Only counted in runs where another PDF downloaded. Manual reset: docs/PROJECT_STATUS.md (M5.4).
+MAX_DOWNLOAD_ATTEMPTS = 3
+FAILING_STATUS = "failing"
 
 # Official House PTR amount categories (5 U.S.C. §13104(d)(1) (A)-(I), label format as seen on the electronic form).
 # Only an exact label match fills amount_min/max. "Over ..." labels are not verified -> left empty.
@@ -229,17 +233,19 @@ class HousePtrPdfAdapter(SourceAdapter):
 
     def pending(self, db: Session) -> list[CongressFiling]:
         """PTRs never processed or processed by another parser version, newest first. Scanned PDFs are not
-        re-downloaded (format detection does not depend on the parser version)."""
+        re-downloaded (format detection does not depend on the parser version); `failing` ones wait for a manual reset."""
         return list(db.scalars(
             select(CongressFiling)
             .where(CongressFiling.chamber == "house", CongressFiling.filing_type == "ptr",
                    CongressFiling.document_format != "scanned_pdf",
+                   CongressFiling.parse_status != FAILING_STATUS,
                    or_(CongressFiling.parser_version.is_(None), CongressFiling.parser_version != PARSER_VERSION))
             .order_by(CongressFiling.filed_date.desc().nulls_last(), CongressFiling.id.desc())
             .limit(self.limit)))
 
     def collect(self, db: Session, report) -> None:
         stats: dict[str, int] = {}
+        failures: list[tuple[CongressFiling, str]] = []
         for filing in self.pending(db):
             self.attempted += 1
             report.fetched += 1
@@ -250,9 +256,16 @@ class HousePtrPdfAdapter(SourceAdapter):
             except ProviderError as exc:
                 self.failed += 1
                 self.warnings.append(f"{filing.source_doc_id}: {exc}"[:150])
+                failures.append((filing, str(exc)))
                 continue
             status = self._process(db, filing, content)
             stats[status] = stats.get(status, 0) + 1
+            db.commit()
+        # Count a failure against the document only if another download worked in the same run: when every
+        # download fails it is most likely a site/network outage, which must not mark documents as failing.
+        if self.failed < self.attempted:
+            for filing, error in failures:
+                self._count_failure(filing, error)
             db.commit()
         if self.attempted and self.failed >= self.attempted:
             raise ProviderError(f"house_fd_pdf: tüm PDF indirmeleri başarısız ({self.failed}/{self.attempted}): "
@@ -262,10 +275,16 @@ class HousePtrPdfAdapter(SourceAdapter):
         report.message = (f"PDF={self.attempted} başarısız={self.failed} "
                           + " ".join(f"{k}={v}" for k, v in sorted(stats.items())))
 
+    def _count_failure(self, filing: CongressFiling, error: str) -> None:
+        filing.download_attempts = (filing.download_attempts or 0) + 1
+        if filing.download_attempts >= MAX_DOWNLOAD_ATTEMPTS:
+            filing.parse_status = FAILING_STATUS
+            filing.parse_notes = f"download_failed: {filing.download_attempts} deneme başarısız; son hata: {error}"[:500]
+
     def _download(self, url: str) -> bytes:
         if not url.startswith(PDF_URL_PREFIX):
             raise ProviderError("house_fd_pdf: beklenmeyen belge adresi")
-        resp = self.http.get(url, headers={"User-Agent": USER_AGENT})
+        resp = self.http.get(url, headers={"User-Agent": USER_AGENT}, max_bytes=MAX_PDF_BYTES)
         if resp.status_code != 200:
             raise ProviderError(f"house_fd_pdf: beklenmeyen yanıt (HTTP {resp.status_code})")
         content = resp.content
@@ -278,6 +297,7 @@ class HousePtrPdfAdapter(SourceAdapter):
     def _process(self, db: Session, filing: CongressFiling, content: bytes) -> str:
         filing.content_sha256 = hashlib.sha256(content).hexdigest()
         filing.parser_version, filing.parsed_at = PARSER_VERSION, self._now()
+        filing.download_attempts = 0
         db.execute(delete(CongressTrade).where(CongressTrade.filing_id == filing.id))  # re-parse replaces rows
         try:
             text = self._text(content)

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict
 
@@ -164,3 +164,56 @@ class SourceStatus(BaseModel):
     last_success_at: datetime | None
     last_error_at: datetime | None
     last_error_message: str | None  # runner'da maskelenmiş; anahtar içermez
+
+
+class CongressTradeOut(BaseModel):
+    """M5.4: one disclosed trade row. Raw document values; no score, no estimated amount, no aggregation."""
+    id: int
+    chamber: str
+    member_name: str  # raw index name parts joined; never merged or corrected
+    state_district: str | None
+    asset_name_raw: str
+    ticker: str | None  # only if written in the document
+    asset_type_code: str | None
+    transaction_type_raw: str
+    transaction_type: str
+    transaction_date: date | None  # date of the trade
+    notified_date: date | None  # date the filer was notified of the trade (document column)
+    filed_date: date | None  # date the report was filed with the Clerk (index); separate from the trade date
+    amount_range_label: str  # verbatim disclosed range label
+    owner_code_raw: str | None
+    owner: str
+    owner_inferred: bool  # True: owner column empty in the document -> "self" is an assumption
+    description_raw: str | None
+    source_doc_id: str
+    document_url: str  # official PDF
+    retrieved_at: datetime  # index data written
+    parsed_at: datetime | None  # PDF downloaded and parsed
+    parse_status: str
+    parser_version: str | None
+
+
+class CongressTradePage(BaseModel):
+    total: int
+    limit: int
+    offset: int
+    items: list[CongressTradeOut]
+    notice: str
+
+
+class CongressReviewItem(BaseModel):
+    """A filing that needs a human: scanned/partly unparseable (`needs_manual_review`) or not downloadable (`failing`)."""
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    chamber: str
+    member_name: str
+    state_district: str | None
+    source_doc_id: str
+    filed_date: date | None
+    document_url: str
+    document_format: str
+    parse_status: str
+    parse_notes: str | None
+    download_attempts: int
+    parsed_at: datetime | None
+    trade_rows: int  # rows stored from this document (partial parse keeps clean rows)

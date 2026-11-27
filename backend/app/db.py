@@ -42,6 +42,7 @@ _NEW_COLUMNS = {
         ("content_sha256", "VARCHAR(64)"),
         ("parser_version", "VARCHAR(20)"),
         ("parsed_at", "DATETIME"),
+        ("download_attempts", "INTEGER NOT NULL DEFAULT 0"),  # M5.4
     ],
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import CongressTrades from './CongressTrades'
 import EventDetail from './EventDetail'
 import EventList from './EventList'
 import SourcesPanel from './SourcesPanel'
@@ -19,8 +20,13 @@ export default function App() {
       <header>
         <h1>Piyasa İstihbarat</h1>
         <p className="muted">Haftalık Piyasa Raporu · Bu uygulama yatırım tavsiyesi vermez.</p>
+        <nav aria-label="Bölümler">
+          <a href="#/">Haftalık rapor</a> · <a href="#/congress">Kongre İşlemleri</a>
+        </nav>
       </header>
-      {route.page === 'event' ? <EventDetail key={route.id} id={route.id} /> : <EventList />}
+      {route.page === 'event' ? <EventDetail key={route.id} id={route.id} />
+        : route.page === 'congress' ? <CongressTrades />
+        : <EventList />}
       <SourcesPanel />
     </main>
   )

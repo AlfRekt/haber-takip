@@ -69,3 +69,34 @@ export const LEVEL_LABELS: Record<string, string> = {
   medium: 'Orta (40–70)',
   low: 'Düşük (<40)',
 }
+
+// M5.4: Kongre işlemleri. Uyarı metni sabittir; API'den gelmese de her zaman gösterilir.
+export const CONGRESS_NOTICE =
+  'Bildirimler gecikmeli ve eksik olabilir; kişinin gerçek zamanlı ve eksiksiz portföyünü göstermez; yatırım sinyali değildir. Bir işlemin yapılmış olması fiyatın gelecekteki yönünü kanıtlamaz.'
+
+export const TX_TYPE_LABELS: Record<string, string> = {
+  purchase: 'Alım',
+  sale: 'Satım',
+  partial_sale: 'Kısmi satım',
+  exchange: 'Takas',
+  other: 'Diğer',
+}
+
+export const OWNER_LABELS: Record<string, string> = {
+  self: 'Üyenin kendisi',
+  spouse: 'Eş',
+  joint: 'Ortak',
+  dependent_child: 'Bakmakla yükümlü çocuk',
+  unknown: 'Bilinmiyor',
+}
+
+export const PARSE_STATUS_LABELS: Record<string, string> = {
+  parsed: 'Ayrıştırıldı',
+  needs_manual_review: 'Elle kontrol gerekli',
+  failing: 'PDF indirilemiyor (download_failed)',
+  not_parsed: 'Henüz işlenmedi',
+}
+
+// Takvim günü (YYYY-MM-DD): saat dilimi kaydırması ve sahte saat olmadan.
+export const fmtIsoDay = (d?: string | null) =>
+  d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('tr-TR', { dateStyle: 'medium', timeZone: 'UTC' }) : '—'

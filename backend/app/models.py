@@ -244,6 +244,8 @@ class CongressFiling(Base):
     content_sha256: Mapped[str | None] = mapped_column(String(64))
     parser_version: Mapped[str | None] = mapped_column(String(20))
     parsed_at: Mapped[datetime | None] = mapped_column(DateTime)
+    # M5.4: consecutive failed PDF downloads; at the threshold parse_status becomes "failing" (not retried).
+    download_attempts: Mapped[int] = mapped_column(default=0)
 
 
 class CongressTrade(Base):

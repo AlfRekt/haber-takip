@@ -1,0 +1,100 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import App from './App'
+import { CONGRESS_NOTICE } from './labels'
+import { parseRoute } from './route'
+import type { CongressReviewItem, CongressTrade, CongressTradePage } from './types'
+
+// M5.4 — DEMO: üye, varlık ve belge numaraları kurgusaldır.
+const trade = (over: Partial<CongressTrade> = {}): CongressTrade => ({
+  id: 1, chamber: 'house', member_name: 'Demo Alpha', state_district: 'ZZ01', asset_name_raw: 'DEMO Widgets Inc. (DWGT) [ST]',
+  ticker: 'DWGT', asset_type_code: 'ST', transaction_type_raw: 'S (partial)', transaction_type: 'partial_sale',
+  transaction_date: '2026-03-01', notified_date: '2026-03-04', filed_date: '2026-04-10',
+  amount_range_label: 'Spouse/DC Over $1,000,000', owner_code_raw: null, owner: 'self', owner_inferred: true,
+  description_raw: null, source_doc_id: '20000001', document_url: 'https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20000001.pdf',
+  retrieved_at: '2026-11-27T10:00:00', parsed_at: '2026-11-27T11:00:00', parse_status: 'parsed', parser_version: 'm5.3-3', ...over,
+})
+
+const pageOf = (items: CongressTrade[], total = items.length): CongressTradePage => ({ total, limit: 50, offset: 0, items, notice: 'x' })
+
+const reviewItem: CongressReviewItem = {
+  id: 9, chamber: 'house', member_name: 'Demo Gamma', state_district: 'ZZ02', source_doc_id: '9000003', filed_date: '2026-04-11',
+  document_url: 'https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/9000003.pdf', document_format: 'scanned_pdf',
+  parse_status: 'failing', parse_notes: 'download_failed: 3 deneme başarısız', download_attempts: 3, parsed_at: null, trade_rows: 0,
+}
+
+function mockFetch(trades: CongressTradePage | 'error', review: CongressReviewItem[] = []) {
+  const fn = vi.fn().mockImplementation(async (url: string) => {
+    if (url.startsWith('/api/congress/trades')) {
+      return trades === 'error'
+        ? { ok: false, status: 500, json: async () => ({ detail: 'sunucu hatası' }) }
+        : { ok: true, json: async () => trades }
+    }
+    if (url.startsWith('/api/congress/review')) return { ok: true, json: async () => review }
+    return { ok: true, json: async () => [] }
+  })
+  vi.stubGlobal('fetch', fn)
+  return fn
+}
+
+function open() {
+  window.location.hash = '#/congress'
+  render(<App />)
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  window.location.hash = ''
+})
+
+describe('Kongre İşlemleri ekranı', () => {
+  it('route', () => {
+    expect(parseRoute('#/congress')).toEqual({ page: 'congress' })
+    expect(parseRoute('#/congressX')).toEqual({ page: 'list' })
+  })
+
+  it('shows the notice, two separate date columns and the verbatim amount label', async () => {
+    mockFetch(pageOf([trade()]), [reviewItem])
+    open()
+    expect(screen.getByTestId('congress-notice')).toHaveTextContent(CONGRESS_NOTICE)
+    expect(await screen.findByText('Demo Alpha')).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'İşlem tarihi' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Bildirim tarihi' })).toBeInTheDocument()
+    expect(screen.getByTestId('tx-date')).toHaveTextContent('1 Mar 2026')
+    expect(screen.getByTestId('filed-date')).toHaveTextContent('10 Nis 2026')
+    expect(screen.getByTestId('amount').textContent).toBe('Spouse/DC Over $1,000,000')
+    expect(screen.getByText('varsayım')).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Resmî PDF' })[0]).toHaveAttribute('href', trade().document_url)
+    expect(await screen.findByText(/download_failed: 3 deneme/)).toBeInTheDocument()
+    expect(screen.queryByText(/puan|en çok alınan|getiri/i)).toBeNull()
+  })
+
+  it('empty state keeps the notice', async () => {
+    mockFetch(pageOf([]))
+    open()
+    expect(await screen.findByText('Bu filtrelerle kayıtlı işlem yok.')).toBeInTheDocument()
+    expect(await screen.findByText('Elle kontrol bekleyen belge yok.')).toBeInTheDocument()
+    expect(screen.getByTestId('congress-notice')).toBeInTheDocument()
+  })
+
+  it('error state keeps the notice', async () => {
+    mockFetch('error')
+    open()
+    expect(await screen.findByRole('alert')).toHaveTextContent('sunucu hatası')
+    expect(screen.getByTestId('congress-notice')).toHaveTextContent(CONGRESS_NOTICE)
+  })
+
+  it('filters go to the query; invalid date range is not sent', async () => {
+    const fn = mockFetch(pageOf([trade()]))
+    open()
+    await screen.findByText('Demo Alpha')
+    fireEvent.change(screen.getByLabelText('Sembol'), { target: { value: 'dwgt' } })
+    await waitFor(() => expect(fn.mock.calls.some(([u]) => String(u).includes('ticker=dwgt'))).toBe(true))
+    const before = fn.mock.calls.length
+    fireEvent.change(screen.getByLabelText('İşlem tarihi (başlangıç)'), { target: { value: '2026-05-01' } })
+    fireEvent.change(screen.getByLabelText('İşlem tarihi (bitiş)'), { target: { value: '2026-04-01' } })
+    expect(await screen.findByRole('alert')).toHaveTextContent('İşlem tarihi')
+    expect(fn.mock.calls.slice(before).some(([u]) => String(u).includes('tx_to=2026-04-01'))).toBe(false)
+  })
+})
