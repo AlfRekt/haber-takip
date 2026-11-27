@@ -65,11 +65,22 @@ cd backend
 ..\.venv\Scripts\python -m app.ingestion --due
 ```
 
-   Windows Görev Zamanlayıcı örneği (15 dakikada bir; **yalnızca örnek**, kaydetmek size kalmış — yolu kendi klasörünüze göre düzeltin):
+   Windows Görev Zamanlayıcı için `scripts/collect-due.cmd` kullanın: kök `.venv` Python'unu bulur, `backend`'e geçer,
+   `--due` çalıştırır ve çıktıyı zaman damgasıyla `backend/ingest.log` dosyasına ekler (Git'e girmez). Çıkış kodu
+   toplamanınkiyle aynıdır. Önce elle bir kez deneyin:
 
 ```powershell
-schtasks /Create /TN "HaberTakip\Toplama" /SC MINUTE /MO 15 /TR "cmd /c cd /d \"C:\Users\Alf\Desktop\Haber Takip Paperclip\backend\" && \"..\.venv\Scripts\python.exe\" -m app.ingestion --due >> ingest.log 2>&1"
+.\scripts\collect-due.cmd
 ```
+
+   Sonra görevi kaydedin (15 dakikada bir; **kaydetmek size kalmış** — yolu kendi klasörünüze göre düzeltin):
+
+```powershell
+schtasks /Create /TN "HaberTakip\Toplama" /SC MINUTE /MO 15 /TR "\"C:\Users\Alf\Desktop\Haber Takip Paperclip\scripts\collect-due.cmd\""
+```
+
+   Kontrol / elle tetikleme / kaldırma: `schtasks /Query /TN "HaberTakip\Toplama" /V`, `schtasks /Run /TN "HaberTakip\Toplama"`,
+   `schtasks /Delete /TN "HaberTakip\Toplama" /F`. Görev yalnızca oturumunuz açıkken çalışır (Görev Zamanlayıcı varsayılanı).
 
 3. Arayüzde "Veri → Canlı kaynaklar" seçin; alttaki "Veri kaynakları ve durumları" panelinde son çalışmayı görün.
    EIA için yalnızca canlı doğrulanmış seri (`WCESTUS1`, haftalık ham petrol stoku) çekilir; sonuç **gösterge** olarak `kind=indicator` altında görünür, olay listesine girmez. Seri başına çekilen dönem sayısı `EIA_FETCH_ROWS` (varsayılan 6).
