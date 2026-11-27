@@ -56,7 +56,7 @@ class SourceArticle(Base):
     publisher: Mapped[str] = mapped_column(String(200))
     published_at: Mapped[datetime] = mapped_column(DateTime)
     ingested_at: Mapped[datetime] = mapped_column(DateTime)
-    source_type: Mapped[str] = mapped_column(String(40))  # primary_filing | company_pr | regulator | wire | news
+    source_type: Mapped[str] = mapped_column(String(40))  # primary_filing | company_pr | press_release_wire | regulator | wire | news | news_aggregated | official_data
     # Aynı ajans haberinin kopyalarını bağımsız saymamak için orijinal kaynak
     wire_origin: Mapped[str | None] = mapped_column(String(100), nullable=True)
     claim: Mapped[str | None] = mapped_column(Text, nullable=True)  # kaynağın öne sürdüğü iddia

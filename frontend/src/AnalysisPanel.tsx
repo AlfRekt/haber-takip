@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createAnalysis, fetchAnalysis, fetchProviders } from './api'
-import { SOURCE_TYPE_LABELS, fmtDate } from './labels'
+import { SOURCE_TYPE_HINTS, SOURCE_TYPE_LABELS, fmtDate } from './labels'
 import type { AnalysisSourceRef, EventAnalysis, InterpretationKind, ProviderInfo } from './types'
 
 const KIND_LABELS: Record<InterpretationKind, string> = {
@@ -276,7 +276,7 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
         {sources.map((s) => (
           <li key={s.ref}>
             [{s.ref}] <a href={s.url} target="_blank" rel="noreferrer noopener">{s.publisher}</a>{' '}
-            <span className="badge">{SOURCE_TYPE_LABELS[s.source_type] ?? s.source_type}</span>
+            <span className="badge" title={SOURCE_TYPE_HINTS[s.source_type]}>{SOURCE_TYPE_LABELS[s.source_type] ?? s.source_type}</span>
             {s.contradicts && <span className="badge v-disputed" data-testid="source-contradicts">ÇELİŞİYOR</span>}
             {s.title && <div className="muted">Başlık: {s.title}</div>}
             <div className="muted">Yayın: {s.published_at ? fmtDate(s.published_at) : 'Yayın tarihi mevcut değil'}</div>

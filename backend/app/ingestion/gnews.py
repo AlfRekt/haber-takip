@@ -24,6 +24,7 @@ import re
 from datetime import UTC, datetime
 
 from ..grouping import ArticleCandidate
+from ..verification import aggregated_source_type
 from .base import RawRecord, SourceAdapter, Window
 from .classify import classify_title
 from .errors import ProviderAuthError, ProviderError, RateLimited
@@ -155,7 +156,7 @@ class GNewsAdapter(SourceAdapter):
         cls = classify_title(title)
         return ArticleCandidate(
             url=url, publisher=publisher, title=title, published_at=published, event_date=None,
-            source_type="news_aggregated", category=first.category, event_type=cls.event_type,
+            source_type=aggregated_source_type(url), category=first.category, event_type=cls.event_type,
             companies=tuple(c.name for c in companies), sectors=(first.sector,), countries=(first.country,),
             provider=self.name, external_id=raw.provider_id, published_at_estimated=False, kind=cls.kind,
             score_inputs=provisional_inputs_for_title(cls.event_type, True, title) if cls.kind == "event" else {},

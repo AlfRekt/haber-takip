@@ -1,19 +1,20 @@
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
-from app.db import Base, get_db
+from app.db import Base, get_db, make_engine
 from app.main import create_app
 from app.seed import seed_demo
 
 
 @pytest.fixture()
-def session_factory():
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+def session_factory(tmp_path):
+    # File DB with a normal pool, like production (app.db.make_engine). A shared in-memory StaticPool
+    # connection was used by the test thread (open session) and TestClient's worker thread at once.
+    engine = make_engine(f"sqlite:///{tmp_path / 'test.db'}")
     Base.metadata.create_all(engine)
-    return sessionmaker(bind=engine, expire_on_commit=False)
+    yield sessionmaker(bind=engine, expire_on_commit=False)
+    engine.dispose()
 
 
 @pytest.fixture()

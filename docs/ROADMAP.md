@@ -24,7 +24,7 @@
 - [x] Tarih aralığı, şirket ve önem seviyesi filtreleri (+ kategori, + başlık araması); birlikte çalışır, API ve arayüzde tutarlı.
 - [ ] Belirsiz eşleşmeleri insan onayıyla birleştirme arayüzü (şimdilik yalnızca `GET /api/grouping/suggestions`).
 
-## M2.5 — Canlı veri kaynakları (kod tamamlandı, canlı doğrulama bekliyor — 2026-10-12)
+## M2.5 — Canlı veri kaynakları (kod tamamlandı; SEC EDGAR ve EIA `WCESTUS1` canlı doğrulandı — 2026-10-12)
 
 - [x] Kaynakları resmî dokümanlardan incele ve `docs/DATA_SOURCES.md` yaz.
 - [x] Bağımsız adaptörler: SEC EDGAR, EIA, Alpha Vantage (opsiyonel), GDELT (opsiyonel, varsayılan kapalı).
@@ -92,7 +92,7 @@
 - [x] Kaynak aileleri/bağımsızlık kuralları; şirket duyurusu ↔ haber yalnızca **ilişkilendirme önerisi**; arayüzde öneri bölümü.
 - [x] Canlı kayıtlar yeniden sınıflandırıldı (`reclassify`, kuru çalıştırma varsayılan, yedekli, kayıt silinmedi).
 - [ ] **Açık: Finnhub anahtarı kullanıcıda; canlı doğrulama yapılmadı.** Bağımsız haber çalışana kadar AI analizi ve otomatik haftalık rapor BAŞLATILMAZ.
-- [ ] Açık: NewsAPI / GNews / NYT değerlendirilmedi; sınıflandırma yalnızca İngilizce başlık; öneri onay/ret arayüzü yok.
+- [ ] Açık (M3.2 anındaki durum): NewsAPI / GNews / NYT değerlendirilmemişti. **Sonra:** GNews M4'te (2026-11-17) isteğe bağlı toplayıcı olarak eklendi (varsayılan kapalı, `news_aggregated`, bağımsız teyit sayılmaz); NewsAPI.org ve NYT M4-1c'de (2026-11-27) yalnızca belge olarak incelendi (NYT şartları okunamadı), entegre edilmedi. Sınıflandırma yalnızca İngilizce başlık; öneri onay/ret arayüzü yok.
 
 ## M3.9 — Kapalı kalıplı etki cümlesi ve Ollama-7 (2026-11-17)
 
@@ -101,7 +101,7 @@
 - [ ] **Açık:** Ollama-7 çıktılarının etiketlenmesi ve E5/E6 ölçümü (henüz performans metriği yok).
 - [ ] **Açık:** Ollama-6 → Ollama-7 çıkarma artışının (ana: nihai yorum 34→23, çıkarılan 41→54) nedeninin ayrıştırılması; tek koşuyla kesin sonuç çıkarılamaz.
 - [ ] **Açık:** Composer'ın açılma kararı (deneysel; alıntıda hedefin geçmesi etki ilişkisini kanıtlamaz). Etiketleme sonrası yeniden karar.
-- [x] Tam backend paketi yeniden çalıştırıldı (737 geçti, 7 seçilmedi; hedefli `test_analysis.py` koşusunda görülen TestClient/Windows asyncio self-pipe takılması tam pakette görülmedi).
+- [x] Tam backend paketi yeniden çalıştırıldı (2026-11-17, o tarihteki kapsam: 737 geçti, 7 seçilmedi — güncel sayı için M4 sağlamlaştırma bölümüne bakın; hedefli `test_analysis.py` koşusunda görülen TestClient/Windows asyncio self-pipe takılması tam pakette görülmedi).
 
 ## M3.8 — Koruma iyileştirmeleri ve bağımsız inceleme hazırlığı (2026-10-17)
 
@@ -163,14 +163,15 @@
 
 ## M4 — Canlı veri kaynakları
 
-- [x] SEC/EDGAR adaptörü (M2.5; canlı doğrulama bekliyor).
-- [x] EIA enerji verileri adaptörü (M2.5; canlı doğrulama bekliyor).
-- [~] Haber kaynağı: Alpha Vantage ve GDELT adaptörleri yazıldı (M2.5), ikisi de canlı doğrulanmadı; şartlar `DATA_SOURCES.md`'de.
+- [x] SEC/EDGAR adaptörü (M2.5; 2026-10-12 canlı doğrulandı: NVDA, 3 bildirim, tekrar çalıştırmada kopya yok).
+- [x] EIA enerji verileri adaptörü (M2.5; 2026-10-12 canlı doğrulandı: yalnızca `WCESTUS1`; diğer seriler doğrulanmadı).
+- [~] Haber kaynağı: Alpha Vantage ve GDELT adaptörleri yazıldı (M2.5), ikisinden de makale alınamadı (AV `NEWS_SENTIMENT` ücretsiz anahtarla premium kapılı — M3.0; GDELT HTTP 429 — M3.1); şartlar `DATA_SOURCES.md`'de.
 - [x] GNews isteğe bağlı toplayıcı adaptörü (varsayılan kapalı; ücretsiz plan: 100 istek/gün, 1 istek/sn, 10 makale/istek, 12 saat gecikme; `news_aggregated`). Tek canlı istek 2026-11-17 HTTP 200. Bir başarılı canlı ingestion koşusu: 10 ham kayıttan 7'si olaya dönüştü, 3'ü başlıkta NVDA eşleşmediği için atlandı; `news_aggregated` / `single_source`. Testler (Codex): GNews + runner 51 geçti; `test_analysis_m34.py` 27 geçti; backend tam paketi 777 geçti / 7 seçilmedi (1 Starlette/httpx deprecation uyarısı).
 - [x] GNews AI izin kaydı: `external_ai="unverified"`, `local_ok=True` — hukuki izin değil, yalnızca kişisel yerel kullanım için uygulama politikası yorumu; harici AI'ye gönderilmez. Event 51 için `qwen3:8b` ile tek yerel analiz denemesi (yalnızca başlık/üst veri; kalite metriği sayılmaz).
 - [ ] Açık: bağımsız editoryal haber kaynağı hâlâ yok (GNews toplayıcıdır, bu açığı kapatmaz); GNews `publishedAt` doğruluğunun ve tekrarlı ajans kopyalarının bağımsız doğrulanması; GNews için harici AI izni (`unverified`).
 - [x] Hata kaydı (`ingestion_runs`), tekrar deneme ve hız limiti yönetimi (M2.5).
-- [x] Her olay için "Kaynağın son alınma zamanı" göstergesi (olay listesi + ayrıntı; `source_last_ingested_at` = bağlı kaynakların `ingested_at` en yenisi; yayın ve olay tarihinden ayrı; kaynak yoksa boş). Testleri çalıştırıldı (2026-11-17): backend tam paketi 737 geçti / 7 seçilmedi; frontend Vitest 71 geçti (9 dosya); `tsc -b` başarılı; Vite build ve lint çalıştırılmadı.
+- [x] Her olay için "Kaynağın son alınma zamanı" göstergesi (olay listesi + ayrıntı; `source_last_ingested_at` = bağlı kaynakların `ingested_at` en yenisi; yayın ve olay tarihinden ayrı; kaynak yoksa boş). Testleri çalıştırıldı (2026-11-17): backend tam paketi 737 geçti / 7 seçilmedi; frontend Vitest 71 geçti (9 dosya); `tsc -b` başarılı; Vite build ve lint o koşuda çalıştırılmadı (2026-11-27'de çalıştırıldı, bkz. aşağı).
+- [x] M4 sağlamlaştırma 1. dalga — test temeli (HABA-6, 2026-11-27): test fixture'ı (`conftest.py` `session_factory`) paylaşılan tek SQLite bağlantısı yerine geçici dosya SQLite kullanıyor + regresyon testi. Ölçülen: backend tam paketi **778 geçti, 0 başarısız, 7 seçilmedi**; Vitest **71 geçti (9 dosya)**; `tsc -b`, `vite build` başarılı; `oxlint` 0 hata, 1 önceden var olan uyarı. GNews takılması bu makinede yeniden üretilemedi.
 - [~] Kaynak durum paneli ve son çalışma zamanı arayüzde var; kaynak bazında tazelik uyarısı/eşiği yok (yalnızca son alınma zamanı gösteriliyor).
 
 ## M5 — ABD Kongresi İşlemleri

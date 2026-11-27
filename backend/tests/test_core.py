@@ -56,6 +56,12 @@ def test_score_bounds_and_explainable():
 
 
 # --- API ---
+def test_test_sessions_get_their_own_dbapi_connection(session_factory):
+    # Regression (HABA-6): an open test session and the TestClient worker thread must not share one sqlite3 connection.
+    with session_factory() as a, session_factory() as b:
+        assert a.connection().connection.dbapi_connection is not b.connection().connection.dbapi_connection
+
+
 @pytest.fixture()
 def client():
     engine = create_engine(

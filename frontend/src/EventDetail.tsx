@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchEvent } from './api'
 import { DemoBadge, DemoBanner, VerificationBadge } from './components'
-import { CATEGORY_LABELS, SOURCE_TYPE_LABELS, eventDateLabel, fmtDate, fmtEventDate, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL } from './labels'
+import { CATEGORY_LABELS, SOURCE_TYPE_HINTS, SOURCE_TYPE_LABELS,eventDateLabel, fmtDate, fmtEventDate, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL } from './labels'
 import AnalysisPanel from './AnalysisPanel'
 import RevisionHistory from './RevisionHistory'
 import type { EventDetail as Detail } from './types'
@@ -118,7 +118,7 @@ export default function EventDetail({ id }: { id: number }) {
         {event.sources.map((s) => (
           <li key={s.id} className={s.contradicts ? 'contradicts' : ''}>
             <a href={s.url} target="_blank" rel="noreferrer noopener">{s.publisher}</a>{' '}
-            <span className="badge">{SOURCE_TYPE_LABELS[s.source_type] ?? s.source_type}</span>
+            <span className="badge" title={SOURCE_TYPE_HINTS[s.source_type]}>{SOURCE_TYPE_LABELS[s.source_type] ?? s.source_type}</span>
             {s.contradicts && <span className="badge v-disputed">Çelişiyor</span>}
             {s.wire_origin && <span className="muted"> · ajans kaynağı: {s.wire_origin}</span>}
             {s.title && <div className="muted">Başlık: {s.title}</div>}

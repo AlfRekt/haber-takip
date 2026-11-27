@@ -1,17 +1,27 @@
 # Piyasa İstihbarat Uygulaması
 
-Kişisel kullanım için yerel çalışan piyasa istihbarat uygulaması. **Şu an yalnızca DEMO (kurgusal) verisiyle çalışır.** Bu uygulama yatırım tavsiyesi vermez.
+Kişisel kullanım için yerel çalışan piyasa istihbarat uygulaması. Bu uygulama yatırım tavsiyesi vermez.
+
+**Veri durumu** (ayrıntı: [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md)):
+- **DEMO:** `backend/app/seed.py` kayıtları kurgusaldır ve arayüzde "DEMO" etiketiyle görünür. Mock analiz sağlayıcısı da DEMO'dur.
+- **Gerçek, canlı doğrulanmış kaynaklar** (anahtar/ayar verildiğinde, komut satırından): SEC EDGAR bildirimleri, EIA (yalnızca `WCESTUS1`), resmî duyuru akışları (SEC, Federal Reserve) ve şirketlerin kendi IR/basın akışları (NVIDIA, AMD, Microsoft, Google, Apple).
+- **İsteğe bağlı, toplayıcı** (`news_aggregated`, bağımsız teyit sayılmaz): Finnhub ve GNews (GNews **varsayılan kapalı**, `GNEWS_ENABLED=false`).
+- **Bağımsız editoryal haber kaynağı yok.** Alpha Vantage haberleri ücretsiz anahtarla kapalı, GDELT bu ortamda 429 veriyor.
+- Yerel model (Ollama) analizi yalnızca taslaktır; kapalı kalıplı etki cümlesi (composer) **varsayılan kapalı** (`ANALYSIS_COMPOSE_ENABLED=false`).
 
 ## Yerelde çalıştırma (Windows / PowerShell)
 
 Backend (http://127.0.0.1:8000, API dokümanı: /docs):
 
 ```powershell
+# proje kökünde, tek geliştirme ortamı: kök .venv
+py -3.14 -m venv .venv
+.venv\Scripts\python -m pip install -r backend/requirements.lock
 cd backend
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
+..\.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
 ```
+
+Tek geliştirme ortamı proje kökündeki `.venv`'dir (`backend/.venv` kullanılmaz). `requirements.lock`, testleri geçen tam sürümleri sabitler (Python 3.14.2 ile üretildi). İzin verilen aralıklar `requirements.txt` içindedir; kilidi yenilemek için temiz bir ortama `requirements.txt` kurup `pip freeze --exclude pip` çıktısını kaydedin.
 
 Frontend (http://localhost:5173):
 
@@ -26,8 +36,8 @@ Opsiyonel: `.env.example` dosyasını `backend/.env` olarak kopyalayıp düzenle
 ## Testler
 
 ```powershell
-cd backend; .venv\Scripts\python -m pytest -q
-cd frontend; npm test; npm run build
+cd backend; ..\.venv\Scripts\python -m pytest -q
+cd ..\frontend; npm test; npm run build
 ```
 
 ## Canlı veri (opsiyonel)
@@ -40,9 +50,9 @@ Uygulama anahtarsız da açılır; canlı kaynaklar yapılandırılana kadar "de
 
 ```powershell
 cd backend
-.venv\Scripts\python -m app.ingestion                       # yapılandırılmış tüm kaynaklar
-.venv\Scripts\python -m app.ingestion --providers sec_edgar --days 7
-.venv\Scripts\python -m app.ingestion --force               # en az-aralık korumasını atlar (kotaya dikkat)
+..\.venv\Scripts\python -m app.ingestion                       # yapılandırılmış tüm kaynaklar
+..\.venv\Scripts\python -m app.ingestion --providers sec_edgar --days 7
+..\.venv\Scripts\python -m app.ingestion --force               # en az-aralık korumasını atlar (kotaya dikkat)
 ```
 
 3. Arayüzde "Veri → Canlı kaynaklar" seçin; alttaki "Veri kaynakları ve durumları" panelinde son çalışmayı görün.
@@ -56,7 +66,7 @@ cd backend
    **Koruma iyileştirmeleri (M3.8):** `docs/eval/v3/M3.8_report.md` — koruma ailesi bazında TP/FN/FP ölçümü, ilk geçiş ve düzeltilmiş sonuçlar ayrı; bağımsız insan inceleme sayfaları `docs/eval/v2/human_review_M3.7.md` ve `docs/eval/v3/human_review_M3.8.md`. Model hâlâ yalnızca taslak yardımcısı.
    **Yeniden değerlendirme (M3.7):** `docs/eval/v2/M3.7_report.md` — düzeltmelerle ciddi hata 26→2, ancak dayanaksız nedensellik/niyet hedefi (0) karşılanmadı; model yalnızca taslak yardımcısı. Ölçüm betiği: `backend/scripts/eval_quality_v2.py` (yalnızca veritabanı KOPYASINDA).
    **Kalite değerlendirmesi (M3.6):** `docs/eval/M3.6_report.md` — Qwen3-8B koşullu yeterli (taslak yorum yardımcısı), güvenilir analiz/rapor için değil; tekrar ölçmek için `backend/scripts/eval_quality.py` (yalnızca veritabanı KOPYASINDA çalışır). Finnhub canlı doğrulaması (2026-10-15): HTTP 200, şema doküman ile uyumlu; haber bağlantıları Finnhub yönlendirmesidir ve `related` etiketi güvenilir değildir (ayrıntı `docs/DATA_SOURCES.md`).
-4. Backend'i **yeniden başlatın** (yeni endpoint'ler için). Ağ gerektiren testler: `.venv\Scripts\python -m pytest -m network -rs` (anahtar yoksa atlanır).
+4. Backend'i **yeniden başlatın** (yeni endpoint'ler için). Ağ gerektiren testler: `cd backend; ..\.venv\Scripts\python -m pytest -m network -rs` (anahtar yoksa atlanır).
 
 ## API örnekleri
 

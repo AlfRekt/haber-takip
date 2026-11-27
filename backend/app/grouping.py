@@ -31,7 +31,7 @@ CROSS_FAMILY_SUGGEST_SIM = 0.4  # farklı kaynak ailelerinde yalnızca ÖNERİ �
 
 # Kaynak ailesi: şirketin kendi açıklaması ↔ bağımsız haber ↔ resmî kurum belgesi. Aileler arası eşleşme ASLA otomatik
 # birleştirilmez (bağımsızlık bilinmiyor; başlık benzerliği tek başına yetmez): yalnızca ilişkilendirme ÖNERİSİ.
-_FAMILY = {"company_pr": "company", "news": "news", "news_aggregated": "news", "wire": "news",
+_FAMILY = {"company_pr": "company", "press_release_wire": "company", "news": "news", "news_aggregated": "news", "wire": "news",
            "regulator": "official", "primary_filing": "official", "official_data": "official"}
 
 

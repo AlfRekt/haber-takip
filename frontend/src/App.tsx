@@ -3,12 +3,7 @@ import EventDetail from './EventDetail'
 import EventList from './EventList'
 import SourcesPanel from './SourcesPanel'
 import './index.css'
-
-// Bağımlılık eklememek için basit hash yönlendirme: #/ ve #/event/:id
-export function parseRoute(hash: string): { page: 'list' } | { page: 'event'; id: number } {
-  const m = /^#\/event\/(\d+)$/.exec(hash)
-  return m ? { page: 'event', id: Number(m[1]) } : { page: 'list' }
-}
+import { parseRoute } from './route'
 
 export default function App() {
   const [hash, setHash] = useState(window.location.hash)

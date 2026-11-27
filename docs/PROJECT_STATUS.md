@@ -1,10 +1,60 @@
 # Proje Durumu
 
-_Son güncelleme: 2026-11-17 — M3.9: `effect_target`/`effect_direction`/`composed` alanları ve Ollama-7 istemi eklendi, kapalı kalıplı etki cümlesi (composer) VARSAYILAN KAPALI bir bayrağın arkasında; Ollama-7 çıktıları henüz etiketlenmedi. Önceki durum (2026-10-17) — M3.8: korumalar iyileştirildi ve ölçüldü (alıntı–kaynak bağı, anlamsal çıkarım, başlık-sınırlı/spekülatif işaret, finans terimleri, yanlış pozitifler); bağımsız insan inceleme sayfaları hazırlandı; Ollama model konumu teşhis edildi (hiçbir şey değiştirilmedi). **Ciddi hata ilk geçişte 3 (hedef 0 karşılanmadı), düzeltmeli korumayla aynı çıktılarda 0 (bağımsız değil).** Model taslak yardımcısı olarak kalıyor. Önceki tur — M3.7: M3.6 hataları düzeltildi, aynı 24 olayla yeniden ölçüldü: ciddi hata 26→2, **E4 hedefi (0) KARŞILANMADI**; model taslak yardımcısı olarak kalmalı. Önceki tur — M3.6: Qwen3-8B kalite değerlendirmesi (24 olay, mock karşılaştırmalı): koşullu yeterli, rapora bağlanmamalı. Önceki tur — M3.5: yerel model (Ollama + Qwen3-8B, RX 6700 XT/Vulkan) projeye bağlandı; mock/DEMO korunuyor. Önceki tur — M3.4: Finnhub CANLI doğrulandı (HTTP 200, 1 istek); gerçek AI sağlayıcısı için hazırlık yapıldı (izin kaydı, hata sınıfları, DEMO ayrımı), sağlayıcı BAĞLANMADI. Önceki tur — M3.3: Finnhub anahtarı olmadığı için canlı test YAPILMADI; AI analiz altyapısı (şema, sağlayıcı arayüzü, mock, önbellek, arayüz) hazırlandı, gerçek AI bağlı değil. Önceki tur — M3.2: Guardian Open Platform şartları otomasyona izin vermediği için uygulanmadı; Finnhub adaptörü yazıldı (anahtar yok, canlı denenmedi); duyurular kural tabanlı sınıflandırıldı; şirket duyurusu↔haber ilişkisi yalnızca öneri._
+_Son güncelleme: 2026-11-27 — M4 3. dalga: tek geliştirme ortamı kök `.venv`, `backend/.venv` silindi; backend 790 geçti / 7 seçilmedi, frontend 73 geçti. Önceki — M4 sağlamlaştırma 1. dalga: test fixture'ı düzeltildi, backend 778 geçti / 7 seçilmedi; README/ROADMAP gerçek duruma göre güncellendi. Önceki durum (2026-11-17) — M3.9: `effect_target`/`effect_direction`/`composed` alanları ve Ollama-7 istemi eklendi, kapalı kalıplı etki cümlesi (composer) VARSAYILAN KAPALI bir bayrağın arkasında; Ollama-7 çıktıları henüz etiketlenmedi. Önceki durum (2026-10-17) — M3.8: korumalar iyileştirildi ve ölçüldü (alıntı–kaynak bağı, anlamsal çıkarım, başlık-sınırlı/spekülatif işaret, finans terimleri, yanlış pozitifler); bağımsız insan inceleme sayfaları hazırlandı; Ollama model konumu teşhis edildi (hiçbir şey değiştirilmedi). **Ciddi hata ilk geçişte 3 (hedef 0 karşılanmadı), düzeltmeli korumayla aynı çıktılarda 0 (bağımsız değil).** Model taslak yardımcısı olarak kalıyor. Önceki tur — M3.7: M3.6 hataları düzeltildi, aynı 24 olayla yeniden ölçüldü: ciddi hata 26→2, **E4 hedefi (0) KARŞILANMADI**; model taslak yardımcısı olarak kalmalı. Önceki tur — M3.6: Qwen3-8B kalite değerlendirmesi (24 olay, mock karşılaştırmalı): koşullu yeterli, rapora bağlanmamalı. Önceki tur — M3.5: yerel model (Ollama + Qwen3-8B, RX 6700 XT/Vulkan) projeye bağlandı; mock/DEMO korunuyor. Önceki tur — M3.4: Finnhub CANLI doğrulandı (HTTP 200, 1 istek); gerçek AI sağlayıcısı için hazırlık yapıldı (izin kaydı, hata sınıfları, DEMO ayrımı), sağlayıcı BAĞLANMADI. Önceki tur — M3.3: Finnhub anahtarı olmadığı için canlı test YAPILMADI; AI analiz altyapısı (şema, sağlayıcı arayüzü, mock, önbellek, arayüz) hazırlandı, gerçek AI bağlı değil. Önceki tur — M3.2: Guardian Open Platform şartları otomasyona izin vermediği için uygulanmadı; Finnhub adaptörü yazıldı (anahtar yok, canlı denenmedi); duyurular kural tabanlı sınıflandırıldı; şirket duyurusu↔haber ilişkisi yalnızca öneri._
 
 ## Mevcut durum
 
 M1–M3.5 temel özellikleri çalışıyor. M3.9 analiz altyapısı uygulanmış durumda; Ollama-7 kalite değerlendirmesi açık ve composer varsayılan kapalı. M4 kapsamında olay bazında kaynak son alınma zamanı göstergesi eklendi. Analiz sağlayıcıları: **mock (DEMO)** ve **yerel model (Ollama/Qwen3-8B, 127.0.0.1)**; harici (3. taraf) AI sağlayıcısı bağlı DEĞİL. Canlı doğrulanmış kaynaklar: SEC EDGAR bildirimleri, EIA (`WCESTUS1`, revizyon takibiyle), resmî duyuru akışları (SEC, Federal Reserve) ve **şirketlerin kendi haber odası/IR akışları** (NVIDIA, AMD, Microsoft, Google, Apple). **Bağımsız editoryal haber kaynağı hâlâ yok:** Alpha Vantage `NEWS_SENTIMENT` ücretsiz anahtarla premium kapılı, **GDELT üç denemede de HTTP 429 verdi (makale alınamadı)**. Şirket akışları şirketin kendi açıklamasıdır (`single_source`). Analiz kullanıcı isteğiyle mock (DEMO) veya yerel Ollama üzerinden oluşturulur; otomatik analiz ve otomatik haftalık rapor üretimi yoktur.
+
+## M4 sağlamlaştırma 1. dalga — test temeli ve belgeler (2026-11-27)
+
+**Test temeli (HABA-6):** `backend/tests/conftest.py` `session_factory` bellek içi SQLite'ı `StaticPool` ile kuruyordu; tüm test oturumları tek `sqlite3` bağlantısını paylaşıyor, TestClient bu bağlantıyı ayrı iş parçacığından kullanıyordu. Artık her test `tmp_path` içinde dosya SQLite ve `app.db.make_engine` kullanıyor; regresyon testi `test_core.py::test_test_sessions_get_their_own_dbapi_connection`. Uygulama kodu değişmedi.
+
+**Ölçülen sonuçlar (2026-11-27, düzeltmeden sonra):**
+- Backend tam paketi (`pytest.ini` varsayılanları): **778 geçti, 0 başarısız, 7 seçilmedi**, 45,7 sn (777 + 1 yeni regresyon testi). Düzeltmeden önce aynı makinede: 777 geçti / 7 seçilmedi, 14,4 sn.
+- Hedefli `test_gnews.py` + `test_runner.py` + `test_analysis_m34.py`: **78 geçti**.
+- Frontend: `vitest run` **71 geçti (9 dosya)**; `tsc -b` ve `vite build` başarılı; `oxlint` 0 hata, **1 uyarı** (`src/App.tsx:8`, önceden var).
+- Ortam: Python 3.14.2, fastapi 0.143.0, starlette 1.7.0, httpx 0.28.1, anyio 4.15.1, SQLAlchemy 2.1.4, pytest 9.1.1.
+
+**737 / 777 farkı:** iki sayı da kayıtlıdır ve silinmedi; farklı koşulara aittir. 737, M4 kaynak güncelliği göstergesi koşusudur (2026-11-17, aşağıdaki "olay bazında kaynak güncelliği" ve M3.9 bölümleri); 777, GNews adaptörü ve testleri eklendikten sonraki koşudur (aşağıdaki GNews bölümü; o testler o koşuya dahildir). Kayıtlarda iki koşunun saat sırası yok; aradaki 40 testin tamamının GNews/izin testlerinden geldiği doğrulanmadı. Güncel referans: yukarıdaki 778.
+
+**Bilinen sınırlar:** Denetçi ortamındaki GNews test takılması bu makinede düzeltmeden önce de **yeniden üretilemedi**; düzeltilen hata yalnızca testteki kanıtlanmış paylaşım hatasıdır. Bağımlılıklar sabitlenmemiş (`>=`). Tam paket süresi 14 → 46 sn. `test_core.py`'deki `client` fixture'ı hâlâ `StaticPool` kullanıyor (eşzamanlı paylaşım yok).
+
+**Belgeler (HABA-7):** README "yalnızca DEMO" ifadesi gerçek kaynak durumuyla değiştirildi; ROADMAP'te SEC/EIA canlı doğrulama, GNews/NewsAPI/NYT durumu ve test sayıları güncellendi. Kod değişikliği yok.
+
+## M4 2. dalga — bağımlılık kilidi (HABA-10, 2026-11-27)
+
+- Proje kökündeki `.venv`, Python **3.14.2** ile `--clear` yapılarak yeniden oluşturuldu ve `backend/requirements.txt`'ten kuruldu. `backend/requirements.lock` dosyası `pip freeze --exclude pip` çıktısıdır (30 paket; ör. fastapi 0.165.0, starlette 1.10.0, SQLAlchemy 2.1.9, httpx 0.29.0, pytest 9.2.0). `requirements.txt` değişmedi ve yeni bağımlılık eklenmedi.
+- Neden 3.14: belgelenen ajan ortamı (yukarıda) 3.14.2 sürümüdür ve `py` başlatıcısının varsayılanı da odur. Kurulun 3.13 + fastapi 0.116 koşusu bir venv'de değil, sistem Python 3.13'ün global paketleriyle yapılmıştı (orada pytest 7.4.3 kurulu; bu, `requirements.txt`'teki `pytest>=8.0` şartını karşılamıyor). Yani o ortam `requirements.txt`'ten kurulmamıştı.
+- Bu .venv ile backend tam paketi: **778 geçti, 0 başarısız, 7 seçilmedi**, 40,3 sn (pytest süresi). Yeni uyarı: starlette 1.10 `StarletteDeprecationWarning` (TestClient için `httpx2` öneriyor); bu yalnızca bir uyarı, test başarısızlığı değil. Yeni bağımlılık yasağı nedeniyle eklenmedi.
+- Kilit dosyasının yeniden üretilebildiği doğrulandı: geçici bir 3.14 venv'e lock dosyasından kurulum yapıldı, `pip freeze` çıktısı .venv ile birebir aynı çıktı (0 fark).
+- Sınırlar: Kilit dosyası yalnızca Windows ve Python 3.14 ile doğrulandı. Hash sabitlemesi yok. `backend/.venv` (eski, 3.14.2, fastapi 0.143) o aşamada bırakıldı; HABA-17'de silindi.
+
+## M4 3. dalga — tek venv (HABA-17, 2026-11-27)
+
+- Tek geliştirme ortamı proje kökündeki `.venv` (Python 3.14.2, `backend/requirements.lock`'tan). README kurulum/test/ingestion komutları buna göre sadeleştirildi (`backend` içinden `..\.venv\Scripts\python`). Kod değişikliği yok.
+- Kök `.venv` `pip freeze --exclude pip` ile kilit dosyası arasında **0 fark**.
+- `backend/.venv` silindi (`git ls-files backend/.venv` boştu; yeniden oluşturulabilir). Başka klasör silinmedi.
+- **Son kontroller (tüm 3. dalga, kök `.venv`):** backend tam paketi **790 geçti, 0 başarısız, 7 seçilmedi**, 51,0 sn (pytest), 1 uyarı. Frontend: `vitest run` **73 geçti (10 dosya)**, 12,2 sn; `tsc -b` başarılı (6,8 sn); `vite build` başarılı (4,6 sn); `oxlint` çıkış 0, tanı çıktısı yok (1. dalgadaki `App.tsx:8` uyarısı artık görünmüyor). Yeni başarısızlık yok.
+- **Bilinen sınır (kurul kararıyla kabul):** starlette 1.10 `StarletteDeprecationWarning` (TestClient `httpx2` öneriyor); `httpx2` eklenmedi, önceden var olan uyarıdır.
+
+## M4 3. dalga — mevcut toplayıcı kayıtlarını yeniden sınıflandırma (HABA-16, 2026-11-27)
+
+- `python -m app.ingestion.reclassify --source-types [--db PATH] [--apply]`: `gnews` kayıtlarının `source_type` alanını `aggregated_source_type(url)` ile yeniden hesaplar, değişen kayıtların olaylarında doğrulama durumu/gerekçesini mevcut `verify` ile günceller. Varsayılan kuru çalıştırma (rollback); `--apply` tek transaction. Testler: `tests/ingestion/test_reclassify.py` (+2).
+- Gerçek DB (`backend/haber_takip.db`) kuru çalıştırma: **0 kaynak, 0 olay** değişecek (7 `gnews` kaydının hiçbirinde bülten dağıtıcısı URL'si yok); dosya hash'i değişmedi. Yazma modu gerçek DB'de çalıştırılmadı.
+- Backend tam paketi (`backend/.venv`): **790 geçti, 7 seçilmedi**, 40,2 sn.
+- Sınırlar: Finnhub kayıtları kapsam dışı (URL yönlendirme, `news_aggregated` kalır); `published_at` gibi diğer olay alanları yeniden hesaplanmaz.
+
+## M4 3. dalga — bülten dağıtıcısı etiketi (HABA-15, 2026-11-27)
+
+- `frontend/src/labels.ts`: `press_release_wire` → "Basın bülteni dağıtıcısı (şirket açıklaması)"; `SOURCE_TYPE_HINTS` ile "bağımsız teyit sayılmaz" açıklaması, `EventDetail`/`AnalysisPanel` kaynak türü rozetinde `title` ipucu. Test: `labels.test.ts`.
+- Sınır: ipucu yalnızca fareyle görünür (dokunmatikte görünmez); ana mesaj etiket metninde.
+
+## M4-1c — Bağımsız editoryal kaynak araştırması (2026-11-27, yalnızca belge)
+
+- AP, Reuters, NYT, NewsAPI.org, Marketaux, NewsAPI.ai incelendi (ayrıntı: `docs/DATA_SOURCES.md` → "M4-1c"). **Bağımsız editoryal haber açığı kapanmadı:** ajans (AP/Reuters) içeriği yalnızca ücretli lisansla; ücretsiz adayların hepsi toplayıcı (`news_aggregated`). NYT şartları okunamadı.
+- GNews kayıtlı verisi (10 ham kayıt): `publishedAt` 12 saat gecikmeyle tutarlı; 2/10 kayıt PR Newswire basın bülteni dağıtımı; ajans kopyası için veri yetersiz.
+- Kod değişikliği yok. Kurul kararı bekleyen 4 madde aynı bölümde.
 
 ## M4 — GNews isteğe bağlı haber toplayıcısı (2026-11-17)
 
@@ -191,7 +241,7 @@ Olgu ve kaynak-iddiası katmanları 0 hata (olgular koddan; atıflar 27/27 doğr
 
 ## M3.2 sonuçları (2026-10-13)
 
-**Kaynak kararı:** *Guardian* ❌ (otomatik araç/veri toplama-madenciliği/AI yasağı, 24 saat saklama sınırı, logo zorunluluğu — ayrıntı `DATA_SOURCES.md`). *Finnhub* 🟡 (ücretsiz, kişisel kullanım, toplayıcı) — adaptör hazır, **anahtar yok → canlı HİÇ denenmedi**. NewsAPI/GNews/NYT değerlendirilmedi. **Bağımsız editoryal haber kaynağı hâlâ çalışmıyor → AI analizi ve otomatik haftalık rapor başlatılmadı.**
+**Kaynak kararı:** *Guardian* ❌ (otomatik araç/veri toplama-madenciliği/AI yasağı, 24 saat saklama sınırı, logo zorunluluğu — ayrıntı `DATA_SOURCES.md`). *Finnhub* 🟡 (ücretsiz, kişisel kullanım, toplayıcı) — adaptör hazır, **anahtar yok → canlı HİÇ denenmedi**. NewsAPI/GNews/NYT değerlendirilmedi (o tarihte; sonra GNews M4'te varsayılan kapalı toplayıcı olarak eklendi, NewsAPI.org/NYT M4-1c'de yalnızca belge olarak incelendi). **Bağımsız editoryal haber kaynağı hâlâ çalışmıyor → AI analizi ve otomatik haftalık rapor başlatılmadı.**
 
 **Kod/mock testleri (ağsız):** backend `pytest` **358 geçti**, 6 `network` testi seçilmedi; frontend `vitest` **37 geçti**; `vite build` başarılı; `oxlint`: önceden var olan 1 uyarı (App.tsx), yeni yok.
 - Yeni: sınıflandırma (yanlış pozitifler, rutin kurallar, puan≠kategori), Finnhub adaptörü (22: header'da anahtar, alan eksikliği, `related` eşleşmesi, 429/401, idempotentlik, loglarda anahtar yok), yeniden sınıflandırma aracı, bağımsızlık/öneri kuralları, arayüz (konu rozeti, gerekçe, öneri bölümü).

@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import App, { parseRoute } from './App'
+import App from './App'
+import { parseRoute } from './route'
 import type { WeeklyReport } from './types'
 
 const report: WeeklyReport = {

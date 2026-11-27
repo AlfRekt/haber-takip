@@ -7,6 +7,7 @@ doğrulanır (örn. 'tek yayıncı' denildiğinde gerçekten tek yayıncı var).
 import re
 
 from ..ingestion.watchlist import amount_usd
+from ..verification import NOT_INDEPENDENT
 from .concepts import fold
 from .provider import AnalysisInput
 from .schema import Counterargument, SourceClaim, SourceRef, Unknown
@@ -56,8 +57,8 @@ def counterarguments_for(data: AnalysisInput) -> list[Counterargument]:
             text=("İncelenen kaynaklar arasında bağımsız bir doğrulama yok: " + (f"yalnızca tek yayıncı ({_label(data.sources[0])}) var" if len(publishers) == 1
                   else f"{len(publishers)} yayıncı var ama bağımsız teyit ölçütü sağlanmıyor") + "; gelişmenin boyutu veya doğruluğu sınanmadı."),
             source_refs=refs, basis="logical_limit"))
-    if any(s.source_type == "company_pr" for s in data.sources):
-        s = next(s for s in data.sources if s.source_type == "company_pr")
+    s = next((s for s in data.sources if s.source_type in NOT_INDEPENDENT), None)
+    if s:
         out.append(Counterargument(
             text=f"{_label(s)} şirketin KENDİ açıklamasıdır; şirket kendi gelişmesini olumlu çerçeveleyebilir ve bu çerçeve bağımsız bir kaynakla sınanmadı.",
             source_refs=[s.ref], basis="logical_limit"))

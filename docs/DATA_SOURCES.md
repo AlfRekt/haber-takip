@@ -1,6 +1,6 @@
 # Veri Kaynakları
 
-_Son güncelleme: 2026-11-17 (M4)._ Bilgiler resmî sayfalardan o tarihte okunmuştur; koşullar değişebilir, canlıya almadan önce yeniden kontrol edin. Hukuki görüş değildir._
+_Son güncelleme: 2026-11-27 (M4-1c: bağımsız editoryal kaynak araştırması + GNews kayıtlı veri analizi)._ Bilgiler resmî sayfalardan o tarihte okunmuştur; koşullar değişebilir, canlıya almadan önce yeniden kontrol edin. Hukuki görüş değildir._
 
 **Etiketler:** ✅ resmî dokümandan doğrulandı · 🟡 bilgi tabanından / dolaylı kaynaktan, resmî sayfada teyit edilemedi · ❌ doğrulanamadı.
 **Canlı doğrulama durumu (2026-10-13):** **SEC EDGAR**, **EIA (yalnızca `WCESTUS1`)**, **resmî duyuru akışları (SEC basın bültenleri, Federal Reserve)** ve **5 şirket haber odası/IR akışı (NVIDIA, AMD, Microsoft, Google, Apple)** gerçek istekle doğrulandı. **Alpha Vantage `NEWS_SENTIMENT` ücretsiz anahtarla ÇALIŞMIYOR** (canlı kanıtlandı: premium). **GDELT üç denemede de HTTP 429 verdi; hiç makale alınamadı.** Haber kaynağı araştırması: "M3.0" ve "M3.2" bölümleri. **M3.2 sonucu: bağımsız editoryal haber kaynağı HÂLÂ ÇALIŞMIYOR** (Guardian şartları otomasyona izin vermiyor). **M3.4: Finnhub canlı doğrulandı (HTTP 200, şema doküman ile uyumlu) ama yayıncı sayısı/`related` kalitesi ve URL'nin Finnhub yönlendirmesi olması nedeniyle sınırlı; harici AI için YASAK**.
@@ -192,8 +192,8 @@ EIA aynı seri ve dönem için sonradan farklı değer (veya birim) döndürebil
 ### Diğer adaylar
 | Aday | Durum |
 |---|---|
-| NewsAPI, GNews | ⏸️ Bu turda resmî şartları okunmadı; ücretsiz planların "geliştirme/ticari olmayan" kısıtı yaygın 🟡 — varsayım yapılmadı |
-| The New York Times API | ⏸️ Siteye erişilemedi (tarayıcı engellendi) → **değerlendirilmedi** |
+| NewsAPI, GNews | ⏸️ Bu turda resmî şartları okunmadı → **güncel:** GNews "M4", NewsAPI "M4-1c" bölümünde |
+| The New York Times API | ⏸️ Siteye erişilemedi (tarayıcı engellendi) → **değerlendirilmedi** (M4-1c'de de doğrulanamadı) |
 | Alpha Vantage / GDELT | Önceki bulgular geçerli (premium kapılı / 429) |
 
 ### Kaynak aileleri ve bağımsızlık kuralları (uygulamada)
@@ -271,6 +271,81 @@ AI sağlayıcısına yalnızca zaten saklanan **başlık / URL / yayıncı / tü
 **Canlı doğrulama (tek istek, 2026-11-17):** `GET /api/v4/search?q=NVIDIA&lang=en&max=10`, anahtar yalnızca başlıkta → **HTTP 200**, 10 makale, 9 farklı yayıncı; `title`, `publishedAt`, `source.name`, `source.url` 10/10 makalede vardı; en yeni makale istekten ~12,1 saat önce (ücretsiz plan gecikmesiyle uyumlu). **Bağımsız doğrulanmadı:** `publishedAt`'ın gerçek yayın zamanı olduğu (kaynak sitelerle karşılaştırılmadı) ve tekrarlı ajans kopyalarının ayrıştığı. 429/403 davranışı canlıda gözlenmedi (yalnızca mock testlerde).
 
 **Canlı ingestion koşusu (bir başarılı koşu, NVDA):** 10 ham kayıt → **7 olay**; **3 kayıt atlandı** (başlık NVDA'yı anmıyordu → şirket eşleşmesi belirsiz). Kaynak türü `news_aggregated`, doğrulama `single_source`. GNews varsayılan kapalı kalır ve **bağımsız editoryal haber kaynağı açığını kapatmaz**.
+
+## M4-1c — Bağımsız editoryal haber kaynağı araştırması (2026-11-27, HABA-8)
+
+**Yöntem:** yalnızca resmî sayfalar okundu (sayfa başına tek GET, tanımlayıcı User-Agent; haber API'sine çağrı yok, anahtar yok, hesap açılmadı, şart kabul edilmedi). Guardian (❌), Finnhub (🟡) ve GNews kayıtları yukarıdadır; burada tekrar edilmedi. Okunamayan şart **"doğrulanmadı"** olarak yazıldı. Hukuki görüş değildir.
+
+### Özet tablo
+
+| Aday | Erişim yöntemi | Otomatik erişim | AI işleme | Saklama / gösterim | Maliyet | Bağımsızlık değeri | Karar |
+|---|---|---|---|---|---|---|---|
+| **AP (Associated Press)** | AP Media API / Media Agent — **lisanslı müşteri** içeriği | Site: yasak; Media API: lisansla | Şartlarda madde bulunamadı | Site içeriği yalnızca kişisel, ticari olmayan kullanım | Fiyat yayımlanmıyor (satış/sözleşme) | Ajans **kökeni** (`wire`); en değerli ama lisans şart | ❌ **not approved** (ücretsiz/otomatik yol) · lisans yolu → **needs board decision** |
+| **Reuters** | Reuters Connect, Reuters API, Reuters MCP — **satış formu** ile lisans | robots.txt: yazılı izin olmadan otomatik toplama **yasak** | Şart sayfası okunamadı → doğrulanmadı | doğrulanmadı | Fiyat yayımlanmıyor | Ajans kökeni (`wire`); lisans şart | ❌ **not approved** (ücretsiz/otomatik yol) · lisans yolu → **needs board decision** |
+| **NYT Developer API** | REST API, anahtar (bilinen) | **doğrulanmadı** | **doğrulanmadı** | **doğrulanmadı** | **doğrulanmadı** | Tek yayıncı (`news`) olurdu | ❌ **not approved (şimdilik)** — şartlar okunamadı; kurul elle okursa yeniden değerlendirilir |
+| **NewsAPI.org** | REST `/v2/everything`, anahtar (`X-Api-Key` başlığı destekli) | Ücretsiz plan yalnızca geliştirme/test; "staging veya production (dahili dahil)" yasak | Şartlarda madde yok | İçerik 200 karaktere kesik; saklama/önbellek maddesi yok | Ücretsiz: 100 istek/gün, 24 sa gecikme · Business **$449/ay** | Toplayıcı → `news_aggregated` | ❌ **not approved** (ücretsiz) · ücretli → **needs board decision** (maliyet) |
+| **Marketaux** | REST `/v1/news/all`, `api_token` **URL parametresi** | Bulunan tek şart metni site ToS'u: bot/script ile erişim yasak; API'yi kapsayıp kapsamadığı **belirtilmemiş** | Madde yok | Saklama/yeniden dağıtım maddesi yok; `source` = alan adı | Ücretsiz: 100 istek/gün, **istek başına 3 makale** · $29–199/ay | Toplayıcı → `news_aggregated` | ❌ **not approved** — şart kapsamı belirsiz, anahtar URL'de, değer düşük |
+| **NewsAPI.ai (Event Registry)** | REST + SDK, anahtar (hesap gerekir) | API amaçlı erişim yolu; limit aşma yasak | **İzinli** (kendi yazılımınız ve AI sistemleri; sağlayıcı veriyi eğitimde tutmamak kaydıyla) | Başlık, kısa alıntı, kaynak adı, tarih, bağlantı gösterilebilir; yeniden dağıtım yasak; saklama süresi kısıtı yok | Ücretsiz: **tek seferlik** 2.000 token, son 30 gün · ücretli $90/ay'dan | Toplayıcı → `news_aggregated` | 🟡 **needs board decision** — ücretsiz plan "dolaylı da olsa ticari veya kurumsal değer" üreten kullanımı yasaklıyor; kişisel yatırım takibinin buna girip girmediği hukuki yorum ister |
+
+**Genel sonuç:** *gerçekten bağımsız, ajans kökenli* haber (AP/Reuters) yalnızca **ücretli lisansla** alınabiliyor; ücretsiz/otomatik yol iki ajans için de kapalı. Ücretsiz veya düşük maliyetli adayların hepsi **toplayıcıdır** → `news_aggregated`, bağımsız teyit **sayılmaz** (kural sürer). Bu turda **bağımsız editoryal haber açığı kapanmadı.**
+
+### Ayrıntılar ve kanıtlar
+
+**AP (Associated Press)** — okunma tarihi 2026-11-27
+- <https://developer.ap.org/ap-media-api/>: "Access all your licensed content in one place"; API ile "30 days of content"; Agent ile "continuous feed of content from up to the last 72 hours". Erişim **lisanslı müşteriye** yöneliktir; bireysel/ücretsiz anahtar veya fiyat sayfada **yok**.
+- <https://www.ap.org/terms-and-conditions/> (site şartları, © 2024; aynı sayfada 2007 tarihli abone şartları da var): "You may not (i) deep link or employ software or any automatic device, technology or algorithm, to 'crawl', 'scrape', search or monitor this Site and/or retrieve or copy Content…"; "repeated automated access … other than those made generally available by AP" yasak; robots.txt talimatlarına uyma yükümlülüğü; içerik "for personal non-commercial use only". AI / makine öğrenmesi / veri madenciliği maddesi **bulunamadı** (doğrulanmadı).
+- <https://apnews.com/robots.txt>: `Disallow: /*.rss` ve `Disallow: /api/v2/feed/` (genel botlar için); GPTBot, ClaudeBot, CCBot, PerplexityBot vb. için `Disallow: /`. → apnews.com RSS'i otomatik kullanılamaz.
+- <https://apnews.com/termsofservice>: **HTTP 403** (okunamadı, doğrulanmadı).
+
+**Reuters** — okunma tarihi 2026-11-27
+- <https://www.reuters.com/robots.txt>: "Collection of content, data and/or information from reuters.com through automated means is prohibited unless you have prior written consent from Reuters"; `User-agent: *` için `Disallow: /`.
+- <https://www.reutersagency.com/content-delivery-platforms/api-integrations/>: teslim yolları **Reuters API** ve **Reuters MCP** ("AI-native gateway to trusted Reuters content"); <https://reutersagency.com/license-reuters-content/>: "Simply complete the form and a member of our sales team will be in touch". Ücretsiz plan veya fiyat **yok**.
+- <https://www.reuters.com/info-pages/terms-of-use/>: **HTTP 401** (okunamadı) → AI, saklama ve gösterim şartları **doğrulanmadı**.
+
+**The New York Times Developer API** — 2026-11-27
+- <https://developer.nytimes.com/terms> ve `/faq`: HTTP 200 ama içerik yalnızca JavaScript ile yükleniyor; okuma aracı da bu alan adına erişemedi. Şartlar, limitler, AI maddesi ve maliyet **doğrulanmadı**. Önceki tur (M3.2) da erişememişti. Bilgi tabanından tahmin **yazılmadı**.
+
+**NewsAPI.org** — okunma tarihi 2026-11-27
+- <https://newsapi.org/pricing>: Developer: "100 requests per day", "Articles have a 24 hour delay", "Search articles up to a month old"; plan "development and testing in a development environment only". Business $449/ay (250.000 istek/ay), Advanced $1.749/ay.
+- <https://newsapi.org/terms> (*Last updated: April 30, 2020*): Developer planı "cannot be used in a staging or production environment (including internally)"; "use the service to reproduce or republish copyrighted material" yasak; kaynak/atıf bilgisini değiştirmek yasak. Otomasyon, önbellek/saklama süresi ve AI maddesi **yok**.
+- <https://newsapi.org/docs/endpoints/everything>: `source.name`, `url`, `publishedAt` (UTC), `content` "truncated to 200 chars".
+- **Not:** bu uygulamanın kişisel haftalık raporu da "production (internally)" sayılabilir → ücretsiz plan uygun değil.
+
+**Marketaux** — okunma tarihi 2026-11-27
+- <https://www.marketaux.com/pricing>: ücretsiz 100 istek/gün, istek başına 3 makale; ücretli $29–199/ay. Gecikme/geçmiş **belirtilmemiş**.
+- <https://www.marketaux.com/tos> (*Last updated January 10, 2021*; `/terms` → 404): "solely for your personal, non-commercial use"; "will not access the Site through automated or non-human means, whether through a bot, script or otherwise". Bu metnin **API'yi kapsayıp kapsamadığı belirtilmemiş**. AI, saklama, yeniden dağıtım maddesi yok.
+- <https://www.marketaux.com/documentation>: anahtar `api_token` GET parametresi (URL'de taşınır — bu projenin "anahtar URL'ye girmez" ilkesiyle çelişir); `source` = "The domain of the source" (yayıncı adı değil).
+
+**NewsAPI.ai (Event Registry)** — okunma tarihi 2026-11-27
+- <https://newsapi.ai/terms> (*Last updated: October 7, 2026*): ücretsiz erişim "may not be used for any project, research, or application that produces commercial or institutional value, even indirectly"; veriyle "Process the data with your own software and with artificial intelligence systems … provided that such providers do not retain the data to train their own models"; "These Terms set no retention period"; "Share, sell, sublicense, or redistribute the data … as such" yasak; gösterim: "headlines, short excerpts, source names, publication dates, thumbnail images, and links"; "Attribution to Event Registry is not required".
+- <https://newsapi.ai/plans>: ücretsiz 2.000 token (tek seferlik, süresiz), istek başına ≤100 makale, son 30 gün; ücretli 5K token $90/ay'dan. Gecikme **belirtilmemiş**; yayıncı adı alanının adı **doğrulanmadı**.
+- AI izni bu adaylar arasında **tek açık** izindir; yine de proje kuralı gereği yalnızca başlık/URL/yayıncı/tarih saklanmalı.
+
+### GNews mevcut kayıtlı veri analizi (yalnızca repo içi veri; yeni çağrı yok)
+
+**Kanıt:** `backend/haber_takip.db` salt okunur sorgulandı: `raw_records` içinde `provider='gnews'` **10 kayıt** (tek koşu, `fetched_at` 2026-11-17 16:08:01 UTC — kodda `datetime.now(UTC)`), `source_articles` içinde 7 kayıt (`news_aggregated`, `wire_origin` hepsinde boş). Başka GNews kaydı, log veya canlı yakalanmış fixture yok (`tests/ingestion/test_gnews.py` fixture'ları elle yazılmış).
+
+**`publishedAt` hakkında söylenebilenler:**
+- 10/10 değer saat dilimli (`Z`) ve 2026-11-17 03:42:23Z – 04:05:59Z aralığında; alınma zamanına göre **12 sa 02 dk – 12 sa 26 dk** eski → resmî "12 saat gecikme" ile **tutarlı**.
+- URL'de tarih taşıyan 4 kayıtta tarih uyumlu: ITV `2026-11-17`, Manila Times `2026/11/17` (×2), U.S. News `2026-11-16` (publishedAt 04:01Z = ABD Doğu saatiyle 16 Kasım akşamı; tutarlı ama bu bir çıkarımdır).
+- 3 değer tam dakikada (`:00` saniye); U.S. News ve ITV kayıtlarının ikisi de **aynı an** `04:01:00Z`.
+
+**Söylenemeyenler (veri yetersiz):** `publishedAt`'ın yayıncı sayfasındaki ilk yayın zamanına mı yoksa güncelleme zamanına mı karşılık geldiği (sayfalarla karşılaştırma yapılmadı; canlı çağrı yasak); gecikmenin her zaman 12 saat olduğu (tek koşu, tek sorgu).
+
+**Ajans kopyası hakkında söylenebilenler:**
+- 10 kaydın hiçbiri aynı başlığı/hikâyeyi tekrar etmiyor → bu örnekte **yinelenen ajans kopyası gözlenmedi**; ama tek sorgu/10 makale, GNews'in kopya ayıklayıp ayıklamadığını göstermeye **yetmez**.
+- **2/10 kayıt basın bülteni dağıtımı:** Manila Times URL'leri `…/tmt-newswire/pr-newswire/…` içeriyor (Agile Robots, MiTAC). Yani GNews, editoryal haber gibi görünen **şirket basın bültenlerini** de "The Manila Times" yayıncı adıyla döndürebiliyor. Bu ikisi şirket eşleşmesi olmadığı için olaya bağlanmadı; ama kural olarak bu tür kayıtlar `company_pr` niteliğindedir, editoryal haber değildir.
+- U.S. News (`/news/business/articles/…`, "Asian Shares Decline…") ve ITV (aynı `04:01:00Z`) kayıtlarının ajans (ör. AP) kökenli olması **olası ama doğrulanmadı**: saklanan veride byline/ajans alanı yok, sayfalar açılmadı.
+
+**Sonuç:** GNews kaydı (`news_aggregated`) **bağımsız teyit gibi gösterilmez**; ajans kökenini ayırt edecek alan yok, basın bültenleri karışabiliyor. **Mühendislik önerisi (kod bu görevde yazılmadı):** URL yolunda `pr-newswire`, `businesswire`, `globenewswire` gibi dağıtıcı işaretleri olan toplayıcı kayıtları en azından not/uyarı ile ayırmak; ayrı bir görev olarak CEO'ya bırakıldı.
+
+**Güncelleme (HABA-11, 2026-11-27) — basın bülteni dağıtıcıları ayrı tür:** GNews kayıtlarında URL alan adı `prnewswire.com`, `businesswire.com`, `globenewswire.com`, `accesswire.com`, `newsfilecorp.com` (alt alan adları dahil) **veya** URL yolunda tam segment `pr-newswire`/`prnewswire`/`business-wire`/`businesswire`/`globenewswire`/`accesswire`/`newsfile` olan kayıtlar `press_release_wire` türünü alır (`verification.aggregated_source_type`). Bu tür `company_pr` gibi **bağımsız teyit sayılmaz** (`corroborated` hesabına girmez) ve **birincil kaynak da sayılmaz** (toplayıcı üzerinden geldiği için şirketin kendi kanalı doğrulanmadı). Gruplamada "şirket" ailesindedir: haberle otomatik birleşmez, yalnızca öneri. **Sınırlar:** Finnhub URL'leri `finnhub.io` yönlendirmesi olduğundan Finnhub kayıtları bu yolla ayrılamaz (`news_aggregated` kalır); listede olmayan dağıtıcılar ve URL'sinde işaret taşımayan yeniden yayınlar yakalanmaz; mevcut veritabanı kayıtları yeniden sınıflandırılmadı (yalnızca yeni ingest). **HABA-16:** mevcut `gnews` kayıtları için `python -m app.ingestion.reclassify --source-types [--apply]` (varsayılan kuru çalıştırma); 2026-11-27 gerçek DB kuru çalıştırması 0 değişiklik gösterdi.
+
+### Kurul kararı gereken maddeler
+1. **AP veya Reuters lisansı** (ücretli, satış görüşmesi): gerçek ajans kökenli kaynağın tek yolu. Kişisel prototip için önerim: **şimdilik hayır**; ürünleştirme aşamasında yeniden açılsın.
+2. **NewsAPI.ai ücretsiz planı:** "dolaylı da olsa ticari veya kurumsal değer" yasağı kişisel yatırım takibini kapsar mı — hukuki yorum gerekir; ayrıca hesabı kurulun açması gerekir. Kabul edilirse bile kaynak `news_aggregated` kalır (bağımsız teyit değil); harici AI izni şartlarda var ama `permissions.py` değişikliği ayrı bir kurul/mühendislik kararıdır.
+3. **NYT Developer şartları:** kurul tarayıcıyla okuyup metni paylaşırsa yeniden değerlendiririm; aksi hâlde aday dışı.
+4. **NewsAPI.org ücretli plan ($449/ay)**: önerim **hayır** (maliyet, yine toplayıcı).
 
 ## M2.6 sonrası kayıt anlamları (özet)
 

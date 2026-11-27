@@ -5,16 +5,22 @@ Mevcut `official_rss` olaylarını güncel başlık sınıflandırma kurallarıy
 classification_note, score_inputs, importance_score, score_factors. Kayıt SİLİNMEZ/BİRLEŞTİRİLMEZ; kaynaklar, tarihler,
 doğrulama durumu ve revizyon geçmişi (gösterge) dokunulmaz. Ağ erişimi yoktur. İşlem öncesi veritabanı yedeği SİZİN
 (veya çağıran betiğin) sorumluluğundadır.
+
+`--source-types` (HABA-16): yalnızca toplayıcı (gnews) kayıtlarının kaynak türünü `aggregated_source_type` ile yeniden
+hesaplar ve etkilenen olayların doğrulama durumunu `verify` ile günceller. `--db PATH` başka bir SQLite dosyası seçer.
 """
 import argparse
+import os
 import re
+from collections import Counter
 from dataclasses import dataclass
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
-from ..models import Event
+from ..models import Event, SourceArticle
 from ..scoring import score
+from ..verification import AGGREGATED, PRESS_WIRE, aggregated_source_type, verify
 from .classify import classify_title
 from .watchlist import provisional_inputs_for_title
 
@@ -80,15 +86,65 @@ def reclassify(db: Session, apply: bool = False) -> list[Change]:
     return changes
 
 
+AGGREGATOR_PROVIDERS = {"gnews"}  # ingestion'da `aggregated_source_type` kullanan toplayıcılar
+
+
+@dataclass
+class SourceTypeReport:
+    sources_changed: int
+    events_affected: int
+    transitions: Counter  # (eski durum, yeni durum) -> olay sayısı
+
+
+def reclassify_source_types(db: Session, apply: bool = False) -> SourceTypeReport:
+    """Toplayıcı kayıtlarının `source_type` alanını `aggregated_source_type(url)` ile yeniden hesaplar; değişen kayıtların
+    olaylarında doğrulama durumu/gerekçesi mevcut `verify` ile yeniden üretilir. Tek transaction: apply → commit, aksi → rollback."""
+    sources = db.scalars(select(SourceArticle).where(
+        SourceArticle.provider.in_(AGGREGATOR_PROVIDERS), SourceArticle.source_type.in_({AGGREGATED, PRESS_WIRE}))).all()
+    events: dict[int, Event] = {}
+    n = 0
+    for s in sources:
+        new = aggregated_source_type(s.url)
+        if new != s.source_type:
+            s.source_type, n = new, n + 1
+            events[s.event_id] = s.event
+    transitions: Counter = Counter()
+    for e in events.values():
+        v = verify(e.sources)
+        transitions[(e.verification_status, v.status)] += 1
+        e.verification_status, e.verification_reason = v.status, v.reason
+    if apply:
+        db.commit()
+    else:
+        db.rollback()
+    return SourceTypeReport(n, len(events), transitions)
+
+
 def main() -> int:
-    from ..db import SessionLocal, engine, ensure_columns
+    from ..db import SessionLocal, engine, ensure_columns, make_engine
     from ..models import Base
 
     ap = argparse.ArgumentParser(description="official_rss olaylarını yeniden sınıflandır (varsayılan: kuru çalıştırma)")
     ap.add_argument("--apply", action="store_true", help="değişiklikleri veritabanına yaz")
+    ap.add_argument("--db", help="SQLite dosya yolu (varsayılan: ayarlardaki DATABASE_URL)")
+    ap.add_argument("--source-types", action="store_true",
+                    help="yalnızca toplayıcı kaynak türlerini (news_aggregated/press_release_wire) yeniden sınıflandır")
     args = ap.parse_args()
+    if args.db:
+        if not os.path.isfile(args.db):  # yanlış yol boş bir DB oluşturup "0 değişiklik" demesin
+            ap.error(f"veritabanı dosyası yok: {args.db}")
+        engine = make_engine(f"sqlite:///{args.db}")
+        SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     Base.metadata.create_all(engine)
     ensure_columns(engine)
+    if args.source_types:
+        with SessionLocal() as db:
+            r = reclassify_source_types(db, apply=args.apply)
+        for (old, new), k in sorted(r.transitions.items()):
+            print(f"{old} -> {new}: {k} olay")
+        print(f"\n{r.sources_changed} kaynak kaydı, {r.events_affected} olay "
+              + ("GÜNCELLENDİ." if args.apply else "değişecek (kuru çalıştırma; yazılmadı)."))
+        return 0
     with SessionLocal() as db:
         changes = reclassify(db, apply=args.apply)
         stale = strip_stale_notes(db, apply=args.apply)

@@ -31,7 +31,7 @@ class MockProvider:
         refs = [s.ref for s in data.sources]
         facts, claims = metadata_facts(data), []
         for s in data.sources:
-            if s.title and s.source_type in {"company_pr", "news", "wire", "news_aggregated"}:
+            if s.title and s.source_type in {"company_pr", "press_release_wire", "news", "wire", "news_aggregated"}:
                 claims.append(SourceClaim(text=f"Başlığa göre: «{s.title}»", attributed_to=s.publisher, source_refs=[s.ref]))
 
         mechanism = TOPIC_MECHANISM.get(data.topic_label, DEFAULT_MECHANISM)

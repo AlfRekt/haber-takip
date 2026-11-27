@@ -252,3 +252,35 @@ def test_runner_is_idempotent_and_aggregated_news_stays_single_source(live_db, a
     d = api.get(f"/api/events/{live[0]['id']}").json()
     assert {s["source_type"] for s in d["sources"]} == {"news_aggregated"}
     assert d["verification_status"] == "single_source"  # iki yayıncı (Reuters, AP) toplayıcıdan: bağımsız teyit SAYILMAZ
+
+
+# ---------------------------------------------------------------- HABA-11: basın bülteni dağıtıcıları
+@pytest.mark.parametrize("url,expected", [
+    ("https://www.prnewswire.com/news-releases/nvidia-x-302.html", "press_release_wire"),
+    ("https://www.businesswire.com/news/home/2026/en/", "press_release_wire"),
+    ("https://www.globenewswire.com/news-release/2026/10/12/1/0/en/x.html", "press_release_wire"),
+    ("https://www.accesswire.com/1234/x", "press_release_wire"),
+    ("https://www.newsfilecorp.com/release/1/x", "press_release_wire"),
+    ("https://www.manilatimes.net/2026/10/12/tmt-newswire/pr-newswire/x/1", "press_release_wire"),  # yeniden yayın
+    ("https://news.example/a", "news_aggregated"),
+    ("https://news.example/tech/prnewswire-story-analysis", "news_aggregated"),  # yalnızca TAM segment eşleşir
+    ("https://notprnewswire.com/a", "news_aggregated"),  # alan adı sonek benzerliği dağıtıcı SAYILMAZ
+])
+def test_press_release_distributor_url_gets_its_own_source_type(url, expected):
+    a, _ = adapter(lambda r: json_resp(body(art(url=url, name="PR Newswire"))))
+    (raw,) = a.fetch(WINDOW)
+    assert a.normalize(raw).source_type == expected
+
+
+def test_distributor_plus_one_news_is_not_corroborated():
+    from types import SimpleNamespace as S
+
+    from app.verification import verify
+    wire = S(publisher="PR Newswire", source_type="press_release_wire", wire_origin=None, contradicts=False)
+    news = S(publisher="The Guardian", source_type="news", wire_origin=None, contradicts=False)
+    v = verify([wire, news])
+    assert v.status == "single_source" and v.independent_sources == 1 and "dağıtıcısı" in v.reason
+    only = verify([wire])
+    assert only.status == "single_source" and only.independent_sources == 0 and only.has_primary_document is False
+    # eski davranış: aynı kayıt `news_aggregated` olsaydı iki bağımsız köken sayılıp corroborated olurdu
+    assert verify([S(**{**vars(wire), "source_type": "news_aggregated"}), news]).status == "corroborated"

@@ -25,6 +25,12 @@ export const SOURCE_TYPE_LABELS: Record<string, string> = {
   news: 'Haber',
   news_aggregated: 'Haber (toplayıcı üzerinden)',
   official_data: 'Resmî veri',
+  press_release_wire: 'Basın bülteni dağıtıcısı (şirket açıklaması)',
+}
+
+export const SOURCE_TYPE_HINTS: Record<string, string> = {
+  press_release_wire:
+    'Şirketin kendi açıklamasının bülten dağıtıcısı (ör. PR Newswire, Business Wire) üzerinden yayımlanmış hâli. Bağımsız teyit sayılmaz.',
 }
 
 const parse = (iso: string) => new Date(iso + (iso.endsWith('Z') ? '' : 'Z'))
