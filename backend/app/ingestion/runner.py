@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from ..grouping_service import apply_grouping
 from ..models import IngestionRun, RawRecord as RawRow
-from . import alpha_vantage, eia, finnhub, gdelt, gnews, official_rss, sec_edgar
+from . import alpha_vantage, eia, finnhub, gdelt, gnews, house_fd_index, official_rss, sec_edgar
 from ..indicators import record_observations, summarize
 from .base import SourceAdapter, Window
 from .errors import ProviderError
@@ -56,6 +56,7 @@ def build_adapters(settings, http_factory=None) -> list[SourceAdapter]:
         alpha_vantage.build(settings, http_factory),
         gdelt.build(settings, http_factory),
         gnews.build(settings, http_factory),
+        house_fd_index.build(settings, http_factory),
     ]
 
 
@@ -84,6 +85,8 @@ def run_adapter(db: Session, adapter: SourceAdapter, window: Window, *, force: b
         elif not force and _recently_ok(db, adapter, started):
             report.status = "skipped_recent"
             report.message = f"Son başarılı çalışma {adapter.min_run_interval_minutes} dk içinde; kotayı korumak için atlandı."
+        elif hasattr(adapter, "collect"):  # non-article sources (M5.2) write their own tables
+            adapter.collect(db, report)
         else:
             _collect(db, adapter, window, report, started)
     except ProviderError as exc:

@@ -76,11 +76,21 @@ cd backend
    Sonra görevi kaydedin (15 dakikada bir; **kaydetmek size kalmış** — yolu kendi klasörünüze göre düzeltin):
 
 ```powershell
-schtasks /Create /TN "HaberTakip\Toplama" /SC MINUTE /MO 15 /TR "\"C:\Users\Alf\Desktop\Haber Takip Paperclip\scripts\collect-due.cmd\""
+$cmd = (Resolve-Path .\scripts\collect-due.cmd).Path
+$trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Minutes 15)
+$settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
+Register-ScheduledTask -TaskPath '\HaberTakip\' -TaskName 'Toplama' -Action (New-ScheduledTaskAction -Execute "$env:WINDIR\System32\conhost.exe" -Argument "--headless `"$cmd`"") -Trigger $trigger -Settings $settings -Force
 ```
 
-   Kontrol / elle tetikleme / kaldırma: `schtasks /Query /TN "HaberTakip\Toplama" /V`, `schtasks /Run /TN "HaberTakip\Toplama"`,
-   `schtasks /Delete /TN "HaberTakip\Toplama" /F`. Görev yalnızca oturumunuz açıkken çalışır (Görev Zamanlayıcı varsayılanı).
+   Not: `conhost --headless` görevi pencere açmadan çalıştırır. Doğrudan `.cmd` çalıştırılırsa her 15 dakikada bir konsol penceresi açılır; pencere kapatılırsa çalıştırma `0xC000013A` ile yarıda kesilir.
+
+   Not: Yol boşluk içerdiği için `schtasks /TR` yerine `Register-ScheduledTask` kullanın; Windows PowerShell 5.1, `schtasks`'a
+   iç tırnakları iletmez ve görev `0x80070002` (dosya bulunamadı) ile başarısız olur.
+
+   Kontrol / elle tetikleme / kaldırma: `Get-ScheduledTaskInfo -TaskPath '\HaberTakip\' -TaskName 'Toplama'`,
+   `Start-ScheduledTask -TaskPath '\HaberTakip\' -TaskName 'Toplama'`,
+   `Unregister-ScheduledTask -TaskPath '\HaberTakip\' -TaskName 'Toplama' -Confirm:$false`.
+   Görev yalnızca oturumunuz açıkken ve (dizüstünde) prize takılıyken çalışır (Görev Zamanlayıcı varsayılanları).
 
 3. Arayüzde "Veri → Canlı kaynaklar" seçin; alttaki "Veri kaynakları ve durumları" panelinde son çalışmayı görün.
    EIA için yalnızca canlı doğrulanmış seri (`WCESTUS1`, haftalık ham petrol stoku) çekilir; sonuç **gösterge** olarak `kind=indicator` altında görünür, olay listesine girmez. Seri başına çekilen dönem sayısı `EIA_FETCH_ROWS` (varsayılan 6).

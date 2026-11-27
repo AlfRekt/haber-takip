@@ -179,7 +179,11 @@
 
 ## M5 — ABD Kongresi İşlemleri
 
-- [ ] House ve Senate resmî bildirim erişimini araştır.
+- [x] House ve Senate resmî bildirim erişimini araştır (M5.0, HABA-22/23, 2026-11-27): `docs/DATA_SOURCES.md` "M5.0". House → `approved with conditions`; Senate eFD → `not approved` (403, şart metni okunamadı); ticari kullanım → hukuki inceleme gerekir.
+- [x] M5.1 (HABA-25): House `2026FD.zip` indeksini **bir kez** indirip yapısını ve PTR PDF URL kalıbını belgele; adaptör bu adımdan önce yazılmaz.
+- [x] M5.2 (HABA-27): `CongressFiling` modeli + `CongressTrade` şeması, `house_fd_index` adaptörü (yalnızca PTR indeksi, koşullu istek, varsayılan kapalı `HOUSE_FD_ENABLED`). Canlı: 483 PTR.
+- [ ] M5.3: elektronik PTR PDF satır ayrıştırma (taranmış → yalnızca bağlantı + elle kontrol; OCR yok).
+- [ ] Senate: kurul kararı (ertele / şart metnini elle sağla).
 - [ ] İşlem ve bildirim tarihlerini ayrı sakla.
 - [ ] Açıklanan tutar aralıklarını koru.
 - [ ] Orijinal belge bağlantısı göster.

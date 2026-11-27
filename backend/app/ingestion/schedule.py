@@ -29,6 +29,7 @@ SCHEDULE: dict[str, SourceSchedule] = {
     "gnews": SourceSchedule(360, 36),
     "alpha_vantage": SourceSchedule(240, None),
     "gdelt": SourceSchedule(60, None),
+    "house_fd_index": SourceSchedule(1440, 72),  # index updated ~daily; 72h tolerates a weekend gap
 }
 DEFAULT_MIN_INTERVAL_MIN = 15  # adapters not in SCHEDULE (tests, new sources before review)
 

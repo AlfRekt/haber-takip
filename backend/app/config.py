@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     gnews_max_requests: int = 3  # çalıştırma başına istek tavanı (kodda en çok 10)
     gdelt_enabled: bool = False  # anahtar yok; hız limiti dokümante edilmediği için varsayılan kapalı
     gdelt_max_records: int = 25
+    # M5.2: House Clerk PTR index ({Year}FD.zip). Default OFF: no request to House until explicitly enabled.
+    house_fd_enabled: bool = False
+    house_fd_year: int | None = None  # empty = current UTC year
 
 
 settings = Settings()

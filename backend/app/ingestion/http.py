@@ -99,13 +99,13 @@ class HttpClient:
             except (TypeError, ValueError):
                 return None
 
-    def get(self, url: str, params: dict | None = None) -> httpx.Response:
+    def get(self, url: str, params: dict | None = None, headers: dict | None = None) -> httpx.Response:
         where = self._where(url)
         for attempt in range(self.max_retries + 1):
             last_attempt = attempt == self.max_retries
             self._throttle()
             try:
-                resp = self._client.get(url, params=params)
+                resp = self._client.get(url, params=params, headers=headers)
             except (httpx.TimeoutException, httpx.TransportError) as exc:
                 if last_attempt:
                     raise ProviderError(f"{where}: ağ hatası veya zaman aşımı ({type(exc).__name__})") from None

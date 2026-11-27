@@ -17,7 +17,7 @@ from .runner import build_adapters, failures, make_http_factory, run_all, run_du
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Canlı veri kaynaklarından toplama")
-    ap.add_argument("--providers", help="virgülle: sec_edgar,eia,official_rss,finnhub,alpha_vantage,gdelt,gnews (varsayılan: hepsi)")
+    ap.add_argument("--providers", help="virgülle: sec_edgar,eia,official_rss,finnhub,alpha_vantage,gdelt,gnews,house_fd_index (varsayılan: hepsi)")
     ap.add_argument("--days", type=int, default=settings.ingest_lookback_days)
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--force", action="store_true", help="en az-aralık korumasını atla (kotaya dikkat)")

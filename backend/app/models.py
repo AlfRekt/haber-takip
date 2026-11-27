@@ -4,9 +4,9 @@ Doğrulama durumu ve önem puanı veritabanında önbelleklenir ama
 `verification.py` / `scoring.py` içindeki saf fonksiyonlarla hesaplanır;
 böylece gerekçeleri açıklanabilir ve test edilebilir kalır.
 """
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import JSON, DateTime, Float, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import JSON, Date, DateTime, Float, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -198,3 +198,75 @@ class EventAnalysisRow(Base):
     source_ids: Mapped[list] = mapped_column(JSON, default=list)
     payload: Mapped[dict] = mapped_column(JSON, default=dict)  # {sources, content, support_reason, dropped_statements, excluded_sources}
     created_at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class CongressIndexFile(Base):
+    """M5.2: conditional-request state of an official disclosure index file (e.g. House `2026FD.zip`)."""
+    __tablename__ = "congress_index_files"
+    __table_args__ = (UniqueConstraint("chamber", "index_file", name="uq_congress_index_file"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    chamber: Mapped[str] = mapped_column(String(10))
+    index_file: Mapped[str] = mapped_column(String(40))
+    etag: Mapped[str | None] = mapped_column(String(200))
+    last_modified: Mapped[str | None] = mapped_column(String(64))  # raw HTTP header value
+    content_sha256: Mapped[str] = mapped_column(String(64))
+    fetched_at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class CongressFiling(Base):
+    """M5.2: one official disclosure document (one `<Member>` row of the House index). Raw index fields are kept
+    as-is; names are never merged or guessed. Not a portfolio, not a signal: filings are delayed and may be incomplete."""
+    __tablename__ = "congress_filings"
+    __table_args__ = (UniqueConstraint("chamber", "source_doc_id", name="uq_congress_filing_doc"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    chamber: Mapped[str] = mapped_column(String(10))  # house | senate
+    source_doc_id: Mapped[str] = mapped_column(String(20))  # text: leading digit is meaningful
+    filing_type_code: Mapped[str] = mapped_column(String(5))  # raw index code (P, C, X, ...)
+    filing_type: Mapped[str] = mapped_column(String(20))  # only P -> ptr is verified
+    member_prefix_raw: Mapped[str | None] = mapped_column(String(20))
+    member_first_name: Mapped[str | None] = mapped_column(String(120))
+    member_last_name: Mapped[str | None] = mapped_column(String(120))
+    member_suffix: Mapped[str | None] = mapped_column(String(20))
+    state_district: Mapped[str | None] = mapped_column(String(10))
+    filing_year: Mapped[int] = mapped_column()
+    filed_date: Mapped[date | None] = mapped_column(Date)  # index FilingDate; may be empty
+    index_file: Mapped[str] = mapped_column(String(40))
+    index_last_modified: Mapped[str | None] = mapped_column(String(64))
+    document_url: Mapped[str] = mapped_column(String(300))
+    document_format: Mapped[str] = mapped_column(String(20), default="unknown")  # electronic_pdf | scanned_pdf | unknown
+    document_format_basis: Mapped[str | None] = mapped_column(String(30))  # text_layer | docid_prefix_hint | None
+    parse_status: Mapped[str] = mapped_column(String(30), default="not_parsed")
+    parse_notes: Mapped[str | None] = mapped_column(String(500))
+    retrieved_at: Mapped[datetime] = mapped_column(DateTime)  # last time index data for this row was written
+
+
+class CongressTrade(Base):
+    """M5.2: schema only (filled by M5.3 from electronic PTR PDFs; never for scanned PDFs). Amount range is kept
+    verbatim; no midpoint. Transaction and notification dates are separate and never derived from each other."""
+    __tablename__ = "congress_trades"
+    __table_args__ = (UniqueConstraint("filing_id", "row_index", name="uq_congress_trade_row"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    filing_id: Mapped[int] = mapped_column(ForeignKey("congress_filings.id"), index=True)
+    row_index: Mapped[int] = mapped_column()
+    owner_code_raw: Mapped[str | None] = mapped_column(String(10))
+    owner: Mapped[str] = mapped_column(String(20), default="unknown")
+    owner_inferred: Mapped[bool] = mapped_column(default=False)
+    asset_name_raw: Mapped[str] = mapped_column(String(500))
+    ticker: Mapped[str | None] = mapped_column(String(20))
+    ticker_source: Mapped[str | None] = mapped_column(String(10))
+    asset_type_code: Mapped[str | None] = mapped_column(String(10))
+    transaction_type_raw: Mapped[str] = mapped_column(String(40))
+    transaction_type: Mapped[str] = mapped_column(String(20))
+    transaction_date: Mapped[date | None] = mapped_column(Date)
+    notified_date: Mapped[date | None] = mapped_column(Date)
+    amount_range_label: Mapped[str] = mapped_column(String(60))
+    amount_min: Mapped[int | None] = mapped_column()
+    amount_max: Mapped[int | None] = mapped_column()
+    cap_gains_over_200_raw: Mapped[str | None] = mapped_column(String(20))
+    subholding_of_raw: Mapped[str | None] = mapped_column(String(300))
+    location_raw: Mapped[str | None] = mapped_column(String(60))
+    description_raw: Mapped[str | None] = mapped_column(String(500))
+    extraction_confidence: Mapped[str] = mapped_column(String(10))

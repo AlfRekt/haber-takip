@@ -414,3 +414,201 @@ gdelt:         min_interval_min=60,  stale_after_h=None  # uyarı yok
 - Önem puanı girdileri kural tabanlı ve **geçicidir** (`watchlist.py`); yatırım değerlendirmesi değildir.
 - Paralel istek yok; kayıt başına en az-aralık koruması; 429/`Retry-After`, zaman aşımı, 5xx için sınırlı yeniden deneme (en çok 2). Eksik alanlı kayıt atlanır, çökmez.
 - Fixture'lar (`backend/tests/ingestion/helpers.py`) **elle yazılmıştır**, canlı yanıttan yakalanmamıştır.
+
+## M5.0 — Kongre bildirimleri (2026-11-27, HABA-23)
+
+**Yöntem:** yalnızca herkese açık bilgi/şart sayfaları ve resmî yasa metinleri okundu; sayfa başına tek GET, istekler arasında ≥2 sn, tanımlayıcı `User-Agent` (`HaberTakipResearch/1.0 (personal research; docs only)`). **Yapılmadı:** form gönderme (House arama formu dahil), şart kabul ekranını geçme, hesap açma, CAPTCHA, toplu indirme (House yıllık ZIP'leri için yalnızca `HEAD`). 403 engeli tarayıcı taklidiyle **aşılmaya çalışılmadı**. Hukuki görüş değildir. Tüm kontroller **2026-11-27** tarihlidir.
+
+### Özet karar tablosu
+
+| Kaynak | Resmî erişim yolu | Otomasyon | Karar |
+|---|---|---|---|
+| **House — Clerk FD/PTR** (`disclosures-clerk.house.gov`) | Arama formu (POST + anti-forgery token), yıllık ZIP dosyaları, belge başına PDF | `robots.txt` **yok (404)**; sitede otomasyon/şart metni **bulunamadı**; tanımlayıcı UA ile 200 yanıt | 🟡 **approved with conditions** — kişisel, ticari olmayan, düşük hızlı kullanım; entegrasyon yine de kurul onayını bekler (aşağıdaki koşullar) |
+| **Senate — eFD** (`efdsearch.senate.gov`) | Şart kabul ekranı + arama (bilinen yapı; bu turda **okunamadı**) | Ana sayfa **ve** `robots.txt` → **HTTP 403** (Akamai "Access Denied"), iki farklı okuma aracıyla | ❌ **not approved (şimdilik)** → kurul şart metnini tarayıcıda okuyup paylaşırsa yeniden değerlendirilir: **needs board decision** |
+| **Yasal çerçeve** (5 U.S.C. §13107(c)) | — | — | Kişisel kullanım: kısıta takılmıyor gibi görünüyor (yorum, hukuki görüş değil). **Ürünleştirme / ticari kullanım → needs board decision (hukuki inceleme)** |
+| Üçüncü taraf toplayıcılar | — | — | Değerlendirilmedi; **birincil kaynak değil** |
+
+### 1) House — Clerk of the House Financial Disclosure
+
+**Kanıtlar (2026-11-27):**
+- <https://disclosures-clerk.house.gov/FinancialDisclosure> → 200; içerik `ViewReport`, `ViewSearch` alt görünümlerinden yükleniyor.
+- <https://disclosures-clerk.house.gov/FinancialDisclosure/ViewReport> → 200: "These reports are filed with the Clerk of the House as required by Title I of the Ethics in Government Act of 1978, as amended." ve "Section 8 of the STOCK Act of 2012, as amended, requires the Clerk of the House of Representatives to provide online public access to financial disclosure reports filed by Members of Congress and candidates for Congress." Sayfada "DOWNLOAD FINANCIAL DISCLOSURE REPORTS BY YEAR" başlığıyla `/public_disc/financial-pdfs/{2008…2026}FD.zip` bağlantıları var.
+- `HEAD https://disclosures-clerk.house.gov/public_disc/financial-pdfs/2026FD.zip` → 200, `application/x-zip-compressed`, `Content-Length: 66822`, `Last-Modified: Thu, 26 Nov 2026 14:00:32 GMT`. **Çıkarım (doğrulanmadı):** 66 KB boyut, PDF'leri değil bir **dizin** (indeks) dosyasını içerdiğini düşündürüyor; güncelleme sıklığı yalnızca bu tek `Last-Modified` değerinden bilinmiyor. **ZIP içeriği (dosya adları, XML/TXT alanları) not verified** — toplu indirme yasağı gereği açılmadı.
+- <https://disclosures-clerk.house.gov/FinancialDisclosure/ViewSearch> → 200. Arama formu (soyadı, yıl, eyalet, bölge) `POST /FinancialDisclosure/ViewMemberSearchResult` + anti-forgery token kullanıyor; **gönderilmedi**. Sayfadaki uyarı (birebir):
+  > "It is unlawful to use the information contained in these Financial Disclosure Statements for (A) any unlawful purpose, (B) any commercial purpose, other than by news and communications media for dissemination to the general public, (C) determining or establishing the credit rating of any individual, or (D) use, directly or indirectly, in the solicitation of money for any political, charitable, or other purpose. See 5 U.S.C. app. § 105(c)(1),(2). In conformity with 2 U.S.C. § 104e(b)(3), certain personally identifiable information in these reports, not required to be disclosed, has been redacted."
+- <https://disclosures-clerk.house.gov/robots.txt> → **404** (robots kuralı yok). Site genelinde bir kullanım şartı / otomasyon / hız limiti sayfası **bulunamadı**: `/PrivacyPolicy` → 404; menüdeki "Terms of Service" bağlantısı (<https://clerk.house.gov/member_info/Terms_of_Service.pdf>) bir **kullanım şartı değil**, üyelerin görev süreleri listesidir (karıştırılmamalı).
+- <https://fd.house.gov/> → yalnızca **bildirim sahiplerinin** giriş ekranı (dosyalama sistemi); kamu erişimi için değil.
+- PTR PDF'lerinin URL kalıbı, belge kimliği (DocID) biçimi ve arama sonucu sayfasının yapısı **not verified** (form gönderilmedi).
+- Belge biçimi: House Ethics talimatı, PTR'lerin "either by using the electronic filing system or submitting a paper form via hand-delivery or mailed" yoluyla verildiğini yazıyor (<https://ethics.house.gov/wp-content/uploads/2026/07/7-8-2026-2025-Published-Instruction-Guide.pdf>, s. 2). Yani kamuya açık belgeler **iki tür** olabilir: elektronik sistemden üretilmiş PDF ve kâğıt formun **taraması**. Kamu tarafında hangi oranda tarama/el yazısı olduğu **not verified**.
+
+**Koşullar (approved with conditions):**
+1. Yalnızca kişisel, ticari olmayan kullanım (§13107(c)(1)(B)); ürünleştirme öncesi hukuki inceleme (kurul).
+2. Önce **kurul onayıyla tek bir yıllık ZIP** (ör. `2026FD.zip`, ~66 KB) indirilip içerik yapısı belgelenmeli; PTR PDF URL kalıbı buradan doğrulanmalı. Bu adım yapılmadan adaptör yazılmamalı.
+3. Arama formuna otomatik POST **yapılmamalı** (anti-forgery token'lı insan arayüzü); veri yalnızca yıllık ZIP indeksi + belge başına PDF bağlantısıyla alınmalı.
+4. Hız: robots/limit yayımlanmadığından korumacı varsayılan — **istekler arası ≥2 sn, paralel yok, ZIP için günde en çok 1 indirme ve `If-Modified-Since`/`Last-Modified` ile koşullu istek**; PDF'ler yalnızca yeni DocID için bir kez indirilir.
+5. Tanımlayıcı `User-Agent`; 4xx/5xx'te geri çekilme.
+6. Tarama/el yazısı PDF'ler: OCR ile **uydurma veri üretilmemeli**; çıkarılamayan alanlar boş bırakılır, kayıt "elle kontrol gerekli" işaretlenir.
+7. Arayüzde §13107(c) uyarısı ve "bildirimler gecikmelidir / portföyün tamamı değildir / yatırım sinyali değildir" notu (CLAUDE.md §6).
+8. Saklama: §13107(d)(2) Kongre üyesi raporlarını üyelik bitiminden sonra 6 yıl kamuya açık tutar; ardından resmî kaynaktan kalkabilir → resmî bağlantı kırılabilir, `fetched_at` ve belge kimliği saklanmalı.
+
+### 2) Senate — eFD (Electronic Financial Disclosure)
+
+**Kanıtlar (2026-11-27):**
+- `curl` (tanımlayıcı UA): <https://efdsearch.senate.gov/robots.txt> → **403** "Access Denied" (Akamai `errors.edgesuite.net` referansı); <https://efdsearch.senate.gov/search/home/> → **403**; <https://www.senate.gov/robots.txt> → **403**.
+- Ayrı web okuma aracı: `efdsearch.senate.gov/search/home/`, `efdsearch.senate.gov/robots.txt`, `www.senate.gov/legislative/common/briefing/public_disclosure.htm`, `ethics.senate.gov/public/index.cfm/financialdisclosure` → hepsi **403**.
+- **Şart kabul ekranının metni not verified** (okunamadı). `robots.txt` içeriği **not verified**. Hız limiti, otomasyon izni, belge biçimleri (elektronik HTML/PDF, kâğıt tarama) **not verified**.
+- Yorum: kenar ağ (CDN) katmanı otomatik okuyuculara erişimi reddediyor; bu, otomatik toplamaya **izin verilmediğine işaret** olarak ele alınmalı (kesin şart metni değildir). Bu engeli tarayıcı kimliği taklidiyle aşmak bu projenin ilkelerine aykırıdır.
+
+**Karar:** ❌ **not approved (şimdilik)**. Yeniden değerlendirme için kurulun bir tarayıcıda (1) `efdsearch.senate.gov/search/home/` şart ekranının **tam metnini** kabul etmeden kopyalaması, (2) `efdsearch.senate.gov/robots.txt` içeriğini paylaşması gerekir → **needs board decision**. Olası yollar: (a) Senate modülünü ertelemek (önerim), (b) kurul şart metnini elle sağlar, yeniden incelerim, (c) Secretary of the Senate Public Records ofisine yazılı erişim sorusu (kurulun iletişimi).
+
+### 3) Yasal çerçeve (resmî metin)
+
+- **5 U.S.C. §13107(c)(1)** — <https://www.govinfo.gov/content/pkg/USCODE-2025-title5/html/USCODE-2025-title5-partIV-chap131-subchapI-sec13107.htm> (eski 5 U.S.C. app. §105(c); kod sayfası "derived from section 105 of the Ethics in Government Act of 1978"):
+  > "It shall be unlawful for any person to obtain or use a report— (A) for any unlawful purpose; (B) for any commercial purpose, other than by news and communications media for dissemination to the general public; (C) for determining or establishing the credit rating of any individual; or (D) for use, directly or indirectly, in the solicitation of money for any political, charitable, or other purpose."
+  - §13107(c)(2): Attorney General hukuk davası açabilir; ceza "not to exceed $10,000".
+  - §13107(b)(1): raporlar alındıktan sonra **30 gün içinde** kamu incelemesine açılır.
+  - §13107(b)(2): kâğıt yolla erişimde yazılı başvuru (ad, meslek, adres, yasakların bilindiği beyanı) gerekir. **Ancak** STOCK Act §8(b)(2) (P.L. 113-7 ile değişik hâli): "For purposes of filings under paragraph (1)(B), section 105(b)(2) of the Ethics in Government Act of 1978 does not apply" → çevrimiçi veritabanı erişiminde bu başvuru şartı uygulanmaz.
+  - §13107(d)(2)(A): Kongre üyesi raporları "until a date that is 6 years from the date the individual ceases to be a Member of Congress" kamuya açık kalır.
+  - **Not:** <https://uscode.house.gov/> doğrudan bölüm bağlantıları bu tarihte **404** döndü (sitede "temporary format" uyarısı var); bu yüzden govinfo (resmî GPO yayını) kullanıldı.
+- **5 U.S.C. §13105(l)** (PTR süresi) — <https://www.govinfo.gov/content/pkg/USCODE-2025-title5/html/USCODE-2025-title5-partIV-chap131-subchapI-sec13105.htm>: "Not later than 30 days after receiving notification of any transaction … but in no case later than 45 days after such transaction"; liste "(9) A Member of Congress" içerir. → **İşlem tarihi ile bildirim tarihi arasında yasal olarak 45 güne kadar fark olabilir**; ayrıca yayımlama 30 gün daha sürebilir (§13107(b)(1)). Geç dosyalama olasılığı bu turda araştırılmadı.
+- **5 U.S.C. §13104(a)(5)** (ne raporlanır): "a brief description, the date, and category of value of any purchase, sale or exchange … which exceeds $1,000 … in stocks, bonds, commodities futures, and other forms of securities". **§13104(d)(1)** değer kategorileri: "(A) not more than $15,000; (B) greater than $15,000 but not more than $50,000; … (I) greater than $25,000,000 but not more than $50,000,000; and (J) greater than $50,000,000" — <https://www.govinfo.gov/content/pkg/USCODE-2025-title5/html/USCODE-2025-title5-partIV-chap131-subchapI-sec13104.htm>. → **Kesin tutar yasal olarak raporlanmaz; yalnızca aralık.**
+- **STOCK Act** (P.L. 112-105, §6 ve §8) — <https://www.govinfo.gov/content/pkg/PLAW-112publ105/html/PLAW-112publ105.htm>; **P.L. 113-7** (15 Nis 2013) değişikliği — <https://www.govinfo.gov/content/pkg/PLAW-113publ7/html/PLAW-113publ7.htm>. P.L. 113-7, §8(b)(1)(B)'yi "through databases that are maintained on the official websites of the House of Representatives and the Senate" olarak yeniden yazdı; orijinal metindeki "allow the public to search, sort, and download data" ifadesi ve §8(b)(2)'nin ilk iki cümlesi ("No login shall be required…", "A login protocol with the name of the user…") **çıkarıldı**. → **Yasada makine okunur toplu indirme yükümlülüğü yok**; House'un ZIP'i bir hizmettir, hak değildir.
+
+**Uyumluluk yorumu (hukuki görüş değil):** tek kullanıcılı, ticari olmayan kişisel piyasa takibi (c)(1)(A)–(D) maddelerine doğrudan girmiyor gibi görünüyor. Ürün **ücretli/ticari** hâle gelirse (B) maddesi ("other than by news and communications media for dissemination to the general public") doğrudan risk oluşturur → ürünleştirme kararı öncesi **hukuki inceleme gerekir (needs board decision)**.
+
+### 4) Üçüncü taraf toplayıcılar (değerlendirilmedi)
+
+Capitol Trades, Quiver Quantitative, Unusual Whales, House Stock Watcher / Senate Stock Watcher, Financial Modeling Prep (Senate/House trading uç noktaları), Finnhub (congressional trading). **Hiçbiri birincil kaynak değildir**; şartları, lisansları ve veri doğruluğu bu turda **incelenmedi**. Kullanılsa bile her kayıt resmî belge bağlantısıyla eşleşmeden `confirmed_by_primary_source` sayılmamalı; aynı resmî belgeden türeyen toplayıcı kayıtları bağımsız teyit **değildir**.
+
+### 5) Alan eşleştirmesi (CLAUDE.md §6)
+
+Kaynak: House Ethics talimatı, PTR sütun açıklamaları (s. 15, yukarıdaki PDF): "Date of Transaction", "Date Notified of Transaction", "Amount of Transaction", "Type of Transaction" (purchase, full sale, partial sale, exchange), varlık adı ("not just the ticker symbols (using both is the best practice)"), SP/DC/JT sahiplik sütunu ve "Transaction in a Spouse or Dependent Children Asset over $1,000,000" sütunu.
+
+| CLAUDE.md §6 alanı | House PTR | Senate eFD | Biçim / not |
+|---|---|---|---|
+| Üye adı | ZIP indeksi (içerik **not verified**) + belge başlığı | **not verified** | — |
+| Meclis | Kaynağın kendisi (`house`) | Kaynağın kendisi (`senate`) | Kaynaktan türetilir, belgeden değil |
+| Varlık (şirket/varlık adı) | PTR "Asset" sütunu (tam ad zorunlu) | **not verified** | PDF metni; taramada OCR gerekir |
+| Hisse sembolü | Aynı sütunda **isteğe bağlı** ("best practice") | **not verified** | **Eksik olabilir**; addan sembol çıkarımı yapılırsa "türetilmiş" işaretlenmeli |
+| İşlem türü | purchase / full sale / partial sale / exchange | **not verified** | Kapalı liste; bilinmeyen değer `other` + ham metin |
+| **İşlem tarihi** | "Date of Transaction" — "generally the date the security was traded" | **not verified** | Belge içi; `transaction_date` |
+| Bildirim tarihi (üyeye bildirildiği) | "Date Notified of Transaction" | **not verified** | Belge içi; `notified_date` — işlem tarihinden **ayrı** |
+| **Bildirim (dosyalama) tarihi** | ZIP indeksi / belge (alan adı **not verified**) | **not verified** | `filed_date`; yasal üst sınır: işlemden ≤45 gün |
+| Kamuya açılma | §13107(b)(1): alındıktan ≤30 gün | aynı yasa | Kesin yayım zamanı kaynakta **not verified** |
+| Tutar aralığı | "Amount of Transaction" kategori kutusu | **not verified** | Etiket **birebir** saklanır; yasal kategoriler §13104(d)(1). Form üzerindeki tam etiket metinleri (ör. ilk dilimin "$1,001 –" ile başlayıp başlamadığı) **not verified** (PDF'te görsel) |
+| Resmî belge bağlantısı | `/public_disc/…` PDF (kalıp **not verified**) | **not verified** | Kalıcı olmayabilir (6 yıl kuralı) |
+| Alınma tarihi | Sistem (`fetched_at`) | Sistem | Uygulama üretir |
+
+**Üç tarih ayrımı (zorunlu):** `transaction_date` (alım-satım) ≤ `notified_date` (üyenin haberdar olduğu; kendi yaptıysa genelde aynı) ≤ `filed_date` (Clerk'e dosyalama; işlemden ≤45, bildirimden ≤30 gün) ≤ kamuya açılma (≤30 gün daha) ≤ `fetched_at`. Arayüz "işlem X tarihinde yapıldı, Y tarihinde bildirildi (Z gün gecikme)" göstermeli; bildirim tarihini işlem tarihi gibi sunmamalı.
+
+**Biçim türleri:** (1) yapılandırılmış indeks (yalnızca House ZIP, içerik doğrulanmadı) → dosya düzeyi metaveri; (2) elektronik sistemden üretilmiş PDF → metin çıkarılabilir (işlem satırları); (3) kâğıt form taraması / el yazısı → OCR, düşük güven. İşlem satırlarının **yapılandırılmış (XML/JSON) bir resmî kaynağı bu turda bulunamadı**.
+
+### 6) Taslak veri modeli (yalnızca belge; kod yazılmadı) — M5.1 bulgularıyla düzeltildi
+
+**`CongressFiling`** (bir resmî belge = indeksteki bir `<Member>` kaydı)
+- `id`, `chamber` (`house` | `senate`), `source_doc_id` (House: indeks `DocID`, metin olarak sakla — 4–8 haneli, baştaki rakam anlamlı), `filing_type_code` (ham indeks kodu: `P`, `C`, `X`, `W`, `D`, `A`, `H`, `T`), `filing_type` (normalize; yalnızca `P` → `ptr` doğrulandı, diğerleri `other_<kod>`)
+- `member_prefix_raw` (`Hon.`, `Mr.`, `Dr.`… veya boş), `member_first_name`, `member_last_name`, `member_suffix` (indeks alanları; ad birleştirmesi yapılmaz, ham alanlar saklanır), `state_district` (`XX##`, ör. `MO04`; boş olabilir)
+- `filer_status_raw` (PDF'teki "Status:" değeri, ör. `Member`; indekste yok — yalnızca elektronik PDF'ten)
+- `filed_date` (indeks `FilingDate`, `M/D/YYYY` → ISO tarih; **boş olabilir**, null bırakılır), `filing_year` (indeks `Year`)
+- `index_file` (ör. `2026FD.zip`), `index_last_modified` (ZIP `Last-Modified`)
+- `document_url` (resmî; PTR için `…/ptr-pdfs/{Year}/{DocID}.pdf`), `document_format` (`electronic_pdf` | `scanned_pdf` | `unknown`) + `document_format_basis` (`text_layer` | `docid_prefix_hint`) — biçim **metin katmanı kontrolüyle** belirlenir, DocID öneki yalnızca ipucu
+- `fetched_at` (UTC), `content_sha256`, `parse_status` (`parsed` | `partial` | `needs_manual_review` | `not_parsed`), `parse_notes`
+- `filing_status_raw` (elektronik PDF satırlarındaki "Filing Status", ör. `New`) — ~~`is_amendment`, `amends_doc_id`~~: indekste PTR için değişiklik ilişkisi **yok**; bu alanlar kaldırıldı (değişiklik bilgisinin PDF'te nasıl göründüğü **not verified**)
+- Benzersizlik: (`chamber`, `source_doc_id`)
+
+**`CongressTrade`** (elektronik PTR'deki bir işlem satırı; taranmış PDF için **satır oluşturulmaz**)
+- `id`, `filing_id` → `CongressFiling`, `row_index` (belge içi sıra)
+- `owner_code_raw` (PDF "Owner" sütunu: `SP`/`DC`/`JT` veya boş) → `owner` (`self` yalnızca sütun boşsa varsayım olarak — `owner_inferred=true`; `spouse` | `dependent_child` | `joint` | `unknown`)
+- `asset_name_raw` (birebir, ör. `Amazon.com, Inc. - Common Stock (AMZN) [ST]`), `ticker` (yalnızca varlık adında parantez içinde yazıyorsa), `ticker_source` (`document` | `derived` | `null`), `asset_type_code` (köşeli parantezdeki kod, ör. `ST`; kod listesi `https://fd.house.gov/reference/asset-type-codes.aspx` — **not verified**, açılmadı)
+- `transaction_type_raw` (ör. `S (partial)`) → `transaction_type` (`purchase` | `sale_full` | `sale_partial` | `exchange` | `other`); yalnızca `S (partial)` gözlendi, diğer ham değerler **not verified**
+- `transaction_date`, `notified_date` (PDF `MM/DD/YYYY`; ayrı alanlar, **asla birbirinden türetilmez**)
+- `amount_range_label` (birebir, ör. `$1,001 - $15,000`), `amount_min`, `amount_max` (null olabilir); tek "tutar" alanı yok, orta nokta hesaplanmaz
+- `cap_gains_over_200_raw` (PDF "Cap. Gains > $200?" sütunu; bu örnekte boş — dolu değer biçimi **not verified**)
+- `subholding_of_raw`, `location_raw`, `description_raw` (satır altındaki alt alanlar; açıklama birebir ama kısa tutulur), `extraction_confidence` (`high` yalnızca elektronik; OCR yok)
+- Benzersizlik: (`filing_id`, `row_index`)
+
+Türetilen gösterim alanı: `disclosure_lag_days = filed_date − transaction_date` (yalnızca iki tarih de varsa; "gecikme" olarak etiketlenir).
+
+### 7) M5.1 — indeks yapısı (2026-11-27, HABA-25)
+
+**Yöntem:** kurul onayıyla (HABA-24) toplam **4 GET** isteği, sıralı, aralarda ≥2 sn, genel UA `HaberTakipResearch/1.0 (personal research; docs only)` (kişisel bilgi veya `SEC_USER_AGENT` kullanılmadı). Arama formuna POST yok, OCR yok. Dosyalar repo dışında, görev çalışma alanında tutuldu (repoya eklenmedi); analiz betiği de repo dışında.
+
+1. `GET https://disclosures-clerk.house.gov/public_disc/financial-pdfs/2026FD.zip` → 200, 66 822 bayt, `Last-Modified: Thu, 26 Nov 2026 14:00:32 GMT`, `ETag: "17bc3d80ae7ddd1:0"`, `Cache-Control: max-age=28150`. → `ETag`/`Last-Modified` var: koşullu istek (`If-None-Match`/`If-Modified-Since`) mümkün; 304 desteği **not verified** (denenmedi).
+2–4. Üç PTR PDF (aşağıda).
+
+**ZIP içeriği:** iki dosya, aynı veri iki biçimde:
+- `2026FD.xml` (506 485 bayt, UTF-8 BOM'lu): kök `<FinancialDisclosure>`, her kayıt bir `<Member>` öğesi.
+- `2026FD.txt` (96 028 bayt, UTF-8 BOM'lu, sekmeyle ayrılmış, CRLF, ilk satır başlık).
+- İki dosya karşılaştırıldı: **1 880 kayıt, (DocID, FilingType) kümeleri birebir aynı.** Önerim: adaptör yalnızca XML'i okusun.
+
+**Alanlar** (her kayıtta 9 alan, hepsi her kayıtta mevcut; anlamlar alan adından ve gözlemden çıkarım, resmî alan sözlüğü **bulunamadı / not verified**):
+
+| Alan | Gözlem |
+|---|---|
+| `Prefix` | Boş (1 230), `Hon.` (486), `Mr.` (109), `Dr.` (31), `Ms.` (16), `Mrs.` (8) |
+| `Last`, `First`, `Suffix` | Ad parçaları; `First` ikinci ad/baş harf içerebilir (ör. `William P.`) |
+| `FilingType` | Tek harf belge türü kodu (aşağıda) |
+| `StateDst` | `XX##` (ör. `MO04`); 38 kayıtta boş (hepsi `W`) |
+| `Year` | Hepsi `2026` |
+| `FilingDate` | `M/D/YYYY` (sıfır doldurmasız); aralık 1/1/2026–11/25/2026; 38 kayıtta boş (hepsi `W`). PTR örneğinde PDF'teki "Digitally Signed … 03/31/2026" ile indeks `3/31/2026` aynı |
+| `DocID` | Hepsi rakam, tekrar yok, 4–8 hane |
+
+**`FilingType` dağılımı (1 880):** `C` 893 · **`P` 483** · `X` 247 · `W` 106 · `D` 99 · `A` 48 · `H` 2 · `T` 2.
+- **`P` = Periodic Transaction Report — doğrulandı**: üç `P` kaydının PDF'i `…/ptr-pdfs/` yolundan geldi; elektronik olanın onay metni "I CERTIFY that the statements I have made on the attached Periodic Transaction Report…" diyor (başlık harf kaybıyla `P T R` olarak çıkıyor).
+- Diğer kodların anlamı **not verified** (resmî sözlük bulunamadı; tahmin yazılmadı). Adaptör yalnızca `P`'yi işlemeli, diğerlerini ham kodla saklayıp atlamalı.
+
+**DocID öneki — biçim ipucu** (kod başına, ilk rakam / uzunluk):
+
+| Tür | 8 haneli, önek | 7 haneli `9…`/`8…` | Diğer |
+|---|---|---|---|
+| `P` (483) | `2…` 425 | `9…` 51, `8…` 7 | — |
+| `C` / `A` / `H` / `T` | `1…` | `9…` (C: 41, A: 1) | — |
+| `X` (247) | `3…` 200 | `9…` 37, `8…` 10 | — |
+| `D` (99) | `4…` 58 | `9…` 38, `8…` 3 | — |
+| `W` (106) | — | `9…` 38 | 4 haneli `8…` 68 |
+
+**Çıkarım (kısmen doğrulandı):** 8 haneli tür önekli DocID'ler (`2…` PTR) elektronik dosyalama sistemi, 7 haneli `9…`/`8…` DocID'ler kâğıt/taranmış belge gibi görünüyor. PTR için her gruptan örnek indirildi ve tutarlı çıktı (aşağıda); ancak 3 örnekle genelleme **kesin değildir** → uygulama biçimi her PDF'te **metin katmanı kontrolüyle** belirlemeli, önek yalnızca önceliklendirme ipucu. Bu orana göre 2026 PTR'lerinin ~%12'si (58/483) taranmış olabilir (**çıkarım**).
+
+**PTR URL kalıbı — doğrulandı (3/3, HTTP 200, `application/pdf`):**
+`https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/{Year}/{DocID}.pdf`
+Diğer türler için (`financial-pdfs/{Year}/{DocID}.pdf` olduğu sanılan) kalıp **not verified** (istenmedi).
+
+**İndirilen PDF'ler:**
+
+| DocID | İndeks | Boyut | Metin katmanı | Sonuç |
+|---|---|---|---|---|
+| `20034201` | P, MO04, 3/31/2026 | 81 513 B, PDF 1.4 | Var (~4 800 karakter, 3 sayfa) | **elektronik** |
+| `9116249` | P, OK04, 7/21/2026 | 25 594 B, PDF 1.5 | **Yok** (0 karakter; görüntü nesnesi) | **taranmış** → yalnızca bağlantı + "elle kontrol gerekli" |
+| `8221321` | P, TN03, 2/9/2026 | 45 954 B, PDF 1.5 | **Yok** (0 karakter; 2 görüntü nesnesi) | **taranmış** → yalnızca bağlantı + "elle kontrol gerekli" |
+
+Taranmış PDF'lerden veri çıkarılmadı (kurul kararı: OCR yok).
+
+**Elektronik PTR görünümü (`20034201`, `pdftotext -layout`):**
+- Başlık: "Filing ID #20034201" (DocID ile aynı), `Name: Hon. …`, `Status: Member`, `State/District: MO04`.
+- Tablo sütunları: `ID` · `Owner` · `Asset` · `Transaction Type` · `Date` (işlem) · `Notification Date` · `Amount` · `Cap. Gains > $200?`.
+- Örnek satır: `Amazon.com, Inc. - Common Stock (AMZN) [ST]` · `S (partial)` · `03/16/2026` · `03/16/2026` · `$1,001 - $15,000`. → Ticker varlık adında parantez içinde, varlık türü köşeli parantezde (`[ST]`); tarih `MM/DD/YYYY`; tutar etiketi ilk dilim için **`$1,001 - $15,000`** (önceki "not verified" maddesi bu örnek için çözüldü).
+- Bu belgede 9 işlem satırı; `ID` ve `Owner` sütunları tüm satırlarda **boş**, `Cap. Gains` sütunu boş. Boş `Owner`'ın "kendisi" anlamına geldiği **çıkarımdır**.
+- Her satırın altında alt alanlar: "Filing Status: New", "Subholding Of: …", "Location: US", "Description: …" (serbest metin; bu örnekte işlem adet/fiyat dökümü). **Uyarı:** bu etiketler PDF'te gömülü yazı tipi nedeniyle harf kaybıyla çıkıyor (ör. `F  S : New`, `S  O : …`, `L : US`, `D : …`); etiket adları görsel düzenden **çıkarım** — ayrıştırıcı etiket metnine değil, satır düzenine dayanmalı ve sağlam testlerle doğrulanmalı.
+- Sayfa sonları sütun başlığını tekrarlıyor (ayrıştırıcı tekrarı atlamalı). Sonda: varlık türü kod listesi bağlantısı (`https://fd.house.gov/reference/asset-type-codes.aspx`, **açılmadı**), onay metni ve "Digitally Signed: …, 03/31/2026".
+
+**Adaptör için sonuçlar:** (1) indeks = XML, `FilingType == "P"`; (2) URL = `ptr-pdfs/{Year}/{DocID}.pdf`; (3) yeni DocID başına tek PDF indirme, metin katmanı yoksa `scanned_pdf` + `needs_manual_review`; (4) ZIP için `ETag`/`Last-Modified` ile koşullu istek; (5) §6 modeli bu bulgularla düzeltildi.
+
+### 8) M5.2 — `house_fd_index` adaptörü (2026-11-27, HABA-27)
+
+- Kod: `backend/app/ingestion/house_fd_index.py`; tablolar `congress_filings`, `congress_index_files`, `congress_trades` (şema, boş).
+- İstek: `GET …/financial-pdfs/{Year}FD.zip`, çalıştırma başına 1 istek, genel UA `HaberTakip/1.0 (personal market research; index only)`, `If-None-Match`/`If-Modified-Since`; 304 → yazma yok. Zaman aşımı `HTTP_TIMEOUT_SECONDS`, en çok 2 yeniden deneme (5xx/ağ), istekler arası ≥2 sn.
+- Aralık 1 440 dk / bayatlık 72 sa (`schedule.py`). Gerekçe: indeks günde bir güncelleniyor gibi (`Last-Modified` 14:00 GMT, `max-age` 28 150 sn); daha sık istek yeni veri getirmez.
+- Bayrak: `HOUSE_FD_ENABLED=false` (varsayılan); `HOUSE_FD_YEAR` boşsa UTC yılı.
+- Canlı (1 istek): HTTP 200, `ETag "17bc3d80ae7ddd1:0"` (M5.1 ile aynı), 483 PTR yazıldı. 304 desteği hâlâ **not verified** (ikinci istek atılmadı).
+- **Sınırlamalar:** taranmış PTR PDF'leri elle kontrol gerektirir (OCR yok); bildirimler gecikmeli ve eksik olabilir, kişinin gerçek zamanlı portföyü değildir, yatırım sinyali değildir.
+
+### Açık sorular (kurul / CEO)
+1. ~~House tek-ZIP incelemesi~~ → onaylandı ve yapıldı (HABA-24/25, §7).
+2. ~~Senate~~ → kurul kararıyla ertelendi.
+3. **Ürünleştirme:** §13107(c)(1)(B) "commercial purpose" riski için hukuki görüş ne zaman alınacak? (Kişisel sürüm için engel görmüyorum; hukuki görüş değildir.)
+4. ~~Tarama PDF'ler~~ → kurul kararı: yalnızca bağlantı + "elle kontrol gerekli", OCR yok.
+
+### Not verified listesi
+- House (M5.1 sonrası): `P` dışındaki `FilingType` kodlarının anlamı; resmî alan sözlüğü; `P` dışı türlerin PDF URL kalıbı; DocID önekinin biçimi her durumda belirlediği (3 örnek); varlık türü kod listesi; `Owner`, `ID`, `Cap. Gains` dolu değer biçimleri; `S (partial)` dışındaki işlem türü ham değerleri; değişiklik (amendment) PTR'lerinin görünümü; ZIP güncelleme sıklığı ve 304 desteği; resmî hız limiti/otomasyon şartı (yayımlanmamış/bulunamadı).
+- Senate: şart kabul ekranı metni; `robots.txt`; hız limiti; otomasyon izni; belge biçimleri; tüm alanların yeri.
+- Yasal: geç dosyalama yaptırımları ve bunların veriye etkisi (araştırılmadı); §13107(c) maddesinin kişisel kullanım için yorumu (hukuki görüş gerekir).
