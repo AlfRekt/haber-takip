@@ -6,3 +6,6 @@ node_modules/
 dist/
 .pytest_cache/
 .paperclip/
+
+# graphify knowledge graph (local, rebuilt with `graphify update .`)
+graphify-out/

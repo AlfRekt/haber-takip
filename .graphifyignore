@@ -1,0 +1,6 @@
+# graphify: keep the code graph lean (AST-only, no LLM)
+docs/eval/
+.paperclip/
+.venv/
+node_modules/
+graphify-out/
