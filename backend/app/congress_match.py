@@ -1,0 +1,28 @@
+"""M5.5: which tickers an event refers to, for exact-ticker lookup of Congress disclosures.
+
+Events store company NAMES, not tickers. Adapters write those names from the watchlist (`WATCHLIST[t].name`), so a name
+that is exactly a canonical watchlist name maps back to its ticker. No alias, fuzzy or external lookup.
+Board decision (HABA-33): only events whose company comes from a strong source count; regulator RSS and GDELT name the
+company from a headline alias match, so events backed only by them get no ticker.
+"""
+from .ingestion.watchlist import WATCHLIST
+from .models import Event
+
+TICKER_BASIS = "watchlist_canonical_name"
+STRONG_PROVIDERS = {"sec_edgar", "finnhub", "gnews"}  # company from CIK / symbol query, not a headline alias
+_BY_NAME = {c.name: c.ticker for c in WATCHLIST.values()}
+
+
+def _strong(event: Event) -> bool:
+    return any(s.provider in STRONG_PROVIDERS or s.source_type == "company_pr" for s in event.sources)
+
+
+def event_tickers(event: Event) -> tuple[list[str], str | None]:
+    """(tickers, reason-if-empty)."""
+    tickers = sorted({_BY_NAME[n] for n in event.companies or [] if n in _BY_NAME})
+    if not tickers:
+        return [], "Olayın şirketi izleme listesindeki bir kanonik adla birebir eşleşmiyor; sembol yok."
+    if not _strong(event):
+        return [], ("Olayın şirketi yalnızca başlıktaki ada göre atanmış (düzenleyici duyurusu/GDELT); "
+                    "sembol eşleştirmesi yapılmaz.")
+    return tickers, None

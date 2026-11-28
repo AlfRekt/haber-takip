@@ -245,6 +245,24 @@ export interface CongressTradePage {
   notice: string
 }
 
+// M5.5: olaya YALNIZCA belgede yazan sembolün tam eşleşmesiyle bağlanan bildirimler. Nedensellik/zamanlama/sinyal değildir.
+export interface EventCongressTrade extends CongressTrade {
+  match: 'ticker'
+  matched_ticker: string
+}
+
+export interface EventCongressTradePage {
+  event_id: number
+  event_tickers: string[]
+  ticker_basis: string
+  no_ticker_reason: string | null
+  total: number
+  limit: number
+  offset: number
+  items: EventCongressTrade[]
+  notice: string
+}
+
 export interface CongressReviewItem {
   id: number
   chamber: string

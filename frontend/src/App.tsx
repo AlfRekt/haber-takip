@@ -25,7 +25,7 @@ export default function App() {
         </nav>
       </header>
       {route.page === 'event' ? <EventDetail key={route.id} id={route.id} />
-        : route.page === 'congress' ? <CongressTrades />
+        : route.page === 'congress' ? <CongressTrades key={route.ticker ?? ''} initialTicker={route.ticker} />
         : <EventList />}
       <SourcesPanel />
     </main>

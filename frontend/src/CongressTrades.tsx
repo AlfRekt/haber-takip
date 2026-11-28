@@ -4,13 +4,13 @@ import {
   type CongressFilters,
 } from './api'
 import { CONGRESS_NOTICE, OWNER_LABELS, PARSE_STATUS_LABELS, TX_TYPE_LABELS, fmtDate, fmtIsoDay } from './labels'
-import type { CongressReviewItem, CongressTradePage } from './types'
+import type { CongressReviewItem, CongressTrade, CongressTradePage } from './types'
 
 const PAGE = 50
 
 // M5.4: salt okunur liste. Puan, sıralama önerisi, toplam/net tutar veya tahmini tutar YOK.
-export default function CongressTrades() {
-  const [filters, setFilters] = useState<CongressFilters>(EMPTY_CONGRESS_FILTERS)
+export default function CongressTrades({ initialTicker = '' }: { initialTicker?: string }) {
+  const [filters, setFilters] = useState<CongressFilters>({ ...EMPTY_CONGRESS_FILTERS, ticker: initialTicker })
   const [offset, setOffset] = useState(0)
   const [page, setPage] = useState<CongressTradePage | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -69,39 +69,7 @@ export default function CongressTrades() {
         : (
           <>
             <p className="muted">{page.total} kayıttan {page.offset + 1}–{page.offset + page.items.length} gösteriliyor (bildirim tarihine göre, en yeni önce).</p>
-            <table>
-              <thead>
-                <tr>
-                  <th>Üye</th><th>Meclis</th><th>Varlık (belgedeki gibi)</th><th>Sembol</th><th>İşlem türü</th>
-                  <th>İşlem tarihi</th><th>Bildirim tarihi</th><th>Tutar aralığı (bildirilen)</th><th>Sahip</th><th>Belge</th>
-                </tr>
-              </thead>
-              <tbody>
-                {page.items.map((t) => (
-                  <tr key={t.id}>
-                    <td>{t.member_name}{t.state_district && <span className="muted"> ({t.state_district})</span>}</td>
-                    <td>{t.chamber === 'house' ? 'Temsilciler Meclisi' : t.chamber}</td>
-                    <td>{t.asset_name_raw}</td>
-                    <td>{t.ticker ?? '—'}</td>
-                    <td>{TX_TYPE_LABELS[t.transaction_type] ?? t.transaction_type} <span className="muted">({t.transaction_type_raw})</span></td>
-                    <td data-testid="tx-date">{fmtIsoDay(t.transaction_date)}</td>
-                    <td data-testid="filed-date">
-                      {fmtIsoDay(t.filed_date)}
-                      {t.notified_date && <div className="muted">Haberdar olunma: {fmtIsoDay(t.notified_date)}</div>}
-                    </td>
-                    <td data-testid="amount">{t.amount_range_label}</td>
-                    <td>
-                      {OWNER_LABELS[t.owner] ?? t.owner}{t.owner_code_raw && <span className="muted"> ({t.owner_code_raw})</span>}
-                      {t.owner_inferred && <div className="muted" title="Belgede sahip sütunu boş; üyenin kendisi varsayıldı.">varsayım</div>}
-                    </td>
-                    <td>
-                      <a href={t.document_url} target="_blank" rel="noreferrer noopener">Resmî PDF</a>
-                      <div className="muted">{PARSE_STATUS_LABELS[t.parse_status] ?? t.parse_status}{t.parsed_at && ` · alındı ${fmtDate(t.parsed_at)}`}</div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <TradeTable items={page.items} />
             <p>
               <button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>Önceki</button>{' '}
               <button type="button" disabled={offset + PAGE >= page.total} onClick={() => setOffset(offset + PAGE)}>Sonraki</button>
@@ -127,5 +95,44 @@ export default function CongressTrades() {
           </ul>
         )}
     </section>
+  )
+}
+
+// Tek satır = belgedeki tek işlem; ham değerler. Olay detayında da (M5.5) aynı tablo kullanılır.
+export function TradeTable({ items }: { items: CongressTrade[] }) {
+  return (
+    <table>
+      <thead>
+        <tr>
+          <th>Üye</th><th>Meclis</th><th>Varlık (belgedeki gibi)</th><th>Sembol</th><th>İşlem türü</th>
+          <th>İşlem tarihi</th><th>Bildirim tarihi</th><th>Tutar aralığı (bildirilen)</th><th>Sahip</th><th>Belge</th>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map((t) => (
+          <tr key={t.id}>
+            <td>{t.member_name}{t.state_district && <span className="muted"> ({t.state_district})</span>}</td>
+            <td>{t.chamber === 'house' ? 'Temsilciler Meclisi' : t.chamber}</td>
+            <td>{t.asset_name_raw}</td>
+            <td>{t.ticker ?? '—'}</td>
+            <td>{TX_TYPE_LABELS[t.transaction_type] ?? t.transaction_type} <span className="muted">({t.transaction_type_raw})</span></td>
+            <td data-testid="tx-date">{fmtIsoDay(t.transaction_date)}</td>
+            <td data-testid="filed-date">
+              {fmtIsoDay(t.filed_date)}
+              {t.notified_date && <div className="muted">Haberdar olunma: {fmtIsoDay(t.notified_date)}</div>}
+            </td>
+            <td data-testid="amount">{t.amount_range_label}</td>
+            <td>
+              {OWNER_LABELS[t.owner] ?? t.owner}{t.owner_code_raw && <span className="muted"> ({t.owner_code_raw})</span>}
+              {t.owner_inferred && <div className="muted" title="Belgede sahip sütunu boş; üyenin kendisi varsayıldı.">varsayım</div>}
+            </td>
+            <td>
+              <a href={t.document_url} target="_blank" rel="noreferrer noopener">Resmî PDF</a>
+              <div className="muted">{PARSE_STATUS_LABELS[t.parse_status] ?? t.parse_status}{t.parsed_at && ` · alındı ${fmtDate(t.parsed_at)}`}</div>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }

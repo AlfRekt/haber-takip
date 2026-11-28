@@ -201,6 +201,25 @@ class CongressTradePage(BaseModel):
     notice: str
 
 
+class EventCongressTradeOut(CongressTradeOut):
+    """M5.5: a trade whose document ticker equals one of the event's tickers. The match is the only link: it implies no
+    causality, timing or information advantage and does not feed the event's score, verification or sources."""
+    match: str = "ticker"
+    matched_ticker: str
+
+
+class EventCongressTradePage(BaseModel):
+    event_id: int
+    event_tickers: list[str]  # resolved from the event's company names (see ticker_basis)
+    ticker_basis: str  # "watchlist_canonical_name": exact equality with the watchlist's canonical company name
+    no_ticker_reason: str | None  # why event_tickers is empty; None when it is not
+    total: int
+    limit: int
+    offset: int
+    items: list[EventCongressTradeOut]
+    notice: str
+
+
 class CongressReviewItem(BaseModel):
     """A filing that needs a human: scanned/partly unparseable (`needs_manual_review`) or not downloadable (`failing`)."""
     model_config = ConfigDict(from_attributes=True)

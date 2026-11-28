@@ -1,4 +1,4 @@
-import type { CongressReviewItem, CongressTradePage, EventAnalysis, EventDetail, ProviderInfo, SourceStatus, WeeklyReport } from './types'
+import type { CongressReviewItem, CongressTradePage, EventCongressTradePage, EventAnalysis, EventDetail, ProviderInfo, SourceStatus, WeeklyReport } from './types'
 
 export interface Filters {
   dateFrom: string
@@ -127,3 +127,5 @@ export function validateCongressFilters(f: CongressFilters): string | null {
 
 export const fetchCongressTrades = (query: string) => get<CongressTradePage>(`/api/congress/trades?${query}`)
 export const fetchCongressReview = () => get<CongressReviewItem[]>('/api/congress/review')
+export const fetchEventCongressTrades = (eventId: number, offset: number, limit: number) =>
+  get<EventCongressTradePage>(`/api/congress/events/${eventId}/trades?limit=${limit}&offset=${offset}`)

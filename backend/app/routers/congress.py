@@ -6,10 +6,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ..congress_match import TICKER_BASIS, event_tickers
 from ..db import get_db
 from ..ingestion.house_ptr_pdf import FAILING_STATUS, TRANSACTION_TYPES
-from ..models import CongressFiling, CongressTrade
-from ..schemas import CongressReviewItem, CongressTradeOut, CongressTradePage
+from ..models import CongressFiling, CongressTrade, Event
+from ..schemas import (CongressReviewItem, CongressTradeOut, CongressTradePage, EventCongressTradeOut,
+                       EventCongressTradePage)
 
 router = APIRouter(prefix="/api/congress")
 
@@ -29,6 +31,19 @@ SORTS = {
 
 def _member_name(f: CongressFiling) -> str:
     return " ".join(p for p in (f.member_first_name, f.member_last_name, f.member_suffix) if p) or "(ad yok)"
+
+
+def _trade_out(t: CongressTrade, f: CongressFiling, cls=CongressTradeOut, **extra):
+    return cls(
+        id=t.id, chamber=f.chamber, member_name=_member_name(f), state_district=f.state_district,
+        asset_name_raw=t.asset_name_raw, ticker=t.ticker, asset_type_code=t.asset_type_code,
+        transaction_type_raw=t.transaction_type_raw, transaction_type=t.transaction_type,
+        transaction_date=t.transaction_date, notified_date=t.notified_date, filed_date=f.filed_date,
+        amount_range_label=t.amount_range_label, owner_code_raw=t.owner_code_raw, owner=t.owner,
+        owner_inferred=t.owner_inferred, description_raw=t.description_raw, source_doc_id=f.source_doc_id,
+        document_url=f.document_url, retrieved_at=f.retrieved_at, parsed_at=f.parsed_at,
+        parse_status=f.parse_status, parser_version=f.parser_version, **extra,
+    )
 
 
 def _range(lo: date | None, hi: date | None, what: str) -> None:
@@ -79,19 +94,7 @@ def list_trades(
     col = SORTS[sort]
     stmt = stmt.order_by(col.asc().nulls_last() if order == "asc" else col.desc().nulls_last(),
                          CongressTrade.filing_id.desc(), CongressTrade.row_index)
-    items = [
-        CongressTradeOut(
-            id=t.id, chamber=f.chamber, member_name=_member_name(f), state_district=f.state_district,
-            asset_name_raw=t.asset_name_raw, ticker=t.ticker, asset_type_code=t.asset_type_code,
-            transaction_type_raw=t.transaction_type_raw, transaction_type=t.transaction_type,
-            transaction_date=t.transaction_date, notified_date=t.notified_date, filed_date=f.filed_date,
-            amount_range_label=t.amount_range_label, owner_code_raw=t.owner_code_raw, owner=t.owner,
-            owner_inferred=t.owner_inferred, description_raw=t.description_raw, source_doc_id=f.source_doc_id,
-            document_url=f.document_url, retrieved_at=f.retrieved_at, parsed_at=f.parsed_at,
-            parse_status=f.parse_status, parser_version=f.parser_version,
-        )
-        for t, f in db.execute(stmt.limit(limit).offset(offset))
-    ]
+    items = [_trade_out(t, f) for t, f in db.execute(stmt.limit(limit).offset(offset))]
     return CongressTradePage(total=total, limit=limit, offset=offset, items=items, notice=NOTICE)
 
 
@@ -112,3 +115,35 @@ def manual_review(db: Session = Depends(get_db)):
         )
         for f, n in db.execute(stmt)
     ]
+
+
+EVENT_NOTICE = NOTICE + (" Yalnızca belgede yazan sembolle eşleştirilmiştir; olayla nedensellik veya bilgi avantajı "
+                         "ima etmez. Bu kayıtlar olayın kaynağı, doğrulaması veya önem puanı girdisi değildir.")
+
+
+@router.get("/events/{event_id}/trades", response_model=EventCongressTradePage)
+def event_trades(
+    event_id: int,
+    db: Session = Depends(get_db),
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+):
+    """M5.5: trades whose document ticker equals one of the event's tickers (exact, case/space-normalized only)."""
+    event = db.get(Event, event_id)
+    if event is None:
+        raise HTTPException(404, "Olay bulunamadı")
+    tickers, reason = event_tickers(event)
+    items, total = [], 0
+    if tickers:
+        doc_ticker = func.upper(func.trim(CongressTrade.ticker))
+        stmt = (select(CongressTrade, CongressFiling, doc_ticker)
+                .join(CongressFiling, CongressTrade.filing_id == CongressFiling.id)
+                .where(doc_ticker.in_(tickers)))
+        total = db.scalar(select(func.count()).select_from(stmt.subquery()))
+        stmt = stmt.order_by(CongressFiling.filed_date.desc().nulls_last(), CongressTrade.filing_id.desc(),
+                             CongressTrade.row_index)
+        items = [_trade_out(t, f, EventCongressTradeOut, matched_ticker=m)
+                 for t, f, m in db.execute(stmt.limit(limit).offset(offset))]
+    return EventCongressTradePage(event_id=event_id, event_tickers=tickers, ticker_basis=TICKER_BASIS,
+                                  no_ticker_reason=reason, total=total, limit=limit, offset=offset, items=items,
+                                  notice=EVENT_NOTICE)

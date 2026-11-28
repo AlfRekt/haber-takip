@@ -3,6 +3,7 @@ import { fetchEvent } from './api'
 import { DemoBadge, DemoBanner, VerificationBadge } from './components'
 import { CATEGORY_LABELS, SOURCE_TYPE_HINTS, SOURCE_TYPE_LABELS,eventDateLabel, fmtDate, fmtEventDate, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL } from './labels'
 import AnalysisPanel from './AnalysisPanel'
+import EventCongressPanel from './EventCongressPanel'
 import RevisionHistory from './RevisionHistory'
 import type { EventDetail as Detail } from './types'
 
@@ -131,6 +132,8 @@ export default function EventDetail({ id }: { id: number }) {
           </li>
         ))}
       </ul>
+
+      <EventCongressPanel eventId={event.id} />
     </article>
   )
 }
