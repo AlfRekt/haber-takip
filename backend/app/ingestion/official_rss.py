@@ -241,6 +241,7 @@ class OfficialRssAdapter(SourceAdapter):
                 url=link, publisher=feed.publisher, title=title, published_at=published, event_date=None,
                 source_type=feed.source_type, category=comp.category, event_type=cls.event_type,
                 companies=(comp.name,), sectors=(comp.sector,), countries=(comp.country,),
+                tickers=((comp.ticker, "company_feed_owner"),),
                 claim=claim, provider=self.name, external_id=raw.provider_id,
                 published_at_estimated=estimated, kind=cls.kind, score_inputs=inputs, classification_note=cls.note,
             )

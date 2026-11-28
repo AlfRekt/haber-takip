@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..congress_match import TICKER_BASIS, event_tickers
+from ..congress_match import event_tickers
 from ..db import get_db
 from ..ingestion.house_ptr_pdf import FAILING_STATUS, TRANSACTION_TYPES
 from ..models import CongressFiling, CongressTrade, Event
@@ -132,7 +132,7 @@ def event_trades(
     event = db.get(Event, event_id)
     if event is None:
         raise HTTPException(404, "Olay bulunamadı")
-    tickers, reason = event_tickers(event)
+    tickers, basis, reason = event_tickers(event)
     items, total = [], 0
     if tickers:
         doc_ticker = func.upper(func.trim(CongressTrade.ticker))
@@ -144,6 +144,7 @@ def event_trades(
                              CongressTrade.row_index)
         items = [_trade_out(t, f, EventCongressTradeOut, matched_ticker=m)
                  for t, f, m in db.execute(stmt.limit(limit).offset(offset))]
-    return EventCongressTradePage(event_id=event_id, event_tickers=tickers, ticker_basis=TICKER_BASIS,
+    return EventCongressTradePage(event_id=event_id, event_tickers=tickers, ticker_basis=basis,
+                                  ticker_sources=event.tickers if basis == "event_tickers" else [],
                                   no_ticker_reason=reason, total=total, limit=limit, offset=offset, items=items,
                                   notice=EVENT_NOTICE)

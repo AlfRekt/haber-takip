@@ -255,6 +255,7 @@ export interface EventCongressTradePage {
   event_id: number
   event_tickers: string[]
   ticker_basis: string
+  ticker_sources?: { ticker: string; basis: string }[]  // M5.6: stored per-ticker source
   no_ticker_reason: string | null
   total: number
   limit: number

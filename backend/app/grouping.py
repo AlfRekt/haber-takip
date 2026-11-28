@@ -57,6 +57,8 @@ class ArticleCandidate:
     category: str = "us_tech"
     event_type: str = ""
     companies: tuple[str, ...] = ()
+    # M5.6: (ticker, basis) pairs from the adapter's structured data only; empty when the source has none
+    tickers: tuple[tuple[str, str], ...] = ()
     event_date: datetime | None = None  # bilinmiyorsa published_at kullanılır
     wire_origin: str | None = None
     claim: str | None = None

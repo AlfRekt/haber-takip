@@ -186,6 +186,7 @@
 - [ ] Senate: kurul kararı (ertele / şart metnini elle sağla).
 - [x] M5.4 (HABA-31): salt okunur API (`/api/congress/trades`, `/api/congress/review`) + "Kongre İşlemleri" ekranı: işlem/bildirim tarihleri ayrı, tutar etiketi birebir, resmî PDF bağlantısı, sabit gecikme/sinyal-değildir uyarısı, elle kontrol listesi; inmeyen PDF için deneme sayacı → `failing`.
 - [x] M5.5 (HABA-33): olay detayında "İlgili kamu bildirimleri (ABD Kongresi)" — yalnızca belgede yazan sembolün tam eşleşmesi; olayın sembolü izleme listesi kanonik adına birebir ters aramayla, yalnızca güçlü kaynaklı (SEC, Finnhub, GNews, şirket IR) olaylarda. Puan/doğrulama/AI'ya katkı yok.
+- [x] M5.6 (HABA-34/35): `Event.tickers` (sembol + kaynağı) adaptörlerin yapılandırılmış verisinden yazılır, gruplamada birleşir; geriye dönük doldurma komutu; M5.5 önce `Event.tickers`, boşsa kanonik ad geri dönüşü.
 
 ## M6 — Kişisel kullanım ve değerlendirme
 

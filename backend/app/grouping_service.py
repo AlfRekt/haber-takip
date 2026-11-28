@@ -53,6 +53,12 @@ def _source_from(a: ArticleCandidate, now: datetime, attached_by_rule: bool = Fa
     )
 
 
+def merge_tickers(current: list | None, new) -> list[dict]:
+    """M5.6: union of {ticker, basis} entries, unique and sorted (idempotent)."""
+    pairs = {(t["ticker"], t["basis"]) for t in current or []} | {(t, b) for t, b in new}
+    return [{"ticker": t, "basis": b} for t, b in sorted(pairs)]
+
+
 def _refresh(event: Event) -> None:
     v = verify(event.sources)
     event.verification_status, event.verification_reason = v.status, v.reason
@@ -74,6 +80,8 @@ def apply_grouping(
         if out.action == "attached":
             event = db.get(Event, out.event_key)
             event.sources.append(_source_from(a, now, attached_by_rule=True))
+            if a.tickers:
+                event.tickers = merge_tickers(event.tickers, a.tickers)
             _refresh(event)
         elif out.action in ("new_event", "new_event_uncertain"):
             slug = "auto-" + hashlib.sha1((a.identity_key or canonical_url(a.url)).encode()).hexdigest()[:12]
@@ -81,7 +89,7 @@ def apply_grouping(
                 slug=slug, title=a.title, summary=a.summary or a.claim or a.title,
                 category=a.category, event_type=a.event_type,
                 event_date=a.event_date or a.published_at, published_at=a.published_at,
-                companies=list(a.companies), sectors=list(a.sectors), countries=list(a.countries),
+                companies=list(a.companies), tickers=merge_tickers([], a.tickers), sectors=list(a.sectors), countries=list(a.countries),
                 why_it_matters="", market_impact="",  # analiz katmanı henüz yok (M3)
                 score_inputs=dict(a.score_inputs), is_demo=a.is_demo, kind=a.kind,
                 classification_note=a.classification_note,

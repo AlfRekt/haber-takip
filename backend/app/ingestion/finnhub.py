@@ -123,6 +123,7 @@ class FinnhubAdapter(SourceAdapter):
             url=url, publisher=(p.get("source") or "bilinmiyor"), title=headline, published_at=published, event_date=None,
             source_type="news_aggregated", category=first.category, event_type=cls.event_type,
             companies=tuple(c.name for c in companies), sectors=(first.sector,), countries=(first.country,),
+            tickers=((first.ticker, "finnhub_symbol"),),  # the requested symbol only; other names came from the title
             provider=self.name, external_id=raw.provider_id, published_at_estimated=False, kind=cls.kind,
             score_inputs=provisional_inputs_for_title(cls.event_type, True, headline) if cls.kind == "event" else {},
             classification_note=cls.note,

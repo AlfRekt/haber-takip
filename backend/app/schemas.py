@@ -210,8 +210,11 @@ class EventCongressTradeOut(CongressTradeOut):
 
 class EventCongressTradePage(BaseModel):
     event_id: int
-    event_tickers: list[str]  # resolved from the event's company names (see ticker_basis)
-    ticker_basis: str  # "watchlist_canonical_name": exact equality with the watchlist's canonical company name
+    event_tickers: list[str]  # see ticker_basis
+    # "event_tickers": stored Event.tickers (M5.6, adapter structured data); "watchlist_canonical_name": M5.5 fallback,
+    # exact equality with the watchlist's canonical company name
+    ticker_basis: str
+    ticker_sources: list[dict] = []  # stored {ticker, basis} entries when ticker_basis == "event_tickers"
     no_ticker_reason: str | None  # why event_tickers is empty; None when it is not
     total: int
     limit: int

@@ -5,6 +5,19 @@ import { CONGRESS_NOTICE } from './labels'
 import type { EventCongressTradePage } from './types'
 
 const PAGE = 20
+// M5.6: where each ticker came from (adapter structured data, or the M5.5 canonical-name fallback)
+const TICKER_BASIS_LABEL: Record<string, string> = {
+  finnhub_symbol: 'Finnhub sorgu sembolü',
+  sec_cik_watchlist: 'SEC CIK → izleme listesi',
+  watchlist_query: 'izleme listesi sorgusu',
+  company_feed_owner: 'şirketin kendi akışı',
+  alpha_vantage_ticker_sentiment: 'Alpha Vantage sembol listesi',
+  watchlist_canonical_name: 'izleme listesi kanonik adı',
+}
+const basisText = (p: EventCongressTradePage) => {
+  const bases = p.ticker_sources?.length ? [...new Set(p.ticker_sources.map((t) => t.basis))] : [p.ticker_basis]
+  return bases.map((b) => TICKER_BASIS_LABEL[b] ?? b).join(', ')
+}
 export const EVENT_CONGRESS_NOTE =
   'Yalnızca belgede yazan sembolle eşleştirilmiştir; olayla nedensellik veya bilgi avantajı ima etmez.'
 
@@ -37,7 +50,7 @@ export default function EventCongressPanel({ eventId }: { eventId: number }) {
             <p className="muted">
               Olayın sembolü: {page.event_tickers.map((t, i) => (
                 <span key={t}>{i > 0 && ', '}<a href={`#/congress?ticker=${encodeURIComponent(t)}`}>{t}</a></span>
-              ))} (Kongre İşlemleri ekranında aç)
+              ))} (Kongre İşlemleri ekranında aç) · Sembol kaynağı: {basisText(page)}
             </p>
             {page.items.length === 0 ? <p className="muted">Bu sembolle eşleşen kamu bildirimi yok.</p> : (
               <>

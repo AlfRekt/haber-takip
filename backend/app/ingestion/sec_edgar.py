@@ -188,6 +188,7 @@ class SecEdgarAdapter(SourceAdapter):
             category=company.category,
             event_type=event_type,
             companies=(company.name,),
+            tickers=((company.ticker, "sec_cik_watchlist"),),  # CIK resolved from this watchlist ticker
             sectors=(company.sector,),
             countries=(company.country,),
             claim=claim,

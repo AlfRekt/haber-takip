@@ -38,6 +38,9 @@ class Event(Base):
     kind: Mapped[str] = mapped_column(String(20), default="event")
     # M3.2: başlık sınıflandırmasının GEREKÇESİ (kural kimliği: açıklama | sınıflandırılmama nedeni); yoksa None
     classification_note: Mapped[str | None] = mapped_column(String(400), nullable=True)
+    # M5.6: [{"ticker": "NVDA", "basis": "finnhub_symbol"}, ...] written only from an adapter's structured data
+    # (request symbol, CIK->watchlist, feed owner), never from text; union of the event's sources, sorted.
+    tickers: Mapped[list] = mapped_column(JSON, default=list)
 
     sources: Mapped[list["SourceArticle"]] = relationship(
         back_populates="event", cascade="all, delete-orphan", order_by="SourceArticle.published_at"

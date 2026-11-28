@@ -37,6 +37,7 @@ _NEW_COLUMNS = {
     "events": [
         ("kind", "VARCHAR(20) NOT NULL DEFAULT 'event'"),
         ("classification_note", "VARCHAR(400)"),
+        ("tickers", "JSON NOT NULL DEFAULT '[]'"),  # M5.6
     ],
     "congress_filings": [  # M5.3
         ("content_sha256", "VARCHAR(64)"),

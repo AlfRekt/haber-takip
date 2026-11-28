@@ -118,6 +118,7 @@ class AlphaVantageAdapter(SourceAdapter):
             category=first.category,
             event_type="",  # sınıflandırılmadı
             companies=tuple(WATCHLIST[t].name for t in tickers),
+            tickers=tuple((t, "alpha_vantage_ticker_sentiment") for t in tickers),  # provider's structured list
             sectors=(first.sector,),
             countries=(first.country,),
             provider=self.name,

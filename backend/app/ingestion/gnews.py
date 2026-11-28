@@ -157,6 +157,7 @@ class GNewsAdapter(SourceAdapter):
             url=url, publisher=publisher, title=title, published_at=published, event_date=None,
             source_type=aggregated_source_type(url), category=first.category, event_type=cls.event_type,
             companies=tuple(c.name for c in companies), sectors=(first.sector,), countries=(first.country,),
+            tickers=((first.ticker, "watchlist_query"),),  # the queried watchlist ticker only, not other title names
             provider=self.name, external_id=raw.provider_id, published_at_estimated=False, kind=cls.kind,
             score_inputs=provisional_inputs_for_title(cls.event_type, True, title) if cls.kind == "event" else {},
             classification_note=cls.note,

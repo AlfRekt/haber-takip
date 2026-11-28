@@ -36,6 +36,12 @@ function openPanel() {
   return section
 }
 
+it('M5.6: shows where the stored ticker came from', async () => {
+  mock(pageOf({ ticker_basis: 'event_tickers', ticker_sources: [{ ticker: 'NVDA', basis: 'finnhub_symbol' }] }))
+  openPanel()
+  expect(await screen.findByText(/Sembol kaynağı: Finnhub sorgu sembolü/)).toBeTruthy()
+})
+
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
