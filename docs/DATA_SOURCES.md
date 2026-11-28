@@ -622,3 +622,87 @@ Taranmış PDF'lerden veri çıkarılmadı (kurul kararı: OCR yok).
 - House (M5.1 sonrası): `P` dışındaki `FilingType` kodlarının anlamı; resmî alan sözlüğü; `P` dışı türlerin PDF URL kalıbı; DocID önekinin biçimi her durumda belirlediği (3 örnek); varlık türü kod listesi; `ID`, `Cap. Gains` dolu değer biçimleri (`Owner`: `SP`/`JT`/boş M5.3'te görüldü, `DC` görülmedi); `E` (exchange) ham değeri ve "Over …" tutar etiketleri; çok satırlı açıklamanın düz metindeki görünümü; değişiklik (amendment) PTR'lerinin görünümü; ZIP güncelleme sıklığı ve 304 desteği; resmî hız limiti/otomasyon şartı (yayımlanmamış/bulunamadı).
 - Senate: şart kabul ekranı metni; `robots.txt`; hız limiti; otomasyon izni; belge biçimleri; tüm alanların yeri.
 - Yasal: geç dosyalama yaptırımları ve bunların veriye etkisi (araştırılmadı); §13107(c) maddesinin kişisel kullanım için yorumu (hukuki görüş gerekir).
+
+## M6.0 — Senate eFD yeniden değerlendirme (2026-11-28, HABA-36/37)
+
+**Yöntem:** yalnızca herkese açık bilgi/şart sayfaları; şart ekranı **geçilmedi**, onay kutusu/form/POST yok, hesap yok, toplu indirme yok, 403 tarayıcı taklidiyle **aşılmaya çalışılmadı**. Genel UA `HaberTakipResearch/1.0 (personal research; docs only)`. Hukuki görüş değildir. Tüm kontroller **2026-11-28**.
+
+**İstekler:**
+- Senate sunucuları — **5 istek, 5×403**: `curl` ile sıralı, aralarda ≥3 sn: `https://efdsearch.senate.gov/robots.txt`, `https://efdsearch.senate.gov/search/home/`, `https://www.senate.gov/legislative/disclosure.htm`, `https://www.ethics.senate.gov/public/index.cfm/financialdisclosure`; web okuma aracıyla 1: `https://www.ethics.senate.gov/public/_cache/files/df29d914-0b9c-4431-b09e-bdea62dc7e56/2020-periodic-transaction-report-instructions.pdf`.
+- Arşiv kopyaları (Senate sunucusu değil): `web.archive.org` 4 deneme (okuma aracı bu alan adını reddetti); `webharvest.gov` (NARA Kongre web arşivi) ve `webarchive.library.unt.edu` ~13 deneme → 2 başarılı (aşağıda), diğerleri 404/429/503/boş. Okuma aracının istekler arası süresi **ölçülmedi**; webharvest.gov bir noktada 429 verdi, tekrar denenmedi.
+- 3 web araması (yalnızca yön bulmak için; sonuçlar ikincil).
+
+### 1) Erişim yolu ve 403'ün nedeni
+
+- Bu tur da tüm Senate alan adları (`efdsearch.`, `www.`, `ethics.`) — **`robots.txt` ve statik bilgi sayfaları dahil** — `Server: AkamaiGHost` ile **403** döndü. Yanıt gövdesindeki yol `http://efdsearch.senate.gov/$(SERVE_403)/robots.txt` biçiminde: istek kaynağa (origin) ulaşmadan **CDN kenar kuralıyla** reddediliyor.
+- **Çıkarım:** engel `robots.txt` ve oturumsuz statik sayfalarda da olduğundan neden eFD'ye özgü oturum/CSRF/onay çerezi **olamaz**; kural geneldir (istemci IP'si/ağı, coğrafya, User-Agent veya istemci parmak izi). Hangisi olduğu **not verified** (ayırt etmek tarayıcı taklidi ya da başka ağ gerektirir → yapılmadı).
+- **Akış (resmî arşiv kopyasından):** `https://webharvest.gov/congress118th/2024/https://efdsearch.senate.gov/search/home/` (arşiv tarihi 2024-11-06 19:50:12): giriş sayfası bir onay kapısıdır — "You must agree to the following to be able to search reports." Arama, onaydan sonra açılır. Arama alanları ve sonuç sayfası yapısı **not verified**.
+- **Belge biçimi:** ikincil bir kaynağa göre (firecrawl.dev araç açıklaması, resmî değil) elektronik PTR'ler `/search/view/ptr/{UUID}/` altında **HTML sayfası**, kâğıt bildirimler `/search/view/paper/{id}/` altında `efd-media-public.senate.gov` üzerinde **sayfa görüntüleri** olarak sunuluyor. Web aramasında `https://efdsearch.senate.gov/search/view/ptr/3e10f881-18e4-4359-8f26-3f9620a103fd` biçimli bir URL göründü (UUID kimlik kalıbıyla tutarlı). Arşiv kopyası bulunamadı → **not verified**. House'tan farkı: House'ta elektronik belge **PDF**, Senate'te (ikincil bilgiye göre) **HTML**.
+
+### 2) Kurallar ve şartlar
+
+- **Şart ekranı (aynı arşiv kopyası, birebir kısa alıntılar):**
+  > "Title 1 of the Ethics in Government Act of 1978, as amended, 5 U.S.C. app. § 105(c), states that:"
+  > "for any commercial purpose, other than by news and communications media for dissemination to the general public;" … "for determining or establishing the credit rating of any individual; or" … "may assess against such person a penalty in any amount not to exceed $10,000."
+  > Onay kutusu: "I understand the prohibitions on obtaining and use of financial disclosure reports."
+  > "Senator reports are available for six years from the date a Senator ceases to be a Member of Congress."
+  - Atıf yapılan hüküm bugün **5 U.S.C. §13107(c)**'dir (M5.0 §3'teki resmî metinle aynı yasaklar: (A) unlawful, (B) commercial, (C) credit rating, (D) solicitation). Okuma aracının çıkardığı metinde (A) ve (D) maddeleri ayrı görünmedi; sayfada olup olmadığı **not verified** (aynı yasa metni olduğu için büyük olasılıkla var — çıkarım).
+  - Çıkarılan metinde **otomatik erişim, kazıma, hız limiti veya bot yasağı ifadesi bulunamadı**. Bu, izin anlamına gelmez; sayfanın tamamının okunduğu da **not verified**. Ayrıca kopya 2024 tarihli; **bugünkü metin not verified**.
+- **`robots.txt`:** canlı 403; arşivlerde 404/503 → **not verified**.
+- **Site kullanım şartı / gizlilik sayfası:** bulunamadı (erişilemedi) → **not verified**.
+- **Senate kuralları:** Senate Ethics Committee'ye göre dosyalama yükümlülüğü Ethics in Government Act, Senate Rule 34 ve 41'den gelir (web arama özeti; `ethics.senate.gov` 403 olduğu için **birincil metin okunamadı, not verified**). Senate Rule XXXIV'ün kamu erişimine dair ek bir otomasyon kuralı içerip içermediği **not verified**.
+- **Yasa:** M5.0 §3 geçerli (STOCK Act §8 — P.L. 113-7 sonrası makine okunur toplu indirme yükümlülüğü yok; §13107(b)(1) 30 gün içinde kamuya açma; §13105(l) PTR ≤45 gün; §13104(d)(1) yalnızca tutar aralığı).
+- **Çelişki/eksik:** Şart metni otomasyonu yasaklamıyor görünüyor; ancak kenar katman otomatik istemcileri (bizim genel UA'mızla, `robots.txt` dahil) **fiilen reddediyor**. Bu, sitenin otomatik erişimi istemediğinin **işareti** olarak ele alınmalı (kesin şart değil).
+
+### 3) Resmî alternatifler
+
+- **Toplu indirme / veri dosyası / RSS / API:** bulunamadı. `https://webharvest.gov/congress117th/20220920201221/https://www.senate.gov/legislative/Public_Disclosure/DataSummaries.htm` (arşiv 2022-09-19; içerik "as of September 30, 2018") indirme/veri dosyası/RSS/API **içermiyor**; yalnızca: "The Office of Public Records receives, processes, and maintains records, reports, and other documents filed with the Secretary of the Senate." ve iletişim: Office of Public Records, 232 Hart Senate Office Building, Washington, D.C. 20510-7116, (202) 224-0322 (2018 tarihli bilgi; güncelliği **not verified**).
+- Bir web arama özeti, Office of Public Records sayfasında "Download the Database" seçeneği ve eski bir sayfada "compressed XML" indirme bahsediyor. Bunun **lobicilik (LDA) bildirimlerine** mi mali bildirimlere mi ait olduğu ve hâlâ çalışıp çalışmadığı **not verified** (ilgili arşiv sayfası boş döndü). Mali bildirimler için bir toplu dosya **doğrulanmadı**.
+- **Üçüncü taraf toplayıcılar** (Senate Stock Watcher, Capitol Trades, Quiver, FMP, Finnhub vb.): **birincil kaynak değil**; şartları bu turda da incelenmedi. Aynı resmî belgeden türedikleri için bağımsız teyit sayılmaz.
+
+### 4) Alan eşleştirmesi (CLAUDE.md §6) — Senate tarafı doğrulanamadı
+
+Senate PTR sayfası hiçbir yoldan okunamadı. Aşağıdaki tablo, kurulun bir PTR'yi elle açtığında **kontrol etmesi gerekenleri** gösterir; Senate sütununda iddia yoktur.
+
+| §6 alanı | House (M5.1–M5.3, doğrulandı) | Senate eFD | Kontrol edilecek |
+|---|---|---|---|
+| Üye adı | İndeks `First`/`Last` + PDF `Name:` | not verified | Sayfa başlığında mı, arama sonucunda mı |
+| Meclis | Kaynaktan `house` | Kaynaktan `senate` | — |
+| Varlık | `asset_name_raw` (ad + `(SEMBOL)` + `[XX]`) | not verified | Varlık adı ayrı sütun mu |
+| Sembol | Varlık adının içinde, isteğe bağlı | not verified | **Ayrı bir sembol sütunu** var mı; boş değer nasıl gösteriliyor |
+| İşlem türü | `P`, `S`, `S (partial)`, (`E`) | not verified | Ham etiket listesi (birebir) |
+| İşlem tarihi | Satır `Date` | not verified | Biçim |
+| Bildirim (notification) tarihi | Satır `Notification Date` | not verified | **Senate sayfasında bu alan var mı** — yoksa `notified_date` boş kalır, işlem tarihinden **türetilmez** |
+| Dosyalama tarihi | İndeks `FilingDate` | not verified | Sayfada mı, yalnız arama sonucunda mı ("date received") |
+| Tutar aralığı | Etiket birebir (`$1,001 - $15,000`) | not verified | Etiket metinleri §13104(d)(1) dilimleriyle aynı mı |
+| Sahip | `SP`/`JT`/`DC`/boş | not verified | Kod mu metin mi (ör. "Spouse") |
+| Resmî belge bağlantısı | `ptr-pdfs/{Year}/{DocID}.pdf` | `/search/view/ptr/{UUID}/` (ikincil, not verified) | Bağlantı **onay oturumu olmadan açılıyor mu** — açılmıyorsa kullanıcıya verilen bağlantı da çalışmaz |
+| Alınma tarihi | `fetched_at` | `fetched_at` | — |
+
+**Mevcut modele oturma (yalnızca belge, kod yok):**
+- `CongressFiling`: `chamber="senate"`, `source_doc_id` = UUID (metin; mevcut tip uygun), benzersizlik (`chamber`, `source_doc_id`) korunur. `filing_type_code` House'a özgü tek harf; Senate için ham rapor türü etiketi saklanmalı (değer listesi **not verified**). `state_district` yerine Senate'te yalnızca eyalet olur (biçim **not verified**). `index_file`/`index_last_modified` Senate'te karşılıksız (indeks dosyası yok) → boş.
+- `document_format`: mevcut değerler `electronic_pdf`/`scanned_pdf`/`unknown`; Senate için `electronic_html` ve `scanned_images` gibi yeni değerler gerekir (kurul/mimar kararı). Taranmış kâğıt PTR'ler House kuralıyla aynı: **OCR yok**, yalnızca bağlantı + `needs_manual_review`.
+- `CongressTrade`: alanlar büyük olasılıkla örtüşür; fark olası ayrı sembol sütunu (`ticker_source="document"` yine geçerli) ve `notified_date` yokluğu (null). `amount_min/max` yalnızca etiket birebir dilimle eşleşirse.
+- `content_sha256`: HTML sayfası dinamik öğeler (oturum belirteci vb.) içerebilir; özet yalnızca tablo içeriğinden alınmalı (çıkarım).
+
+### 5) Karar önerisi
+
+| Yol | Karar | Gerekçe |
+|---|---|---|
+| **Otomatik toplama** (adaptör, zamanlanmış çalışma) | ❌ **not approved** | Kenar katman otomatik istemcileri `robots.txt` dahil reddediyor; aşmak tarayıcı taklidi/bot korumasını aşma olur (CLAUDE.md §7 ve görev kuralları). Ayrıca her oturumda şart onayı gerekiyor; bir programın kurul adına onay vermesi bu projenin kurallarına aykırı. `robots.txt` ve güncel şart metni **not verified**. |
+| **Yarı manuel** (kurul tarayıcıda şartı **kendisi** kabul eder, PTR sayfasını kaydeder; uygulama yalnızca yerel dosyayı ağsız okur) | ⚖️ **needs board decision** (uygulanırsa: approved with conditions) | Hukuken: şart metni (2024 kopyası) yalnızca §13107(c) kullanım yasaklarını içeriyor; kişisel, ticari olmayan takip bu yasaklara girmiyor gibi görünüyor (yorum, hukuki görüş değil). Onay kişisel bir eylemdir; kurul yapmalı. Pratik: her yeni PTR için elle iş; tam kapsam beklenmemeli; kaydedilen dosyanın resmî belgeyle aynı olduğu yalnızca kurulun beyanına dayanır → kayıtlar "manuel içe aktarıldı" işaretlenmeli. |
+| **Resmî yazılı soru** (Secretary of the Senate / Office of Public Records: otomatik erişim izni, toplu veri, hız limiti) | ⚖️ **needs board decision** | Kalıcı ve temiz yol; iletişimi kurul yapmalı (kişisel bilgi gerekir). Yanıt süresi bilinmiyor. |
+| **Üçüncü taraf toplayıcı** | ❌ şimdilik değerlendirilmedi | Birincil kaynak değil; şart/lisans incelemesi ayrı görev gerektirir. |
+
+**Önerim:** Otomasyon için M5.0 kararı **değişmiyor (not approved)**. Senate verisi kurul için gerçekten gerekliyse önce (1) kurul tarayıcıda bir PTR açıp §4'teki kontrol listesini ve güncel şart metnini paylaşsın; bu olmadan yarı manuel içe aktarıcı da tasarlanamaz. Gerekli değilse modülü ertelemek ve isteğe bağlı olarak (2) Office of Public Records'a yazılı soru göndermek.
+
+**Koşullar (yarı manuel yol seçilirse):** kurul şartı kendisi kabul eder; uygulama Senate sunucusuna **hiç istek atmaz**; yalnızca kurulun kaydettiği HTML dosyaları okunur; kayıtlar `source="manual_import"` benzeri bir işaret taşır; resmî bağlantı oturumsuz açılmıyorsa arayüz bunu belirtir; taranmış PTR → OCR yok; arayüzde §13107(c) ve "gecikmeli / portföyün tamamı değil / yatırım sinyali değil" notları; ürünleştirme öncesi hukuki inceleme (M5.0 açık soru 3).
+
+### M6.0 ek bulgular — kurul doğrulaması (2026-11-28)
+- **Kurulun kendi tarayıcısı:** `https://www.senate.gov` açılıyor; `https://efdsearch.senate.gov/search/` **"Access Denied"** (Akamai, Reference #18.d1403617.1795891949.83f164a0). Yani engel yalnız ajanlara özgü değil ve tüm senate.gov'u değil, **yalnız eFD uygulamasını** kapsıyor.
+- **DNS (2026-11-28, `Resolve-DnsName`):** iki alan adı ayrı Akamai yapılandırmalarına gidiyor — `www.senate.gov` → `conus1.senate.gov.edgekey.net` → `e10004585.dsca.akamaiedge.net`; `efdsearch.senate.gov` → `conusw.senate.gov.edgekey.net` → `e10004881.dsca.akamaiedge.net`. Ayrı yapılandırma, ayrı erişim kurallarıyla tutarlı. **Çıkarım (not verified):** "CONUS" (Continental United States) adlandırması, eFD'nin ABD dışı trafiği engelleyen bir kuralı olabileceğini düşündürür; Akamai kuralları dışarıdan görülemez. Daha fazla HTTP yoklaması yapılmadı (erişim kısıtını test etmek olurdu).
+- **Şart metni kurul tarafından görsel olarak doğrulandı** (webharvest.gov arşivi, 2024-11-06 kopyası, ekran görüntüsü): "Title 1 of the Ethics in Government Act of 1978, as amended, 5 U.S.C. app. § 105(c)" atfı; (1) yasaklar: unlawful purpose / commercial purpose (haber medyası hariç) / credit rating / solicitation of money — **dört madde de sayfada var** (yukarıdaki "(A) ve (D) ayrı görünmedi" belirsizliği çözüldü); (2) Attorney General'ın hukuk davası, ≤10 000 $ ceza; onay kutusu "I understand the prohibitions on obtaining and use of financial disclosure reports." Sayfada Office of Public Records: 144 Hart Senate Office Building, Washington, D.C. 20510-7116, (202) 224-0322 (2024 kopyası; güncelliği not verified). Arşiv kopyası salt okunurdur; form/onay/arama çalışmaz — belge erişimi için kullanılamaz.
+- **Kurul kararı:** (b) yarı manuel yol denendi, eFD kurulun tarayıcısında da engelli olduğundan **beklemede**. Kurul Office of Public Records'a erişim ve belge kopyası talebiyle e-posta gönderdi (2026-11-28); yanıt bekleniyor. VPN/ağ değiştirme gibi erişim kısıtını aşan yollar **kullanılmayacak**. Senate entegrasyonu yanıta kadar ertelendi.
+
+### Not verified (M6.0)
+Güncel (2026) şart metni (2024 metni kurulca doğrulandı); `robots.txt`; 403'ün kesin nedeni (IP/coğrafya/UA/parmak izi); arama alanları ve sonuç yapısı; PTR HTML sütunları ve tüm §6 alanlarının yeri; PTR bağlantısının oturumsuz açılıp açılmadığı; kâğıt PTR oranı; mali bildirimler için toplu indirme/API/RSS varlığı; Senate Rule XXXIV ve 41'in birincil metni; Office of Public Records iletişim bilgisinin güncelliği.

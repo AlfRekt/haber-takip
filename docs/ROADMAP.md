@@ -183,12 +183,16 @@
 - [x] M5.1 (HABA-25): House `2026FD.zip` indeksini **bir kez** indirip yapısını ve PTR PDF URL kalıbını belgele; adaptör bu adımdan önce yazılmaz.
 - [x] M5.2 (HABA-27): `CongressFiling` modeli + `CongressTrade` şeması, `house_fd_index` adaptörü (yalnızca PTR indeksi, koşullu istek, varsayılan kapalı `HOUSE_FD_ENABLED`). Canlı: 483 PTR.
 - [x] M5.3 (HABA-29): elektronik PTR PDF satır ayrıştırma (`house_fd_pdf`, varsayılan kapalı `HOUSE_FD_PDF_ENABLED`, çalıştırma başına ≤10/kod tavanı 25; taranmış → elle kontrol, OCR yok). Canlı: 5 PDF → 4 `parsed` (194 satır), 1 taranmış.
-- [ ] Senate: kurul kararı (ertele / şart metnini elle sağla).
+- [ ] Senate: kurul kararı (ertele / şart metnini elle sağla) → M6.0'da yeniden değerlendirildi.
 - [x] M5.4 (HABA-31): salt okunur API (`/api/congress/trades`, `/api/congress/review`) + "Kongre İşlemleri" ekranı: işlem/bildirim tarihleri ayrı, tutar etiketi birebir, resmî PDF bağlantısı, sabit gecikme/sinyal-değildir uyarısı, elle kontrol listesi; inmeyen PDF için deneme sayacı → `failing`.
 - [x] M5.5 (HABA-33): olay detayında "İlgili kamu bildirimleri (ABD Kongresi)" — yalnızca belgede yazan sembolün tam eşleşmesi; olayın sembolü izleme listesi kanonik adına birebir ters aramayla, yalnızca güçlü kaynaklı (SEC, Finnhub, GNews, şirket IR) olaylarda. Puan/doğrulama/AI'ya katkı yok.
 - [x] M5.6 (HABA-34/35): `Event.tickers` (sembol + kaynağı) adaptörlerin yapılandırılmış verisinden yazılır, gruplamada birleşir; geriye dönük doldurma komutu; M5.5 önce `Event.tickers`, boşsa kanonik ad geri dönüşü.
 
 ## M6 — Kişisel kullanım ve değerlendirme
+
+- [x] M6.0 (HABA-36/37, 2026-11-28): Senate eFD yeniden araştırıldı (`docs/DATA_SOURCES.md` "M6.0"). Tüm Senate alan adları hâlâ 403 (Akamai kenar kuralı, `robots.txt` dahil); şart metni NARA arşiv kopyasından (2024) okundu: yalnızca §13107(c) kullanım yasakları, otomasyon ifadesi bulunamadı. Otomatik toplama → `not approved`; yarı manuel (kurul kendi tarayıcısıyla) ve resmî yazılı soru → `needs board decision`.
+- [x] M6.0b: kurul kararı (2026-11-28): **(b) seçildi** — kurul bir Senate PTR'yi kendi tarayıcısında, şartı kendisi kabul ederek HTML olarak ve güncel şart metniyle birlikte `C:\Users\Alf\HaberTakip-imports\senate\` altına kaydedecek. (c) şimdilik yok. M6.1 dosyalar hazır olunca ayrı görev olarak açılacak (ağ isteği yok).
+- [ ] (yalnızca b onaylanırsa) M6.1: kurulun kaydettiği Senate PTR HTML dosyaları için ağsız yerel içe aktarıcı; `document_format` için `electronic_html`/`scanned_images` değerleri.
 
 - [ ] Raporların alaka düzeyini kullanım geri bildirimleriyle iyileştir.
 - [ ] Gereksiz veya tekrarlanan haberleri azalt.

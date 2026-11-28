@@ -6,6 +6,16 @@ _Son güncelleme: 2026-11-28 — M5.6: `Event.tickers` (sembol + kaynak gerekçe
 
 M1–M3.5 temel özellikleri çalışıyor. M3.9 analiz altyapısı uygulanmış durumda; Ollama-7 kalite değerlendirmesi açık ve composer varsayılan kapalı. M4 kapsamında olay bazında kaynak son alınma zamanı göstergesi eklendi. Analiz sağlayıcıları: **mock (DEMO)** ve **yerel model (Ollama/Qwen3-8B, 127.0.0.1)**; harici (3. taraf) AI sağlayıcısı bağlı DEĞİL. Canlı doğrulanmış kaynaklar: SEC EDGAR bildirimleri, EIA (`WCESTUS1`, revizyon takibiyle), resmî duyuru akışları (SEC, Federal Reserve) ve **şirketlerin kendi haber odası/IR akışları** (NVIDIA, AMD, Microsoft, Google, Apple). **Bağımsız editoryal haber kaynağı hâlâ yok:** Alpha Vantage `NEWS_SENTIMENT` ücretsiz anahtarla premium kapılı, **GDELT üç denemede de HTTP 429 verdi (makale alınamadı)**. Şirket akışları şirketin kendi açıklamasıdır (`single_source`). Analiz kullanıcı isteğiyle mock (DEMO) veya yerel Ollama üzerinden oluşturulur; otomatik analiz ve otomatik haftalık rapor üretimi yoktur.
 
+## M6.0 — Senate eFD yeniden değerlendirme (HABA-36/37, 2026-11-28)
+
+- Yalnızca araştırma ve belge (`docs/DATA_SOURCES.md` "M6.0"); kod/test/yapılandırma değişikliği yok, testler çalıştırılmadı (gerek yok).
+- Senate sunucularına 5 istek → 5×403 (Akamai kenar kuralı, `robots.txt` ve statik sayfalar dahil; oturum/CSRF değil, kesin neden not verified). Şart kabul ekranı geçilmedi.
+- Şart metni NARA arşivinden (webharvest.gov, 2024-11-06): §13107(c) yasakları + "I understand the prohibitions…" onay kutusu; otomasyon/hız limiti ifadesi bulunamadı. Toplu indirme/API/RSS bulunamadı.
+- **Karar:** otomatik toplama `not approved`; yarı manuel yol ve resmî yazılı soru `needs board decision`. Senate PTR alanları hâlâ not verified.
+- **Kurul kararı (M6.0b):** (b) — kurul Senate PTR HTML'ini ve güncel şart metnini elle `C:\Users\Alf\HaberTakip-imports\senate\` altına kaydedecek; (c) yok.
+- **Güncelleme:** eFD kurulun kendi tarayıcısında da "Access Denied" (www.senate.gov açılıyor); DNS'te iki alan adı ayrı Akamai yapılandırmasında (`conus1` / `conusw`) → (b) **beklemede**. 2024 şart metni kurulca görsel olarak doğrulandı. Kurul Office of Public Records'a e-posta gönderdi (2026-11-28); erişim kısıtını aşan yol (VPN vb.) kullanılmayacak.
+- **Sonraki adım:** Senate yanıtına kadar ertelendi. Erişim sağlanırsa M6.1 ayrı görev (ağsız yerel içe aktarıcı; önce tek dosyanın yapısı belgelenir).
+
 ## M5.0 — Kongre bildirim kaynakları doğrulaması (HABA-22/23, 2026-11-27)
 
 - Yalnızca araştırma ve belge: `docs/DATA_SOURCES.md` "M5.0 — Kongre bildirimleri". Kod, test, yapılandırma değişikliği yok; testler çalıştırılmadı (gerek yok).
