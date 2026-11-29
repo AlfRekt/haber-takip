@@ -97,6 +97,17 @@ export const PARSE_STATUS_LABELS: Record<string, string> = {
   not_parsed: 'Henüz işlenmedi',
 }
 
+// M7.0: özet başlığın tekrarıysa (boşluk/büyük-küçük harf farkı hariç) gösterilmez; yerine metin üretilmez.
+const norm = (s: string) => s.replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr-TR')
+export const summaryRepeatsTitle = (title: string, summary: string) => norm(summary) === '' || norm(summary) === norm(title)
+
+// M7.0: YYYY-MM-DD gününü n gün kaydırır (UTC).
+export const shiftIsoDay = (d: string, n: number) => {
+  const t = new Date(`${d}T00:00:00Z`)
+  t.setUTCDate(t.getUTCDate() + n)
+  return t.toISOString().slice(0, 10)
+}
+
 // Takvim günü (YYYY-MM-DD): saat dilimi kaydırması ve sahte saat olmadan.
 export const fmtIsoDay = (d?: string | null) =>
   d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('tr-TR', { dateStyle: 'medium', timeZone: 'UTC' }) : '—'

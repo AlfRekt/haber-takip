@@ -109,6 +109,8 @@ Register-ScheduledTask -TaskPath '\HaberTakip\' -TaskName 'Toplama' -Action (New
 
 ```
 GET /api/report/weekly?level=high&company=demo çip&date_from=2026-10-01&date_to=2026-10-12
+GET /api/report/weekly               # M7.0: bugün dahil son 7 gün (UTC); canlı veri varsa yalnız canlı
+GET /api/report/weekly?period=all&demo=all   # tüm tarihler, canlı + DEMO
 GET /api/events?category=macro&min_score=50
 GET /api/grouping/suggestions     # otomatik birleştirilmeyen belirsiz eşleşmeler
 GET /api/events?demo=false         # yalnızca canlı kaynaklardan gelen olaylar

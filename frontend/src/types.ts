@@ -83,6 +83,21 @@ export interface WeeklyReport {
   events: EventSummary[]
   available_companies?: string[]
   filters_applied?: boolean
+  // M7.0: kullanılan olay tarihi aralığı (UTC, uçlar dahil); null = sınırsız
+  period_start?: string | null
+  period_end?: string | null
+  period_default?: boolean
+  top_events?: ReportHighlight[]
+  category_counts?: Record<string, number>
+  verification_counts?: Partial<Record<VerificationStatus, number>>
+}
+
+export interface ReportHighlight {
+  id: number
+  title: string
+  category: string
+  importance_score: number
+  verification_status: VerificationStatus
 }
 
 export interface SourceRun {

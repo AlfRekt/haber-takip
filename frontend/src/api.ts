@@ -6,20 +6,24 @@ export interface Filters {
   company: string
   level: string
   category: string
-  data: '' | 'live' | 'demo'
+  data: '' | 'live' | 'demo' | 'all' // '' = varsayılan: canlı veri varsa yalnız canlı (sunucu karar verir)
   kind: '' | 'document' | 'indicator' | 'all' // '' = varsayılan: yalnızca olaylar
+  allDates: boolean // tarih yoksa: false = son 7 gün (sunucu varsayılanı), true = tüm tarihler
 }
 
-export const EMPTY_FILTERS: Filters = { dateFrom: '', dateTo: '', company: '', level: '', category: '', data: '', kind: '' }
+export const EMPTY_FILTERS: Filters = { dateFrom: '', dateTo: '', company: '', level: '', category: '', data: '', kind: '', allDates: false }
+
+const DEMO_PARAM = { live: 'false', demo: 'true', all: 'all' } as const
 
 export function filtersToQuery(f: Filters): string {
   const p = new URLSearchParams()
   if (f.dateFrom) p.set('date_from', f.dateFrom)
   if (f.dateTo) p.set('date_to', f.dateTo)
+  if (f.allDates && !f.dateFrom && !f.dateTo) p.set('period', 'all')
   if (f.company) p.set('company', f.company)
   if (f.level) p.set('level', f.level)
   if (f.category) p.set('category', f.category)
-  if (f.data) p.set('demo', f.data === 'demo' ? 'true' : 'false')
+  if (f.data) p.set('demo', DEMO_PARAM[f.data])
   if (f.kind) p.set('kind', f.kind)
   return p.toString()
 }

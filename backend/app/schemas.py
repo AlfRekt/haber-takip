@@ -118,6 +118,14 @@ class RelatedSuggestion(BaseModel):
     reasons: list[str]
 
 
+class ReportHighlight(BaseModel):
+    id: int
+    title: str
+    category: str
+    importance_score: float
+    verification_status: str
+
+
 class WeeklyReport(BaseModel):
     is_demo: bool
     generated_at: datetime
@@ -125,6 +133,14 @@ class WeeklyReport(BaseModel):
     events: list[EventSummary]
     available_companies: list[str] = []  # M2: filtre seçenekleri (filtreden bağımsız)
     filters_applied: bool = False  # M2
+    # M7.0: kullanılan olay tarihi aralığı (UTC, iki uç dahil); None = sınırsız. period_default: parametre verilmedi → son 7 gün
+    period_start: date | None = None
+    period_end: date | None = None
+    period_default: bool = False
+    # M7.0: kural tabanlı yapılandırılmış özet (AI yok, tahmin yok)
+    top_events: list[ReportHighlight] = []
+    category_counts: dict[str, int] = {}
+    verification_counts: dict[str, int] = {}
 
 
 class MergeSuggestionOut(BaseModel):

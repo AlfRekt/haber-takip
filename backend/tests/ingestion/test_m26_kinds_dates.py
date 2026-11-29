@@ -54,7 +54,8 @@ def test_eia_points_are_indicators_not_events(db, api):
     ind = api.get("/api/events?demo=false&kind=indicator").json()
     assert len(ind) == 4 and all(i["kind"] == "indicator" and i["importance_score"] == 0 for i in ind)
     assert all(i["title"].startswith("EIA göstergesi") for i in ind)
-    r = api.get("/api/report/weekly?demo=false&kind=indicator").json()
+    # M7.0: fixture EIA periods are older than the default 7-day report window
+    r = api.get("/api/report/weekly?demo=false&kind=indicator&period=all").json()
     assert "kaynak kayıtlarıdır" in r["executive_summary"] and r["filters_applied"] is True
 
 

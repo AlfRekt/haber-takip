@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchEvent } from './api'
 import { DemoBadge, DemoBanner, VerificationBadge } from './components'
-import { CATEGORY_LABELS, SOURCE_TYPE_HINTS, SOURCE_TYPE_LABELS,eventDateLabel, fmtDate, fmtEventDate, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL } from './labels'
+import { CATEGORY_LABELS, SOURCE_TYPE_HINTS, SOURCE_TYPE_LABELS,eventDateLabel, fmtDate, fmtEventDate, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL, summaryRepeatsTitle } from './labels'
 import AnalysisPanel from './AnalysisPanel'
 import EventCongressPanel from './EventCongressPanel'
 import RevisionHistory from './RevisionHistory'
@@ -41,7 +41,9 @@ export default function EventDetail({ id }: { id: number }) {
       </div>
 
       <h3>{event.kind === 'indicator' ? 'Veri noktası' : event.kind === 'document' ? 'Belge' : 'Ne oldu?'}</h3>
-      <p>{event.summary}</p>
+      {summaryRepeatsTitle(event.title, event.summary)
+        ? <p className="muted">Kaynak başlıktan ayrı bir özet vermiyor.</p>
+        : <p>{event.summary}</p>}
       <p className="muted">
         Şirketler: {event.companies.join(', ') || '—'} · Sektörler: {event.sectors.join(', ') || '—'} · Ülkeler:{' '}
         {event.countries.join(', ') || '—'}

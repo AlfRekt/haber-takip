@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { EMPTY_FILTERS, fetchWeeklyReport, filtersToQuery, validateFilters, type Filters } from './api'
 import { DemoBadge, DemoBanner, VerificationBadge } from './components'
-import { CATEGORY_LABELS, KIND_LABELS, LEVEL_LABELS, eventDateLabel, fmtEventDate, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL } from './labels'
-import type { WeeklyReport } from './types'
+import { CATEGORY_LABELS, KIND_LABELS, LEVEL_LABELS, VERIFICATION_LABELS, eventDateLabel, fmtEventDate, fmtIsoDay, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL, shiftIsoDay, summaryRepeatsTitle } from './labels'
+import type { VerificationStatus, WeeklyReport } from './types'
 
 interface Result {
   query: string
@@ -37,6 +37,16 @@ export default function EventList() {
   const loading = !rangeError && result?.query !== query
   const report = result?.report
   const anyFilter = query !== ''
+
+  // M7.0: hafta gezinmesi gösterilen aralığı 7 gün kaydırır; bugünü geçen hafta yerine varsayılan haftaya (bugün dahil son 7 gün) döner.
+  const start = report?.period_start
+  const end = report?.period_end
+  const today = report?.generated_at.slice(0, 10) ?? '' // sunucunun UTC günü (varsayılan haftayla aynı saat)
+  const shiftWeek = (n: number) => {
+    if (!start || !end) return
+    const to = shiftIsoDay(end, n)
+    set(to >= today ? { dateFrom: '', dateTo: '', allDates: false } : { dateFrom: shiftIsoDay(start, n), dateTo: to, allDates: false })
+  }
 
   return (
     <>
@@ -81,9 +91,10 @@ export default function EventList() {
         <label>
           Veri
           <select value={filters.data} onChange={(e) => set({ data: e.target.value as Filters['data'] })}>
-            <option value="">Tümü</option>
-            <option value="live">Canlı kaynaklar</option>
+            <option value="">Varsayılan (canlı varsa yalnız canlı)</option>
+            <option value="live">Yalnızca canlı</option>
             <option value="demo">Yalnızca DEMO</option>
+            <option value="all">Hepsi (canlı + DEMO)</option>
           </select>
         </label>
         <label>
@@ -108,9 +119,62 @@ export default function EventList() {
 
       {!rangeError && report && result?.query === query && (
         <>
+          <nav className="period" aria-label="Dönem">
+            <strong data-testid="period">
+              Dönem:{' '}
+              {start || end
+                ? `${start ? fmtIsoDay(start) : '…'} – ${end ? fmtIsoDay(end) : '…'}`
+                : 'Tüm tarihler'}
+            </strong>{' '}
+            <span className="muted">
+              (olay tarihi, UTC{report.period_default ? '; varsayılan: bugün dahil son 7 gün' : ''})
+            </span>{' '}
+            <button type="button" disabled={!start || !end} onClick={() => shiftWeek(-7)}>◀ Önceki hafta</button>
+            <button type="button" disabled={!start || !end || report.period_default || end >= today} onClick={() => shiftWeek(7)}>
+              Sonraki hafta ▶
+            </button>
+            {start || end ? (
+              <button type="button" onClick={() => set({ dateFrom: '', dateTo: '', allDates: true })}>Tüm tarihler</button>
+            ) : (
+              <button type="button" onClick={() => set({ dateFrom: '', dateTo: '', allDates: false })}>Bu hafta</button>
+            )}
+          </nav>
+
           <section className="exec">
             <h2>Yönetici özeti</h2>
             <p>{report.executive_summary}</p>
+            {(report.top_events?.length ?? 0) > 0 && (
+              <>
+                <h3>Öne çıkan olaylar (önem puanına göre)</h3>
+                <ol data-testid="top-events">
+                  {report.top_events!.map((t) => (
+                    <li key={t.id}>
+                      <a href={`#/event/${t.id}`}>{t.title}</a>{' '}
+                      <span className="muted">
+                        · {CATEGORY_LABELS[t.category] ?? t.category} · {Math.round(t.importance_score)}/100 ·{' '}
+                        {VERIFICATION_LABELS[t.verification_status] ?? t.verification_status}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+            {report.events.length > 0 && (
+              <>
+                <p data-testid="category-counts">
+                  <strong>Kategoriler:</strong>{' '}
+                  {Object.entries(report.category_counts ?? {})
+                    .map(([k, n]) => `${CATEGORY_LABELS[k] ?? k}: ${n}`)
+                    .join(' · ')}
+                </p>
+                <p data-testid="verification-counts">
+                  <strong>Doğrulama:</strong>{' '}
+                  {Object.entries(report.verification_counts ?? {})
+                    .map(([k, n]) => `${VERIFICATION_LABELS[k as VerificationStatus] ?? k}: ${n}`)
+                    .join(' · ')}
+                </p>
+              </>
+            )}
             <p className="muted">
               Önem puanı bir olasılık veya fiyat tahmini değildir; olayın izlenme önceliğini gösterir.
             </p>
@@ -120,7 +184,9 @@ export default function EventList() {
             <p className="empty" role="status">
               {report.filters_applied
                 ? 'Seçilen filtrelere uyan olay yok. Filtreleri gevşetmeyi deneyin.'
-                : 'Henüz olay yok.'}
+                : report.period_default
+                  ? 'Bu dönemde olay yok. Önceki haftaya veya “Tüm tarihler”e bakabilirsiniz.'
+                  : 'Henüz olay yok.'}
             </p>
           )}
 
@@ -133,7 +199,7 @@ export default function EventList() {
                   )}
                   <h3><a href={`#/event/${e.id}`}>{e.title}</a></h3>
                 </div>
-                <p>{e.summary}</p>
+                {!summaryRepeatsTitle(e.title, e.summary) && <p>{e.summary}</p>}
                 <div className="meta">
                   {e.is_demo && <DemoBadge />}
                   {e.kind === 'document' && <span className="badge" title="Rutin resmî belge; piyasa olayı değildir">Belge (olay değil)</span>}

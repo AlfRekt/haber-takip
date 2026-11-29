@@ -194,6 +194,11 @@
 - [x] M6.0b: kurul kararı (2026-11-28): **(b) seçildi** — kurul bir Senate PTR'yi kendi tarayıcısında, şartı kendisi kabul ederek HTML olarak ve güncel şart metniyle birlikte `C:\Users\Alf\HaberTakip-imports\senate\` altına kaydedecek. (c) şimdilik yok. M6.1 dosyalar hazır olunca ayrı görev olarak açılacak (ağ isteği yok).
 - [ ] (yalnızca b onaylanırsa) M6.1: kurulun kaydettiği Senate PTR HTML dosyaları için ağsız yerel içe aktarıcı; `document_format` için `electronic_html`/`scanned_images` değerleri.
 
+## M7 — Haftalık rapor sunum kalitesi
+
+- [x] M7.0 (HABA-38/39, 2026-11-29): `GET /api/report/weekly` varsayılanı bugün dahil son 7 gün (olay tarihi, UTC; `period=all` tüm tarihler, açık tarihler ezer); `demo` verilmezse canlı kayıt varsa yalnız canlı (`demo=true|false|all` açık seçenekler); başlıkla aynı özet gizlenir (metin üretilmez); kural tabanlı yapılandırılmış özet (en fazla 5 öne çıkan olay, kategori ve doğrulama sayımları). Arayüzde hafta gezinmesi ve "Tüm tarihler". `/api/events` değişmedi.
+- [ ] M7.1: sınıflandırma iyileştirmesi — piyasa araştırması bültenleri (ör. "Market to Reach $X by 2030") belge türüne; haber başlıkları için ek iki-sinyalli kurallar; önce dry-run raporu, DB yedeği, sonra `--apply`.
+
 - [ ] Raporların alaka düzeyini kullanım geri bildirimleriyle iyileştir.
 - [ ] Gereksiz veya tekrarlanan haberleri azalt.
 - [ ] Veri kaynaklarının maliyetini değerlendir.

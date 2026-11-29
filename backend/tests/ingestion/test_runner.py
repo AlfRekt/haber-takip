@@ -186,7 +186,8 @@ def test_api_shows_live_events_and_filters_by_data_kind(api, db):
     assert all(not e["is_demo"] for e in live) and all(e["is_demo"] for e in demo)
     rep = api.get("/api/report/weekly?demo=false").json()
     assert rep["is_demo"] is False and not rep["executive_summary"].startswith("DEMO")
-    assert api.get("/api/report/weekly").json()["is_demo"] is True  # karışık görünümde uyarı sürer
+    # M7.0: canlı veri varken varsayılan rapor yalnız canlıdır; açık karışık görünümde (demo=all) uyarı sürer
+    assert api.get("/api/report/weekly?demo=all&period=all").json()["is_demo"] is True
     detail = api.get(f"/api/events/{live[0]['id']}").json()
     s = detail["sources"][0]
     assert s["provider"] == "sec_edgar" and s["published_at_estimated"] is False and s["ingested_at"]

@@ -1,3 +1,4 @@
+from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
@@ -9,13 +10,14 @@ from ..db import get_db
 from ..models import Event, IndicatorObservation, MergeSuggestion
 from ..schemas import RelatedSuggestion
 from ..presentation import event_detail, event_summary
-from ..schemas import EventDetail, EventSummary, MergeSuggestionOut, WeeklyReport
+from ..schemas import EventDetail, EventSummary, MergeSuggestionOut, ReportHighlight, WeeklyReport
 
 router = APIRouter(prefix="/api")
 
 CATEGORIES = {"us_tech", "china_tech", "us_energy", "macro", "geopolitics", "regulation"}
 
 
+VERIFICATION_STATUSES = ("confirmed_by_primary_source", "corroborated", "single_source", "disputed", "unverified")
 KINDS = {"event", "document", "indicator", "all"}
 LEVELS = {"high": (70.0, None), "medium": (40.0, 70.0), "low": (None, 40.0)}  # [alt, üst)
 
@@ -37,7 +39,7 @@ class EventFilters:
         return any([self.category, self.min_score, self.q, self.date_from, self.date_to, self.company, self.level]) or self.demo is not None or self.kind != "event"
 
 
-def get_filters(
+def _base_filters(
     category: str | None = Query(None),
     min_score: float = Query(0, ge=0, le=100),
     q: str | None = Query(None, max_length=100),
@@ -45,7 +47,6 @@ def get_filters(
     date_to: date | None = Query(None, description="Olay tarihi <= (gün sonu dahil), YYYY-MM-DD"),
     company: str | None = Query(None, max_length=100, description="Şirket adında geçen metin (büyük/küçük harf duyarsız)"),
     level: str | None = Query(None, description="high (>=70) | medium (40-70) | low (<40)"),
-    demo: bool | None = Query(None, description="true: yalnızca DEMO olaylar; false: yalnızca canlı veri"),
     kind: str = Query("event", description="event (varsayılan) | document (rutin resmî belgeler) | indicator (veri noktaları) | all"),
 ) -> EventFilters:
     if category and category not in CATEGORIES:
@@ -56,7 +57,48 @@ def get_filters(
         raise HTTPException(422, f"Geçersiz önem seviyesi: {level} (high, medium veya low olmalı)")
     if date_from and date_to and date_from > date_to:
         raise HTTPException(422, "Geçersiz tarih aralığı: başlangıç tarihi bitiş tarihinden sonra olamaz.")
-    return EventFilters(category, min_score, q, date_from, date_to, (company or "").strip() or None, level, demo, kind)
+    return EventFilters(category, min_score, q, date_from, date_to, (company or "").strip() or None, level, None, kind)
+
+
+def get_filters(
+    f: EventFilters = Depends(_base_filters),
+    demo: bool | None = Query(None, description="true: yalnızca DEMO olaylar; false: yalnızca canlı veri"),
+) -> EventFilters:
+    f.demo = demo
+    return f
+
+
+def _today() -> date:  # testlerde sabitlenir
+    return datetime.now(UTC).date()
+
+
+@dataclass
+class ReportFilters:
+    f: EventFilters
+    applied: bool  # kullanıcının açık seçimi var mı (varsayılan hafta / önce-canlı sayılmaz)
+    period_default: bool
+
+
+def get_report_filters(
+    f: EventFilters = Depends(_base_filters),
+    demo: str | None = Query(None, description="true: yalnız DEMO | false: yalnız canlı | all: hepsi | verilmezse: canlı varsa yalnız canlı"),
+    period: str | None = Query(None, description="all: tüm tarihler. Tarih verilmezse varsayılan: bugün dahil son 7 gün (UTC)"),
+    db: Session = Depends(get_db),
+) -> ReportFilters:
+    if demo not in (None, "true", "false", "all"):
+        raise HTTPException(422, f"Geçersiz veri seçeneği: {demo} (true, false veya all olmalı)")
+    if period not in (None, "all"):
+        raise HTTPException(422, f"Geçersiz dönem: {period} (yalnızca all)")
+    applied = f.applied or demo is not None or period is not None
+    if demo is None:  # önce canlı: DB'de canlı kayıt varsa DEMO gizlenir; boş kurulumda DEMO görünür
+        f.demo = False if db.scalar(select(Event.id).where(Event.is_demo.is_(False)).limit(1)) is not None else None
+    else:
+        f.demo = {"true": True, "false": False, "all": None}[demo]
+    period_default = period is None and f.date_from is None and f.date_to is None
+    if period_default:
+        f.date_to = _today()
+        f.date_from = f.date_to - timedelta(days=6)
+    return ReportFilters(f, applied, period_default)
 
 
 def _query(db: Session, f: EventFilters) -> list[Event]:
@@ -122,11 +164,12 @@ def get_event(event_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/report/weekly", response_model=WeeklyReport)
-def weekly_report(f: EventFilters = Depends(get_filters), db: Session = Depends(get_db)):
+def weekly_report(rf: ReportFilters = Depends(get_report_filters), db: Session = Depends(get_db)):
+    f = rf.f
     events = _query(db, f)
     everything = list(db.scalars(select(Event)))  # filtreden bağımsız: DEMO bayrağı ve şirket listesi
-    # Banner/özet etiketi görünen olaylara göre; sonuç boşsa tüm veriye göre (DEMO uyarısı kaybolmasın)
-    is_demo = any(e.is_demo for e in (events or everything))
+    # Banner/özet etiketi görünen olaylara göre; sonuç boşsa DEMO'ya izin veren görünümde tüm veriye göre (uyarı kaybolmasın)
+    is_demo = any(e.is_demo for e in events) if events else (f.demo is not False and any(e.is_demo for e in everything))
     companies = sorted({c for e in everything for c in (e.companies or [])})
     noun = {"event": "olay", "document": "resmî belge", "indicator": "gösterge", "all": "kayıt"}[f.kind]
     if events and f.kind in ("document", "indicator"):
@@ -136,23 +179,33 @@ def weekly_report(f: EventFilters = Depends(get_filters), db: Session = Depends(
         top = events[0]
         unresolved = sum(1 for e in events if e.verification_status in {"single_source", "disputed", "unverified"})
         text = (
-            f"{len(events)} olay izleniyor{' (filtrelenmiş görünüm)' if f.applied else ''}. "
+            f"{len(events)} olay izleniyor{' (filtrelenmiş görünüm)' if rf.applied else ''}. "
             f"En yüksek önem puanlı olay: \"{top.title}\" "
             f"({top.importance_score:.0f}/100). {unresolved} olayın doğrulaması henüz zayıf veya tartışmalı."
         )
-    elif f.applied:
+    elif rf.applied:
         text = f"Seçilen filtrelere uyan {noun} bulunamadı. Filtreleri gevşetmeyi deneyin."
+    elif rf.period_default and everything:
+        text = f"Bu dönemde {noun} yok. Önceki haftalara veya tüm tarihlere bakabilirsiniz."
     else:
         text = "Henüz olay yok."
     if is_demo:
         text = "DEMO VERİSİ — gerçek haber değildir. " + text
+    ranked = [e for e in events if e.kind == "event"]  # belge/gösterge kayıtları öne çıkarılmaz (puansız kaynak kayıtları)
     return WeeklyReport(
         is_demo=is_demo,
         generated_at=datetime.now(UTC).replace(tzinfo=None),
         executive_summary=text,
         events=[event_summary(e) for e in events],
         available_companies=companies,
-        filters_applied=f.applied,
+        filters_applied=rf.applied,
+        period_start=f.date_from,
+        period_end=f.date_to,
+        period_default=rf.period_default,
+        top_events=[ReportHighlight(id=e.id, title=e.title, category=e.category, importance_score=e.importance_score,
+                                    verification_status=e.verification_status) for e in ranked[:5]],  # _query zaten puana göre sıralı
+        category_counts=dict(Counter(e.category for e in events)),
+        verification_counts={s: sum(1 for e in events if e.verification_status == s) for s in VERIFICATION_STATUSES},
     )
 
 
