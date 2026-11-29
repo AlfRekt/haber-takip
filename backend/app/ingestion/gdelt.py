@@ -18,7 +18,8 @@ from ..grouping import ArticleCandidate
 from .base import RawRecord, SourceAdapter, Window
 from .errors import ProviderError, RateLimited
 from .http import HttpClient
-from .watchlist import WATCHLIST, match_companies, provisional_inputs
+from .classify import classify_title
+from .watchlist import WATCHLIST, match_companies, provisional_inputs_for_title
 
 URL = "https://api.gdeltproject.org/api/v2/doc/doc"
 FMT = "%Y%m%d%H%M%S"
@@ -85,6 +86,7 @@ class GdeltAdapter(SourceAdapter):
                 else "şirket eşleşmesi belirsiz: başlıkta birden fazla izlenen şirket var")
             return None
         first = companies[0]
+        cls = classify_title(title)
         return ArticleCandidate(
             url=url,
             publisher=p.get("domain") or "bilinmiyor",
@@ -93,14 +95,16 @@ class GdeltAdapter(SourceAdapter):
             event_date=None,
             source_type="news",
             category=first.category,
-            event_type="",
+            event_type=cls.event_type,
+            kind=cls.kind,
+            classification_note=cls.note,
             companies=tuple(c.name for c in companies),
             sectors=(first.sector,),
             countries=(first.country,),
             provider=self.name,
             external_id=url,
             published_at_estimated=True,
-            score_inputs=provisional_inputs(""),
+            score_inputs=provisional_inputs_for_title(cls.event_type, True, title) if cls.kind == "event" else {},
         )
 
 

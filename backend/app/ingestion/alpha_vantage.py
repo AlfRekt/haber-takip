@@ -20,7 +20,8 @@ from ..grouping import ArticleCandidate
 from .base import RawRecord, SourceAdapter, Window
 from .errors import ProviderError, ProviderUnavailable, QuotaExceeded, RateLimited
 from .http import HttpClient, redact
-from .watchlist import WATCHLIST, parse_tickers, provisional_inputs
+from .classify import classify_title
+from .watchlist import WATCHLIST, parse_tickers, provisional_inputs_for_title
 
 URL = "https://www.alphavantage.co/query"
 MIN_RELEVANCE = 0.5
@@ -108,6 +109,7 @@ class AlphaVantageAdapter(SourceAdapter):
             self.skip_reasons[raw.provider_id] = f"şirket eşleşmesi belirsiz: ilgi puanı >= {MIN_RELEVANCE} olan izlenen ticker yok"
             return None
         first = WATCHLIST[tickers[0]]
+        cls = classify_title(title)
         return ArticleCandidate(
             url=url,
             publisher=p.get("source") or p.get("source_domain") or "bilinmiyor",
@@ -116,14 +118,16 @@ class AlphaVantageAdapter(SourceAdapter):
             event_date=None,  # haberde olay tarihi bilinmiyor; Event.event_date yayın tarihine düşer
             source_type="news",
             category=first.category,
-            event_type="",  # sınıflandırılmadı
+            event_type=cls.event_type,
+            kind=cls.kind,
+            classification_note=cls.note,
             companies=tuple(WATCHLIST[t].name for t in tickers),
             tickers=tuple((t, "alpha_vantage_ticker_sentiment") for t in tickers),  # provider's structured list
             sectors=(first.sector,),
             countries=(first.country,),
             provider=self.name,
             external_id=url,
-            score_inputs=provisional_inputs(""),
+            score_inputs=provisional_inputs_for_title(cls.event_type, True, title) if cls.kind == "event" else {},
         )
 
 

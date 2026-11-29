@@ -1,6 +1,6 @@
-"""CLI:  python -m app.ingestion.reclassify [--apply]   (M3.2)
+"""CLI:  python -m app.ingestion.reclassify [--apply]   (M3.2, kapsam M7.1'de genişletildi)
 
-Mevcut `official_rss` olaylarını güncel başlık sınıflandırma kurallarıyla yeniden değerlendirir. VARSAYILAN: kuru çalıştırma
+Tüm kaynakları başlıkla sınıflandırılan sağlayıcılardan (`TITLE_CLASSIFIED_PROVIDERS`) gelen olayları güncel başlık sınıflandırma kurallarıyla yeniden değerlendirir. VARSAYILAN: kuru çalıştırma
 (hiçbir şey yazmaz, yalnızca değişiklikleri listeler). `--apply` ile yalnızca şu alanlar güncellenir: event_type, kind,
 classification_note, score_inputs, importance_score, score_factors. Kayıt SİLİNMEZ/BİRLEŞTİRİLMEZ; kaynaklar, tarihler,
 doğrulama durumu ve revizyon geçmişi (gösterge) dokunulmaz. Ağ erişimi yoktur. İşlem öncesi veritabanı yedeği SİZİN
@@ -36,9 +36,13 @@ class Change:
     score_after: float
 
 
+# M7.1: başlığı `classify_title` ile sınıflandırılan sağlayıcılar (official_rss: company_pr/regulator; gnews/finnhub: news_aggregated)
+TITLE_CLASSIFIED_PROVIDERS = {"official_rss", "gnews", "finnhub", "gdelt", "alpha_vantage"}
+
+
 def _eligible(e: Event) -> bool:
     return (not e.is_demo and e.kind != "indicator" and bool(e.sources)
-            and all(s.provider == "official_rss" for s in e.sources))
+            and all(s.provider in TITLE_CLASSIFIED_PROVIDERS for s in e.sources))
 
 
 _STALE_SENTENCE = re.compile(r"\s*Başlık kuralıyla sınıflandırıldı: [\w.]+\.")
@@ -124,7 +128,7 @@ def main() -> int:
     from ..db import SessionLocal, engine, ensure_columns, make_engine
     from ..models import Base
 
-    ap = argparse.ArgumentParser(description="official_rss olaylarını yeniden sınıflandır (varsayılan: kuru çalıştırma)")
+    ap = argparse.ArgumentParser(description="başlıkla sınıflandırılan olayları yeniden sınıflandır (varsayılan: kuru çalıştırma)")
     ap.add_argument("--apply", action="store_true", help="değişiklikleri veritabanına yaz")
     ap.add_argument("--db", help="SQLite dosya yolu (varsayılan: ayarlardaki DATABASE_URL)")
     ap.add_argument("--source-types", action="store_true",

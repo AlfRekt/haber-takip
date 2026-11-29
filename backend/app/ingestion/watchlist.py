@@ -91,7 +91,7 @@ def provisional_inputs(event_type: str, watched: bool = True) -> dict:
 _AMOUNT_RE = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)\s?(billion|bn|million|mn|b|m)?\b|\b(\d[\d,]*(?:\.\d+)?)\s?(billion|bn|million|mn)\b", re.I)
 _SCALE = {"billion": 1e9, "bn": 1e9, "b": 1e9, "million": 1e6, "mn": 1e6, "m": 1e6}
 # konu -> (düzenleyici_etki, piyasa_yayılımı) ön değerleri; diğer konular (0.1, 0.2)
-_TOPIC_PRIORS = {"legal_regulatory": (0.5, 0.3), "macro_policy": (0.3, 0.8), "product_tech": (0.1, 0.3)}
+_TOPIC_PRIORS = {"legal_regulatory": (0.5, 0.3), "us_china_tech": (0.5, 0.3),"macro_policy": (0.3, 0.8), "product_tech": (0.1, 0.3)}
 
 
 def amount_usd(title: str) -> float | None:
@@ -107,6 +107,14 @@ def amount_usd(title: str) -> float | None:
     return best
 
 
+_FORECAST_RE = re.compile(r"\bby 20\d\d\b|\bCAGR\b|\bforecast|\bprojected\b|\bexpected to reach\b", re.I)
+
+
+def forecast_amount(title: str) -> bool:
+    """M7.1: başlıktaki tutar bir TAHMİN/projeksiyon mu ("$16B by 2030", "24% CAGR")? Öyleyse finansal büyüklük sayılmaz."""
+    return amount_usd(title) is not None and bool(_FORECAST_RE.search(title or ""))
+
+
 def magnitude_from_amount(amount: float | None) -> float:
     if amount is None:
         return 0.2  # bilinmiyor: düşük/orta varsayım
@@ -118,7 +126,7 @@ def provisional_inputs_for_title(event_type: str, watched: bool, title: str) -> 
 
     reg, spread = _TOPIC_PRIORS.get(topic_for(event_type), (0.1, 0.2))
     return {
-        "financial_magnitude": magnitude_from_amount(amount_usd(title)),
+        "financial_magnitude": magnitude_from_amount(None if forecast_amount(title) else amount_usd(title)),
         "entity_importance": 0.7 if watched else 0.3,
         "regulatory_impact": reg,
         "market_spread": spread,

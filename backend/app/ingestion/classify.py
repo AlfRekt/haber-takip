@@ -14,6 +14,8 @@ Yalnızca BAŞLIĞA bakılır (metin saklanmaz/okunmaz); bu yüzden yanlış sı
 import re
 from dataclasses import dataclass, field
 
+from .watchlist import forecast_amount
+
 _I = re.I
 
 
@@ -56,6 +58,8 @@ TOPIC_LABELS = {
     "management_capital": "Yönetim değişikliği ve sermaye",
     "routine_calendar": "Rutin etkinlik ve takvim duyurusu",
     "routine_document": "Rutin belge ve gösterge",
+    "market_research": "Pazar araştırması raporu",
+    "us_china_tech": "ABD-Çin ticaret ve teknoloji gerilimi",
     "unclassified": "Sınıflandırılmamış",
 }
 _TYPE_TO_TOPIC = {
@@ -70,6 +74,8 @@ _TYPE_TO_TOPIC = {
     "scheduled_event": "routine_calendar",
     "periodic_report": "routine_document", "exhibits_only": "routine_document",
     "foreign_issuer_report": "routine_document", "energy_data": "routine_document",
+    "market_research": "market_research",
+    "export_control": "us_china_tech",
 }
 
 
@@ -95,6 +101,11 @@ ROUTINE: list[Rule] = [
          (_p(r"\b(open|public) (board |commission )?meeting\b|\bsunshine act\b"),), description="açık toplantı ilanı"),
     Rule("routine.date_notice", "scheduled_event", "document",
          (_p(r"\bannounces?\b.*\b(date|dates|schedule)\b"),), description="tarih/takvim duyurusu"),
+    # M7.1: ücretli pazar araştırması bültenleri ("X Market to Reach $16B by 2030") şirket olayı değildir
+    Rule("routine.market_research", "market_research", "document",
+         (_p(r"\bmarket (size|report|to reach|to grow|forecast|outlook)\b|\bindustry report\b"),
+          _p(r"\bCAGR\b|\bby 20\d\d\b|\bforecast period\b|\b20\d\d\s?[-–]\s?20\d\d\b")),
+         description="pazar araştırması bülteni (pazar ifadesi + tahmin işareti)"),
 ]
 
 _PRODUCT_VERB = _p(r"\b(launch(es|ed|ing)?|introduc(es|ed|ing|e)|unveil(s|ed|ing)?|debut(s|ed)?|ships?|rolls? out|now available|available today|open[- ]sources?)\b")
@@ -143,6 +154,31 @@ CONTENT: list[Rule] = [
     Rule("content.product_tech", "product_tech", "event", (_PRODUCT_VERB, _PRODUCT_NOUN), description="ürün fiili + ürün/teknoloji adı"),
     Rule("content.product_announced", "product_tech", "event", (_PRODUCT_GENERIC_VERB, _PRODUCT_SPECIFIC_NOUN),
          description="'announces' + ÖZGÜL ürün adı"),
+    # ---- M7.1: news_aggregated/company_pr sınıflandırılmamış başlıklarından çıkan kurallar ----
+    Rule("content.export_control_phrase", "export_control", "event",
+         (_p(r"\bexport (controls?|curbs?|restrictions?|bans?)\b"),), description="özgül ihracat kontrolü ifadesi"),
+    Rule("content.export_control", "export_control", "event",
+         (_p(r"\b(china|chinese|beijing|hong kong|asia\w*)\b"),
+          _p(r"\b(restrict\w*|curbs?|smuggl\w*|entity list|sanction\w*|bans?|banned|blacklist\w*)\b"),
+          _p(r"\b(chips?|semiconductors?|gpus?|servers?|ai|tech|technology)\b")),
+         description="Çin/Asya + kısıtlama/kaçakçılık + çip/teknoloji (3 sinyal)"),
+    Rule("content.management_return", "management_change", "event",
+         (_p(r"\b(reinstat\w*|resign(s|ed|ation)?|steps? down|stepped down|ousts?|ousted)\b"), _APPOINT_ROLE),
+         description="göreve iade/istifa fiili + görev"),
+    Rule("content.congress_hearing", "legal_regulatory", "event",
+         (_p(r"\b(testif\w*|hearings?|scrutiny|subpoena\w*|grill\w*)\b"),
+          _p(r"\b(congress|senate|senators?|lawmakers|capitol hill|house committee)\b")),
+         description="ifade/oturum/denetim + Kongre"),
+    Rule("content.layoff", "restructuring", "event",
+         (_p(r"\b(fire[sd]|firing|cuts?|cutting|eliminat\w+|slash\w*)\b"),
+          _p(r"\b(jobs|employees|staff|workers|workforce|team|positions|roles|headcount)\b")),
+         none_of=(_p(r"\b(rates?|jobs report|payrolls?|fed|inflation|unemployment)\b"),),
+         description="işten çıkarma fiili + çalışan/ekip (makro bağlam hariç)"),
+    Rule("content.guidance", "earnings", "event",
+         (_p(r"\b(raises?|lifts?|cuts?|lowers?|reaffirms?|maintains?|issues?|withdraws?|boosts?|trims?)\b"),
+          _p(r"\b(guidance|full[- ]year outlook|(revenue|sales|earnings|profit) (forecast|outlook))\b")),
+         none_of=(_p(r"\bmarket (size|report|to reach|to grow)\b|\bCAGR\b"),),
+         description="şirket beklentisi (fiil + guidance/outlook)"),
 ]
 
 # yalnızca AÇIKLAMA için: tek başına kategori atamayan genel kelimeler
@@ -162,12 +198,19 @@ def classify_title(title: str) -> Classification:
     types = sorted({r.event_type for r in hits})
     if len(types) == 1:
         r = hits[0]
-        return Classification(r.event_type, r.kind, r.id, f"{r.description}", tuple(types))
+        return Classification(r.event_type, r.kind, r.id, r.description + _forecast_suffix(t), tuple(types))
     if len(types) > 1:
         return Classification("", "event", "unclassified",
-                              f"belirsiz: birden fazla kategori çakışıyor ({', '.join(types)}); otomatik atama yapılmadı", tuple(types))
+                              f"belirsiz: birden fazla kategori çakışıyor ({', '.join(types)}); otomatik atama yapılmadı"
+                              + _forecast_suffix(t), tuple(types))
     weak = sorted({m.group(0).lower() for m in _WEAK.finditer(t)})
     if weak:
         return Classification("", "event", "unclassified",
-                              f"yalnızca genel kelime(ler) bulundu ({', '.join(weak[:4])}); tek sinyalle kategori atanmadı")
-    return Classification("", "event", "unclassified", "hiçbir kural eşleşmedi")
+                              f"yalnızca genel kelime(ler) bulundu ({', '.join(weak[:4])}); tek sinyalle kategori atanmadı"
+                              + _forecast_suffix(t))
+    return Classification("", "event", "unclassified", "hiçbir kural eşleşmedi" + _forecast_suffix(t))
+
+
+def _forecast_suffix(title: str) -> str:
+    """Olay kayıtlarında puan açıklaması: tahmin tutarı finansal büyüklük sayılmaz (bkz. watchlist.provisional_inputs_for_title)."""
+    return "; başlıktaki tutar tahmin/projeksiyon, finansal büyüklük sayılmadı" if forecast_amount(title) else ""
