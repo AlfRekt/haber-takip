@@ -199,7 +199,11 @@
 - [x] M7.0 (HABA-38/39, 2026-11-29): `GET /api/report/weekly` varsayılanı bugün dahil son 7 gün (olay tarihi, UTC; `period=all` tüm tarihler, açık tarihler ezer); `demo` verilmezse canlı kayıt varsa yalnız canlı (`demo=true|false|all` açık seçenekler); başlıkla aynı özet gizlenir (metin üretilmez); kural tabanlı yapılandırılmış özet (en fazla 5 öne çıkan olay, kategori ve doğrulama sayımları). Arayüzde hafta gezinmesi ve "Tüm tarihler". `/api/events` değişmedi.
 - [ ] M7.1: sınıflandırma iyileştirmesi — piyasa araştırması bültenleri (ör. "Market to Reach $X by 2030") belge türüne; haber başlıkları için ek iki-sinyalli kurallar; önce dry-run raporu, DB yedeği, sonra `--apply`.
   - [x] Aşama A (HABA-41, 2026-11-29): kurallar + testler + kuru çalıştırma (`docs/review/M7.1_dry_run.md`; 134 → 115 sınıflandırılmamış, 19 değişiklik).
-  - [ ] Aşama B: CEO onayı → DB yedeği → `python -m app.ingestion.reclassify --apply`.
+  - [x] Aşama B: CEO onayı → DB yedeği → `python -m app.ingestion.reclassify --apply` (2026-11-29, 19 kayıt; bkz. PROJECT_STATUS).
+- [ ] M7.2: yorum/analiz yazıları olay sayılmasın — yeni tür `commentary` (kind=document), yalnız `news_aggregated` kaynaklar; özgül başlık kalıpları, `why/how` için iki sinyal, yayıncı sinyali (yalnız `SeekingAlpha`).
+  - [x] Aşama A (HABA-43, 2026-11-29): kod + testler + kuru çalıştırma (`docs/review/M7.2_dry_run.md`; 12 event→document, 1 şüpheli).
+  - [x] Aşama B (HABA-44, 2026-11-29): `heres_why` iki sinyal (#76 düzeltmesi); gerçek DB'ye uygulandı (11 event→document, ikinci apply 0; rapor 98 → 87).
+  - [ ] Aşama B: kurul onayı → DB yedeği → `reclassify --apply`.
 
 - [ ] Raporların alaka düzeyini kullanım geri bildirimleriyle iyileştir.
 - [ ] Gereksiz veya tekrarlanan haberleri azalt.

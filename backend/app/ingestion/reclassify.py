@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from ..models import Event, SourceArticle
 from ..scoring import score
 from ..verification import AGGREGATED, PRESS_WIRE, aggregated_source_type, verify
-from .classify import classify_title
+from .classify import classify_source
 from .watchlist import provisional_inputs_for_title
 
 
@@ -75,7 +75,9 @@ def reclassify(db: Session, apply: bool = False) -> list[Change]:
     for e in db.scalars(select(Event).order_by(Event.id)):
         if not _eligible(e):
             continue
-        cls = classify_title(e.title)
+        # M7.2: yorum kuralları ancak TÜM kaynaklar aynı türdeyse (news_aggregated) ve yayıncı sinyali tek yayıncıysa
+        types, pubs = {s.source_type for s in e.sources}, {s.publisher for s in e.sources}
+        cls = classify_source(e.title, pubs.pop() if len(pubs) == 1 else None, types.pop() if len(types) == 1 else None)
         inputs = provisional_inputs_for_title(cls.event_type, bool(e.companies), e.title) if cls.kind == "event" else {}
         new_score, factors = score(inputs)
         if (e.event_type, e.kind, e.classification_note, e.score_inputs) == (cls.event_type, cls.kind, cls.note, inputs):

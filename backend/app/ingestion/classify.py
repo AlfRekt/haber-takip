@@ -60,6 +60,7 @@ TOPIC_LABELS = {
     "routine_document": "Rutin belge ve gösterge",
     "market_research": "Pazar araştırması raporu",
     "us_china_tech": "ABD-Çin ticaret ve teknoloji gerilimi",
+    "commentary": "Yorum ve analiz yazısı",
     "unclassified": "Sınıflandırılmamış",
 }
 _TYPE_TO_TOPIC = {
@@ -76,6 +77,7 @@ _TYPE_TO_TOPIC = {
     "foreign_issuer_report": "routine_document", "energy_data": "routine_document",
     "market_research": "market_research",
     "export_control": "us_china_tech",
+    "commentary": "commentary",
 }
 
 
@@ -209,6 +211,60 @@ def classify_title(title: str) -> Classification:
                               f"yalnızca genel kelime(ler) bulundu ({', '.join(weak[:4])}); tek sinyalle kategori atanmadı"
                               + _forecast_suffix(t))
     return Classification("", "event", "unclassified", "hiçbir kural eşleşmedi" + _forecast_suffix(t))
+
+
+# ---------------- M7.2: yorum/analiz yazıları (yalnız news_aggregated) ----------------
+# Tek başına yeterince ÖZGÜL kalıplar: yatırımcıya hitap / tavsiye dili. Yeni bir gelişme bildirmez.
+COMMENTARY: list[Rule] = [
+    Rule("commentary.should_you", "commentary", "document",
+         (_p(r"\bshould (you|investors) (buy|sell|own|hold|watch)\b"),), description="'should you/investors buy/sell…'"),
+    Rule("commentary.what_investors", "commentary", "document",
+         (_p(r"\bwhat\b.*\binvestors should (know|watch)\b"),), description="'what … investors should know/watch'"),
+    Rule("commentary.is_it_a_buy", "commentary", "document",
+         (_p(r"\bis\b.*\b(stock )?a (buy|sell)(?![-\w])"),), description="'is … (stock) a buy/sell'"),  # 'a sell-off' değil
+    Rule("commentary.stocks_to", "commentary", "document",
+         (_p(r"\bstocks? to (buy|watch|own|hold)\b"),), description="'stock(s) to buy/watch'"),
+    Rule("commentary.buy_sell_now", "commentary", "document",
+         (_p(r"\b(buy|sell) (now|before|or sell|or buy)\b"),), description="'buy/sell now/before'"),
+    Rule("commentary.prediction", "commentary", "document", (_p(r"^prediction:"),), description="'Prediction:' başlığı"),
+    # İKİ SİNYAL: 'here's why' haber başlıklarında da geçer ("Trump backs X's comeback. Here's why") -> yetmez
+    Rule("commentary.heres_why", "commentary", "document",
+         (_p(r"\bhere'?s why\b"), _p(r"\b(stock|stocks|shares|buy|buying|sell|selling|investors)\b")),
+         description="'here's why' + hisse/tavsiye işareti (2 sinyal)"),
+    Rule("commentary.n_reasons", "commentary", "document", (_p(r"\b\d+ reasons? (to|why)\b"),), description="'N reasons to/why'"),
+    Rule("commentary.hype", "commentary", "document",
+         (_p(r"\bunstoppable\b|\bmillionaire[- ]maker\b"),), description="'unstoppable'/'millionaire-maker'"),
+    # '(better|best) … stock to buy' ayrı kural değil: `stocks_to` onu zaten kapsıyor
+    # İKİ SİNYAL: 'why/how' tek başına olay açıklayan haberde de geçer ("Why Nvidia shares fell today") -> yetmez
+    Rule("commentary.why_how_speculative", "commentary", "document",
+         (_p(r"^\s*(why|how)\b|:\s*(why|how)\b"),
+          _p(r"\b(could|might|may|would|should|differs?|vs\.?|versus|better than|worse than)(?!\w)")),
+         description="'why/how' + spekülasyon/karşılaştırma işareti (2 sinyal)"),
+]
+
+# Yapılandırılmış yayıncı sinyali: bilinen görüş/analiz platformları (yayıncı alanından, başlıktan değil).
+# Yalnız canlı DB'de görülen yayıncılar eklenir. `Yahoo` EKLENMEZ: yeniden yayımlayıcıdır, haber de taşır.
+OPINION_PUBLISHERS = {"seekingalpha"}
+
+COMMENTARY_SOURCE_TYPE = "news_aggregated"  # şirket duyurusu (company_pr) / resmî RSS hiçbir zaman commentary değil
+
+
+def classify_source(title: str, publisher: str | None, source_type: str | None) -> Classification:
+    """`classify_title` + M7.2 yorum kuralları. Yorum kuralları yalnız `news_aggregated` kaynaklara ve içerik
+    kurallarından ÖNCE uygulanır (rutin kurallar yine önce gelir)."""
+    base = classify_title(title)
+    if source_type != COMMENTARY_SOURCE_TYPE or base.rule.startswith("routine."):
+        return base
+    pub = (publisher or "").strip()
+    if pub.casefold().replace(" ", "") in OPINION_PUBLISHERS:
+        return Classification("commentary", "document", "commentary.publisher",
+                              f"yayıncı görüş platformu: {pub}; olay listesine girmez")
+    t = title or ""
+    for rule in COMMENTARY:
+        if _matches(rule, t):
+            return Classification("commentary", "document", rule.id,
+                                  f"yorum/analiz yazısı ({rule.description}); olay listesine girmez")
+    return base
 
 
 def _forecast_suffix(title: str) -> str:

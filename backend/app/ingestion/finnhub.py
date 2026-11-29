@@ -22,7 +22,7 @@ from datetime import UTC, datetime
 
 from ..grouping import ArticleCandidate
 from .base import RawRecord, SourceAdapter, Window
-from .classify import classify_title
+from .classify import classify_source
 from .errors import ProviderAuthError, ProviderError, RateLimited
 from .http import HttpClient
 from .watchlist import WATCHLIST, match_companies, parse_tickers, provisional_inputs_for_title
@@ -118,9 +118,10 @@ class FinnhubAdapter(SourceAdapter):
             return None
         companies = [WATCHLIST[t] for t in watched]
         first = WATCHLIST[p["symbol"]]
-        cls = classify_title(headline)
+        publisher = p.get("source") or "bilinmiyor"
+        cls = classify_source(headline, publisher, "news_aggregated")
         return ArticleCandidate(
-            url=url, publisher=(p.get("source") or "bilinmiyor"), title=headline, published_at=published, event_date=None,
+            url=url, publisher=publisher, title=headline, published_at=published, event_date=None,
             source_type="news_aggregated", category=first.category, event_type=cls.event_type,
             companies=tuple(c.name for c in companies), sectors=(first.sector,), countries=(first.country,),
             tickers=((first.ticker, "finnhub_symbol"),),  # the requested symbol only; other names came from the title

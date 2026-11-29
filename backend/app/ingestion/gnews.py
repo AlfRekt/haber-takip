@@ -26,7 +26,7 @@ from datetime import UTC, datetime
 from ..grouping import ArticleCandidate
 from ..verification import aggregated_source_type
 from .base import RawRecord, SourceAdapter, Window
-from .classify import classify_title
+from .classify import classify_source
 from .errors import ProviderAuthError, ProviderError, RateLimited
 from .http import HttpClient
 from .watchlist import WATCHLIST, match_companies, parse_tickers, provisional_inputs_for_title
@@ -152,10 +152,11 @@ class GNewsAdapter(SourceAdapter):
             return None
         first = WATCHLIST[ticker]
         companies = [first] + [WATCHLIST[t] for t in sorted(named - {ticker})]
-        cls = classify_title(title)
+        source_type = aggregated_source_type(url)
+        cls = classify_source(title, publisher, source_type)
         return ArticleCandidate(
             url=url, publisher=publisher, title=title, published_at=published, event_date=None,
-            source_type=aggregated_source_type(url), category=first.category, event_type=cls.event_type,
+            source_type=source_type, category=first.category, event_type=cls.event_type,
             companies=tuple(c.name for c in companies), sectors=(first.sector,), countries=(first.country,),
             tickers=((first.ticker, "watchlist_query"),),  # the queried watchlist ticker only, not other title names
             provider=self.name, external_id=raw.provider_id, published_at_estimated=False, kind=cls.kind,
