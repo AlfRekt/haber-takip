@@ -210,7 +210,10 @@
   - [ ] Arayüz: eski olay bağlantısı açıldığında `redirected_from` için "birleştirildi" notu (frontend işi).
 - [ ] M7.4: haftalık özet/derleme yazıları olay sayılmasın — yeni tür `roundup` (kind=document), yalnız `news_aggregated`, yalnız özgül başlık kalıpları; eşleştirmede kıvrık tırnak düzeltmesi.
   - [x] Aşama A (HABA-49, 2026-11-30): kod + testler + kuru çalıştırma (`docs/review/M7.4_dry_run.md`; 4 event→document, şüpheli yok).
-  - [ ] Aşama B: kurul onayı → DB yedeği → `reclassify --apply`.
+  - [x] Aşama B (HABA-50, 2026-11-30): kurul onayı → DB yedeği → `reclassify --apply` (4 event→roundup, ikinci apply 0).
+- [x] M7.5: M7.2 yorum kurallarının açık kalan durumları — 6 yeni özgül `commentary` kalıbı (`hype2`, `poised`, `listicle`, `dollar_invested`, `not_x_this_is`, iki sinyalli `stock_question`) + önleyici düzeltmeler (BNPL, ay adı "May").
+  - [x] Aşama A (HABA-52, 2026-11-30): kod + testler + kuru çalıştırma (`docs/review/M7.5_dry_run.md`; tam olarak beklenen 8 event→document, önleyici düzeltmeler 0 kayıt).
+  - [x] Aşama B (HABA-53, 2026-11-30): `stock_question` ikinci sinyalinden `buy` çıkarıldı (M&A sorusu yorum değil) → kurul onayı → DB yedeği → `reclassify --apply` (8 event→commentary, ikinci apply 0).
 
 - [ ] Raporların alaka düzeyini kullanım geri bildirimleriyle iyileştir.
 - [ ] Gereksiz veya tekrarlanan haberleri azalt.

@@ -216,6 +216,9 @@ def classify_title(title: str) -> Classification:
 
 
 # ---------------- M7.2: yorum/analiz yazıları (yalnız news_aggregated) ----------------
+# M7.5: kip fiili "may" sinyaldir, ay adı "May" değil ("May 28", "May, 2026", "in/since/… May")
+_MODAL_MAY = ("".join(rf"(?<!\b{w} )" for w in ("in", "since", "until", "by", "early", "late", "mid", "last", "next", "this", "of"))
+              + r"(?<!mid-)\bmay\b(?!,? \d)")
 # Tek başına yeterince ÖZGÜL kalıplar: yatırımcıya hitap / tavsiye dili. Yeni bir gelişme bildirmez.
 COMMENTARY: list[Rule] = [
     Rule("commentary.should_you", "commentary", "document",
@@ -227,7 +230,7 @@ COMMENTARY: list[Rule] = [
     Rule("commentary.stocks_to", "commentary", "document",
          (_p(r"\bstocks? to (buy|watch|own|hold)\b"),), description="'stock(s) to buy/watch'"),
     Rule("commentary.buy_sell_now", "commentary", "document",
-         (_p(r"\b(buy|sell) (now|before|or sell|or buy)\b"),), description="'buy/sell now/before'"),
+         (_p(r"\b(buy|sell) (now|before|or sell|or buy)\b(?!,? pay later)"),), description="'buy/sell now/before'"),  # BNPL değil
     Rule("commentary.prediction", "commentary", "document", (_p(r"^prediction:"),), description="'Prediction:' başlığı"),
     # İKİ SİNYAL: 'here's why' haber başlıklarında da geçer ("Trump backs X's comeback. Here's why") -> yetmez
     Rule("commentary.heres_why", "commentary", "document",
@@ -240,8 +243,28 @@ COMMENTARY: list[Rule] = [
     # İKİ SİNYAL: 'why/how' tek başına olay açıklayan haberde de geçer ("Why Nvidia shares fell today") -> yetmez
     Rule("commentary.why_how_speculative", "commentary", "document",
          (_p(r"^\s*(why|how)\b|:\s*(why|how)\b"),
-          _p(r"\b(could|might|may|would|should|differs?|vs\.?|versus|better than|worse than)(?!\w)")),
+          _p(r"\b(could|might|would|should|differs?|vs\.?|versus|better than|worse than)(?!\w)|" + _MODAL_MAY)),
          description="'why/how' + spekülasyon/karşılaştırma işareti (2 sinyal)"),
+    # ---- M7.5: yeni bir gelişme bildirmeyen tavsiye/yorum kalıpları ----
+    Rule("commentary.hype2", "commentary", "document",
+         (_p(r"\b(screaming buy|value trap|buying opportunity|no-brainer)\b"),),
+         description="'screaming buy'/'value trap'/'buying opportunity'/'no-brainer'"),
+    Rule("commentary.poised", "commentary", "document",
+         (_p(r"\bstocks? (are )?(poised|set|primed|ready) to (soar|surge|double|skyrocket|rally)\b"),),
+         description="'stocks poised/set to soar…'"),
+    # yalnız başlık/cümle bölümü başında: "Acme, 3 other chip stocks fall" haberi yakalanmaz
+    Rule("commentary.listicle", "commentary", "document",
+         (_p(r"^(?:[^.:]*[.:]\s*)?(?:these |the )?\d+ (?:[\w-]+ ){0,3}stocks\b"),),
+         description="başta sayılı hisse listesi ('5 AI Stocks …')"),
+    Rule("commentary.dollar_invested", "commentary", "document",
+         (_p(r"\$[\d,]+ invested\b|\bwhat \$[\d,]+ (invested )?(could|would|will) be worth\b"),),
+         description="'$1,000 invested' / 'what $1,000 could be worth'"),
+    Rule("commentary.not_x_this_is", "commentary", "document",
+         (_p(r"^not [^.]+\.\s*(not [^.]+\.\s*)?this is the\b"),), description="'Not X. This Is the …'"),
+    # İKİ SİNYAL: evet/hayır sorusu + hisse/yatırımcı işareti. 'why/how' soruları girmez (olay açıklayan haber)
+    Rule("commentary.stock_question", "commentary", "document",
+         (_p(r"^\s*(can|will|is|does|should|are)\b.*\?\s*$"), _p(r"\b(stock|stocks|shares|investors)\b")),  # 'buy' değil: "Will Acme buy Widgetco?" gerçek M&A
+         description="'Can/Will/Is … ?' sorusu + hisse/yatırımcı işareti (2 sinyal)"),
 ]
 
 # ---------------- M7.4: haftalık özet/derleme yazıları (yalnız news_aggregated) ----------------
