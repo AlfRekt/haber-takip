@@ -37,7 +37,7 @@ export default function CongressTrades({ initialTicker = '' }: { initialTicker?:
   }
 
   return (
-    <section>
+    <section className="congress">
       <h2>ABD Kongresi İşlemleri</h2>
       <div className="banner banner-warn" role="note" data-testid="congress-notice">{CONGRESS_NOTICE}</div>
       <p className="muted">
@@ -65,11 +65,11 @@ export default function CongressTrades({ initialTicker = '' }: { initialTicker?:
       {invalid ? <p className="error" role="alert">{invalid}</p>
         : error ? <p className="error" role="alert">Kongre işlemleri yüklenemedi: {error}</p>
         : !page ? <p>Yükleniyor…</p>
-        : page.items.length === 0 ? <p className="muted">Bu filtrelerle kayıtlı işlem yok.</p>
+        : page.items.length === 0 ? <p className="empty" role="status">Bu filtrelerle kayıtlı işlem yok.</p>
         : (
           <>
             <p className="muted">{page.total} kayıttan {page.offset + 1}–{page.offset + page.items.length} gösteriliyor (bildirim tarihine göre, en yeni önce).</p>
-            <TradeTable items={page.items} />
+            <div className="wide"><TradeTable items={page.items} /></div>
             <p>
               <button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>Önceki</button>{' '}
               <button type="button" disabled={offset + PAGE >= page.total} onClick={() => setOffset(offset + PAGE)}>Sonraki</button>
@@ -81,15 +81,20 @@ export default function CongressTrades({ initialTicker = '' }: { initialTicker?:
       <p className="muted">Taranmış veya kısmen ayrıştırılamayan belgeler ile tekrar tekrar indirilemeyen PDF'ler. Bu belgelerdeki işlemler yukarıdaki tabloda eksik olabilir.</p>
       {reviewError ? <p className="error" role="alert">Elle kontrol listesi yüklenemedi: {reviewError}</p>
         : !review ? <p>Yükleniyor…</p>
-        : review.length === 0 ? <p className="muted">Elle kontrol bekleyen belge yok.</p>
+        : review.length === 0 ? <p className="empty" role="status">Elle kontrol bekleyen belge yok.</p>
         : (
-          <ul data-testid="review-list">
+          <ul className="review-list" data-testid="review-list">
             {review.map((r) => (
               <li key={r.id}>
-                <strong>{r.member_name}</strong> · belge {r.source_doc_id} · bildirim {fmtIsoDay(r.filed_date)} ·{' '}
-                {PARSE_STATUS_LABELS[r.parse_status] ?? r.parse_status} · kaydedilen satır: {r.trade_rows}
-                {r.parse_notes && <div className="muted">Neden: {r.parse_notes}</div>}
-                <a href={r.document_url} target="_blank" rel="noreferrer noopener">Resmî PDF</a>
+                <strong>{r.member_name}</strong>
+                <dl className="meta-list">
+                  <div><dt>Belge</dt><dd>{r.source_doc_id}</dd></div>
+                  <div><dt>Bildirim</dt><dd>{fmtIsoDay(r.filed_date)}</dd></div>
+                  <div><dt>Durum</dt><dd>{PARSE_STATUS_LABELS[r.parse_status] ?? r.parse_status}</dd></div>
+                  <div><dt>Kaydedilen satır</dt><dd>{r.trade_rows}</dd></div>
+                </dl>
+                {r.parse_notes && <p className="muted">Neden: {r.parse_notes}</p>}
+                <p><a href={r.document_url} target="_blank" rel="noreferrer noopener">Resmî PDF</a></p>
               </li>
             ))}
           </ul>
@@ -102,11 +107,16 @@ export default function CongressTrades({ initialTicker = '' }: { initialTicker?:
 export function TradeTable({ items }: { items: CongressTrade[] }) {
   return (
     <div className="table-scroll" role="region" aria-label="Kongre işlemleri tablosu" tabIndex={0}>
-    <table>
+    <table className="trade-table">
       <thead>
+        <tr className="group-row">
+          <td /><td colSpan={4} />
+          <th colSpan={2} scope="colgroup" className="date-group">Tarihler (gecikme 45 güne kadar olabilir)</th>
+          <td colSpan={3} />
+        </tr>
         <tr>
           <th>Üye</th><th>Meclis</th><th>Varlık (belgedeki gibi)</th><th>Sembol</th><th>İşlem türü</th>
-          <th>İşlem tarihi</th><th>Bildirim tarihi</th><th>Tutar aralığı (bildirilen)</th><th>Sahip</th><th>Belge</th>
+          <th>İşlem tarihi</th><th className="filed">Bildirim tarihi</th><th>Tutar aralığı (bildirilen)</th><th>Sahip</th><th>Belge</th>
         </tr>
       </thead>
       <tbody>
@@ -117,8 +127,8 @@ export function TradeTable({ items }: { items: CongressTrade[] }) {
             <td>{t.asset_name_raw}</td>
             <td>{t.ticker ?? '—'}</td>
             <td>{TX_TYPE_LABELS[t.transaction_type] ?? t.transaction_type} <span className="muted">({t.transaction_type_raw})</span></td>
-            <td data-testid="tx-date">{fmtIsoDay(t.transaction_date)}</td>
-            <td data-testid="filed-date">
+            <td className="tx" data-testid="tx-date">{fmtIsoDay(t.transaction_date)}</td>
+            <td className="filed" data-testid="filed-date">
               {fmtIsoDay(t.filed_date)}
               {t.notified_date && <div className="muted">Haberdar olunma: {fmtIsoDay(t.notified_date)}</div>}
             </td>
@@ -127,7 +137,7 @@ export function TradeTable({ items }: { items: CongressTrade[] }) {
               {OWNER_LABELS[t.owner] ?? t.owner}{t.owner_code_raw && <span className="muted"> ({t.owner_code_raw})</span>}
               {t.owner_inferred && <div className="muted" title="Belgede sahip sütunu boş; üyenin kendisi varsayıldı.">varsayım</div>}
             </td>
-            <td>
+            <td className="doc">
               <a href={t.document_url} target="_blank" rel="noreferrer noopener">Resmî PDF</a>
               <div className="muted">{PARSE_STATUS_LABELS[t.parse_status] ?? t.parse_status}{t.parsed_at && ` · alındı ${fmtDate(t.parsed_at)}`}</div>
             </td>

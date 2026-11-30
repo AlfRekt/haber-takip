@@ -36,7 +36,7 @@
   --text-xs: 0.79rem; --text-s: 0.889rem; --text-m: 1rem; --text-l: 1.125rem; --text-xl: 1.266rem; --text-2xl: 1.602rem;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
   --radius-card: 2px; --radius-pill: 2px; --rule-hair: 1px; --rule-bar: 2px;
-  --measure-prose: 72ch; --container: 860px;
+  --measure-prose: 72ch; --container: 860px; --container-wide: 1120px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -143,6 +143,22 @@ table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: var(--space-1) var(--space-2); border-bottom: var(--rule-hair) solid var(--color-rule); }
 /* scroll container for wide tables (Congress trades). Buy/sell cells stay uncoloured: no green/red signal coding. */
 .table-scroll { overflow-x: auto; max-width: 100%; }
+/* Congress page only: the table section breaks out of the 860px prose column, centred, up to --container-wide */
+.congress .wide { --w: min(var(--container-wide), 100vw - 2 * var(--space-4)); width: var(--w); margin-inline: calc((100% - var(--w)) / 2); }
+/* member column stays visible while the table scrolls sideways */
+.trade-table :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--color-paper); }
+.trade-table { font-size: var(--text-s); }
+/* transaction type is neutral on purpose: no colour, arrow or icon for buy/sell; text and raw code only (not a signal) */
+.trade-table .group-row :is(th, td) { border-bottom: 0; padding-bottom: 0; }
+.trade-table .group-row .date-group { font-size: var(--text-xs); font-weight: 700; color: var(--color-ink-2); border-bottom: var(--rule-hair) solid var(--color-rule-2); }
+/* trade date | filing date: a bar between the two, so they never read as one date */
+.trade-table .filed { border-left: var(--rule-bar) solid var(--color-rule-2); }
+.trade-table :is(.tx, .filed) { white-space: nowrap; }
+.trade-table .filed .muted { white-space: normal; }
+.trade-table .doc { min-width: 13em; }
+.review-list { padding-left: var(--space-4); }
+.review-list li { margin-bottom: var(--space-3); }
+.review-list p { margin: var(--space-1) 0 0; }
 .sources { padding-left: var(--space-4); }
 .sources li { margin-bottom: var(--space-3); }
 .sources .contradicts { border-left: 3px solid var(--color-error); padding-left: var(--space-2); }

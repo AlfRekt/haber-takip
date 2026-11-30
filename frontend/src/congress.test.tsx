@@ -95,6 +95,36 @@ describe('Kongre İşlemleri ekranı', () => {
     expect(screen.getByTestId('congress-notice')).toHaveTextContent(CONGRESS_NOTICE)
   })
 
+  it('M8.4: date group header spans both date columns; table section widens; type cell stays plain text', async () => {
+    mockFetch(pageOf([trade()]))
+    open()
+    await screen.findByText('Demo Alpha')
+    const group = screen.getByRole('columnheader', { name: 'Tarihler (gecikme 45 güne kadar olabilir)' })
+    expect(group).toHaveAttribute('colspan', '2')
+    expect(group).toHaveAttribute('scope', 'colgroup')
+    expect(screen.getByTestId('filed-date')).toHaveClass('filed')
+    expect(screen.getByRole('columnheader', { name: 'Bildirim tarihi' })).toHaveClass('filed')
+    expect(screen.getByRole('region', { name: 'Kongre işlemleri tablosu' }).parentElement).toHaveClass('wide')
+    expect(screen.getByText('(S (partial))').closest('td')!.querySelector('svg, img, [class*="buy"], [class*="sell"]')).toBeNull()
+  })
+
+  it('M8.4: empty states use the .empty status pattern; review rows are a dl with the PDF link on its own line', async () => {
+    mockFetch(pageOf([]))
+    open()
+    expect(await screen.findByText('Bu filtrelerle kayıtlı işlem yok.')).toHaveAttribute('role', 'status')
+    expect(await screen.findByText('Elle kontrol bekleyen belge yok.')).toHaveClass('empty')
+  })
+
+  it('M8.4: review row fields', async () => {
+    mockFetch(pageOf([]), [reviewItem])
+    open()
+    const list = await screen.findByTestId('review-list')
+    const terms = [...list.querySelectorAll('dt')].map((d) => d.textContent)
+    expect(terms).toEqual(['Belge', 'Bildirim', 'Durum', 'Kaydedilen satır'])
+    expect(list.querySelector('dd')).toHaveTextContent('9000003')
+    expect(screen.getByRole('link', { name: 'Resmî PDF' }).parentElement!.tagName).toBe('P')
+  })
+
   it('filters go to the query; invalid date range is not sent', async () => {
     const fn = mockFetch(pageOf([trade()]))
     open()
