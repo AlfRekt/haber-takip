@@ -7,7 +7,7 @@ export function DemoBadge() {
 
 export function DemoBanner() {
   return (
-    <div className="banner" role="note">
+    <div className="banner banner-demo" role="note">
       DEMO VERİSİ: “DEMO” rozetli olaylar, şirketler ve bağlantılar kurgusaldır; canlı haber değildir. Rozetsiz olaylar canlı kaynaklardan gelir.
     </div>
   )

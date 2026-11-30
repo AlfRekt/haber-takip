@@ -58,6 +58,7 @@ describe('Kongre İşlemleri ekranı', () => {
     mockFetch(pageOf([trade()]), [reviewItem])
     open()
     expect(screen.getByTestId('congress-notice')).toHaveTextContent(CONGRESS_NOTICE)
+    expect(screen.getByTestId('congress-notice')).toHaveClass('banner', 'banner-warn')
     expect(await screen.findByText('Demo Alpha')).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'İşlem tarihi' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Bildirim tarihi' })).toBeInTheDocument()
@@ -68,6 +69,15 @@ describe('Kongre İşlemleri ekranı', () => {
     expect(screen.getAllByRole('link', { name: 'Resmî PDF' })[0]).toHaveAttribute('href', trade().document_url)
     expect(await screen.findByText(/download_failed: 3 deneme/)).toBeInTheDocument()
     expect(screen.queryByText(/puan|en çok alınan|getiri/i)).toBeNull()
+  })
+
+  it('M8.1: the trade table sits in a focusable, labelled scroll region', async () => {
+    mockFetch(pageOf([trade()]))
+    open()
+    const region = await screen.findByRole('region', { name: 'Kongre işlemleri tablosu' })
+    expect(region).toHaveClass('table-scroll')
+    expect(region).toHaveAttribute('tabindex', '0')
+    expect(region.querySelector('table')).toContainElement(await screen.findByTestId('amount'))
   })
 
   it('empty state keeps the notice', async () => {

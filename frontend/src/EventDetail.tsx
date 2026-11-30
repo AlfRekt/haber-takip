@@ -64,11 +64,15 @@ export default function EventDetail({ id }: { id: number }) {
 
       {(event.kind ?? 'event') === 'event' && (
         <>
-          <h3>Neden önemli? <span className="tag">Yorum</span></h3>
-          <p>{event.why_it_matters || <span className="muted">Bu olay için analiz henüz üretilmedi (M3).</span>}</p>
+          <div className="reg reg-interp">
+            <h3>Neden önemli? <span className="tag tag-interp">Yorum</span></h3>
+            <p>{event.why_it_matters || <span className="muted">Bu olay için analiz henüz üretilmedi (M3).</span>}</p>
+          </div>
 
-          <h3>Olası piyasa etkisi <span className="tag">Yorum · tahmin değil</span></h3>
-          <p>{event.market_impact || <span className="muted">Analiz henüz üretilmedi.</span>}</p>
+          <div className="reg reg-interp">
+            <h3>Olası piyasa etkisi <span className="tag tag-interp">Yorum · tahmin değil</span></h3>
+            <p>{event.market_impact || <span className="muted">Analiz henüz üretilmedi.</span>}</p>
+          </div>
         </>
       )}
 

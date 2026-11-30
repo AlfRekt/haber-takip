@@ -169,33 +169,36 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
         {meta.is_demo ? <span className="badge demo">DEMO</span> : <span className="badge" data-testid="analysis-ai-badge">Yapay zekâ: {meta.provider}</span>}
       </h3>
       {picker}
-      {!meta.is_demo && (
-        <div className="banner" role="note" data-testid="analysis-real-banner">
-          Bu analiz bir yapay zekâ sağlayıcısı ({meta.provider}/{meta.model}) tarafından üretildi; yorumlar kesin değildir ve hata içerebilir.
-          {meta.external
-            ? ' Sağlayıcıya yalnızca kaynakların başlık, bağlantı, yayıncı, tür ve tarih bilgisi gönderildi (haber gövdesi gönderilmedi).'
-            : ' Yerel model: veri bu bilgisayardan çıkmadı (haber gövdesi zaten yok; yalnızca başlık, yayıncı, tür ve tarih modele verildi).'}{' '}
-          <b>Model çıktısı doğrulanmış gerçek değildir:</b> "olgu" satırları bile modelin yalnızca başlık/üst veriden çıkardığı ifadelerdir;
-          yorumlar, senaryolar ve karşı argümanlar tahmindir. Yatırım tavsiyesi değildir.
-        </div>
-      )}
-      {!meta.body_available && (
-        <p className="banner" role="note" data-testid="analysis-title-only">
-          <b>Haber gövdesi yok:</b> bu analiz yalnızca kaynak başlıklarına ve üst verisine dayanır. Başlıktan yapılan çıkarımlar <b>spekülatiftir</b>;
-          kaynaklar bu ilişkileri açıkça yazmıyor olabilir.
-        </p>
-      )}
-      {meta.is_demo && (
-        <div className="banner" role="note" data-testid="analysis-demo-banner">
-          DEMO / MOCK ANALİZ: bu çıktıyı gerçek bir yapay zekâ üretmedi. Yorum cümleleri şablondur ([ŞABLON]); yalnızca saklanan kaynak
-          üst verisinden (başlık, yayıncı, tarih) olgu çıkarır. Yatırım tavsiyesi değildir.
-        </div>
-      )}
-      {meta.stale && (
-        <p className="banner" role="note" data-testid="analysis-stale">
-          Bu analizden sonra olayın kaynakları değişti; gösterilen analiz güncel olmayabilir.
-        </p>
-      )}
+      {/* "Bu analiz hakkında": fixed order DEMO, AI, no body, stale */}
+      <div className="about-analysis" role="group" aria-label="Bu analiz hakkında" data-testid="analysis-about">
+        {meta.is_demo && (
+          <div className="banner banner-demo" role="note" data-testid="analysis-demo-banner">
+            DEMO / MOCK ANALİZ: bu çıktıyı gerçek bir yapay zekâ üretmedi. Yorum cümleleri şablondur ([ŞABLON]); yalnızca saklanan kaynak
+            üst verisinden (başlık, yayıncı, tarih) olgu çıkarır. Yatırım tavsiyesi değildir.
+          </div>
+        )}
+        {!meta.is_demo && (
+          <div className="banner banner-ai" role="note" data-testid="analysis-real-banner">
+            Bu analiz bir yapay zekâ sağlayıcısı ({meta.provider}/{meta.model}) tarafından üretildi; yorumlar kesin değildir ve hata içerebilir.
+            {meta.external
+              ? ' Sağlayıcıya yalnızca kaynakların başlık, bağlantı, yayıncı, tür ve tarih bilgisi gönderildi (haber gövdesi gönderilmedi).'
+              : ' Yerel model: veri bu bilgisayardan çıkmadı (haber gövdesi zaten yok; yalnızca başlık, yayıncı, tür ve tarih modele verildi).'}{' '}
+            <b>Model çıktısı doğrulanmış gerçek değildir:</b> "olgu" satırları bile modelin yalnızca başlık/üst veriden çıkardığı ifadelerdir;
+            yorumlar, senaryolar ve karşı argümanlar tahmindir. Yatırım tavsiyesi değildir.
+          </div>
+        )}
+        {!meta.body_available && (
+          <p className="banner banner-warn" role="note" data-testid="analysis-title-only">
+            <b>Haber gövdesi yok:</b> bu analiz yalnızca kaynak başlıklarına ve üst verisine dayanır. Başlıktan yapılan çıkarımlar <b>spekülatiftir</b>;
+            kaynaklar bu ilişkileri açıkça yazmıyor olabilir.
+          </p>
+        )}
+        {meta.stale && (
+          <p className="banner banner-warn" role="note" data-testid="analysis-stale">
+            Bu analizden sonra olayın kaynakları değişti; gösterilen analiz güncel olmayabilir.
+          </p>
+        )}
+      </div>
       {error && <p className="error" role="alert" data-testid="analysis-error">{error}</p>}
       {busy && (
         <p role="status" data-testid="analysis-loading" className="muted">
@@ -208,43 +211,49 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
         </button>
       )}
 
-      <h4>1. Ne oldu? <span className="tag">Kaynaktan okunan olgu</span></h4>
-      <ul data-testid="analysis-facts">
-        {c.facts.map((f, i) => <li key={i}>{f.text} <Cites refs={f.source_refs} sources={sources} /></li>)}
-        {c.facts.length === 0 && <li className="muted">Kaynakla desteklenen olgu yok.</li>}
-      </ul>
+      <div className="reg reg-fact">
+        <h4>1. Ne oldu? <span className="tag">Kaynaktan okunan olgu</span></h4>
+        <ul data-testid="analysis-facts">
+          {c.facts.map((f, i) => <li key={i}>{f.text} <Cites refs={f.source_refs} sources={sources} /></li>)}
+          {c.facts.length === 0 && <li className="muted">Kaynakla desteklenen olgu yok.</li>}
+        </ul>
+      </div>
 
-      <h4>2. Kaynakların iddiaları <span className="tag">Doğrulanmadı</span></h4>
-      <ul data-testid="analysis-claims">
-        {c.source_claims.map((s, i) => (
-          <li key={i}>
-            <b>{s.attributed_to}</b> iddiası: {s.text} <Cites refs={s.source_refs} sources={sources} />{' '}
-            <span className="badge">{s.verified ? 'doğrulandı' : 'doğrulanmadı'}</span>
-          </li>
+      <div className="reg reg-claim">
+        <h4>2. Kaynakların iddiaları <span className="tag">Doğrulanmadı</span></h4>
+        <ul data-testid="analysis-claims">
+          {c.source_claims.map((s, i) => (
+            <li key={i}>
+              <b>{s.attributed_to}</b> iddiası: {s.text} <Cites refs={s.source_refs} sources={sources} />{' '}
+              <span className="badge">{s.verified ? 'doğrulandı' : 'doğrulanmadı'}</span>
+            </li>
+          ))}
+          {c.source_claims.length === 0 && <li className="muted">Kaynak iddiası yok.</li>}
+        </ul>
+      </div>
+
+      <div className="reg reg-interp">
+        <h4>3. Yapay zekâ yorumu <span className="tag tag-interp">Yorum · kesin tahmin değil · doğrulanmamış</span></h4>
+        {(Object.keys(KIND_LABELS) as InterpretationKind[]).map((k) => (
+          byKind(k).length > 0 && (
+            <div key={k} data-testid={`analysis-${k}`}>
+              <h5>{KIND_LABELS[k]}</h5>
+              <ul>
+                {byKind(k).map((i, n) => (
+                  <li key={n}>
+                    {i.generic && <span className="badge" data-testid="generic-badge" title="Kodla üretilmiş genel cümle: bu olaya özgü bir analiz değildir">Genel şablon — olaya özgü değil</span>}{' '}
+                    {i.text} <Cites refs={i.basis_refs} sources={sources} />{' '}
+                    {i.speculative && <span className="badge v-disputed" data-testid="speculative-badge" title="Yalnızca başlık görüldü; kaynak bu ilişkiyi açıkça yazmıyor">Başlıktan çıkarım — spekülatif</span>}{' '}
+                    {i.evidence && <span className="muted" data-testid="evidence">Dayanak ({i.evidence_ref ? `${i.evidence_ref} kaynağından alıntı` : 'kaynaktan alıntı'}): «{i.evidence}»</span>}{' '}
+                    <span className="badge" title="Bağımsız teyit yoksa güven düzeyi düşük tutulur">güven: {i.confidence === 'low' ? 'düşük' : 'orta'}</span>{' '}
+                    <Ungrounded terms={i.ungrounded_terms} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
         ))}
-        {c.source_claims.length === 0 && <li className="muted">Kaynak iddiası yok.</li>}
-      </ul>
-
-      <h4>3. Yapay zekâ yorumu <span className="tag">Yorum · kesin tahmin değil · doğrulanmamış</span></h4>
-      {(Object.keys(KIND_LABELS) as InterpretationKind[]).map((k) => (
-        byKind(k).length > 0 && (
-          <div key={k} data-testid={`analysis-${k}`}>
-            <h5>{KIND_LABELS[k]}</h5>
-            <ul>
-              {byKind(k).map((i, n) => (
-                <li key={n}>
-                  {i.generic && <span className="badge" data-testid="generic-badge" title="Kodla üretilmiş genel cümle: bu olaya özgü bir analiz değildir">Genel şablon — olaya özgü değil</span>}{' '}
-                  {i.text} <Cites refs={i.basis_refs} sources={sources} />{' '}
-                  {i.speculative && <span className="badge v-disputed" data-testid="speculative-badge" title="Yalnızca başlık görüldü; kaynak bu ilişkiyi açıkça yazmıyor">Başlıktan çıkarım — spekülatif</span>}{' '}
-                  {i.evidence && <span className="muted" data-testid="evidence">Dayanak ({i.evidence_ref ? `${i.evidence_ref} kaynağından alıntı` : 'kaynaktan alıntı'}): «{i.evidence}»</span>}{' '}
-                  <span className="badge" title="Bağımsız teyit yoksa güven düzeyi düşük tutulur">güven: {i.confidence === 'low' ? 'düşük' : 'orta'}</span>{' '}
-                  <Ungrounded terms={i.ungrounded_terms} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      ))}
+      </div>
 
       <h4>4. Karşı argümanlar</h4>
       <ul data-testid="analysis-counter">

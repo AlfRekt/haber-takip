@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { DemoBanner } from './components'
 import type { EventAnalysis, EventDetail } from './types'
 
 const detail: EventDetail = {
@@ -146,5 +147,39 @@ describe('gerçek sağlayıcı ile DEMO ayrımı (M3.4, sahte yanıt)', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Mock analiz oluştur/ }))
     expect(await screen.findByTestId('analysis-error')).toHaveTextContent('quota')
     expect(screen.queryByTestId('analysis-real-banner')).toBeNull()
+  })
+})
+
+describe('bant türleri ve "Bu analiz hakkında" sırası (M8.2)', () => {
+  const order = () => Array.from(screen.getByTestId('analysis-about').children).map((el) => el.getAttribute('data-testid'))
+
+  it('DEMO bandı banner-demo; uyarılar banner-warn; sıra DEMO → gövde yok → güncel değil', async () => {
+    setup({ existing: analysis({ stale: true }) })
+    expect(await screen.findByTestId('analysis-demo-banner')).toHaveClass('banner-demo')
+    expect(screen.getByTestId('analysis-title-only')).toHaveClass('banner-warn')
+    expect(screen.getByTestId('analysis-stale')).toHaveClass('banner-warn')
+    expect(order()).toEqual(['analysis-demo-banner', 'analysis-title-only', 'analysis-stale'])
+  })
+
+  it('gerçek sağlayıcı: YZ uyarısı banner-ai ve ilk sırada; DEMO sınıfı yok', async () => {
+    setup({ existing: analysis({ is_demo: false, external: true, stale: true }) })
+    expect(await screen.findByTestId('analysis-real-banner')).toHaveClass('banner-ai')
+    expect(order()).toEqual(['analysis-real-banner', 'analysis-title-only', 'analysis-stale'])
+    expect(screen.getByTestId('analysis-about').querySelector('.banner-demo')).toBeNull()
+  })
+
+  it('Yorum bölümü ayrı sicilde, "Yorum" etiketi tag-interp; olgu etiketi nötr', async () => {
+    setup({ existing: analysis() })
+    const interp = await screen.findByText('Yorum · kesin tahmin değil · doğrulanmamış')
+    expect(interp).toHaveClass('tag-interp')
+    expect(interp.closest('.reg-interp')).toContainElement(screen.getByTestId('analysis-scenario_positive'))
+    expect(screen.getByText('Kaynaktan okunan olgu')).not.toHaveClass('tag-interp')
+    expect(screen.getByTestId('analysis-facts').closest('.reg-fact')).not.toBeNull()
+    expect(screen.getByTestId('analysis-claims').closest('.reg-claim')).not.toBeNull()
+  })
+
+  it('genel DEMO bandı banner-demo sınıfında', () => {
+    render(<DemoBanner />)
+    expect(screen.getByRole('note')).toHaveClass('banner', 'banner-demo')
   })
 })

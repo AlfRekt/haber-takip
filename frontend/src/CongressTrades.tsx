@@ -39,7 +39,7 @@ export default function CongressTrades({ initialTicker = '' }: { initialTicker?:
   return (
     <section>
       <h2>ABD Kongresi İşlemleri</h2>
-      <div className="banner" role="note" data-testid="congress-notice">{CONGRESS_NOTICE}</div>
+      <div className="banner banner-warn" role="note" data-testid="congress-notice">{CONGRESS_NOTICE}</div>
       <p className="muted">
         Kaynak: ABD Temsilciler Meclisi resmî PTR bildirimleri (yalnızca elektronik PDF'ler ayrıştırılır). Tutar, belgede
         bildirilen aralık etiketidir; kesin tutar değildir. İşlem tarihi ile bildirim tarihi arasında yasal olarak 45 güne
@@ -101,6 +101,7 @@ export default function CongressTrades({ initialTicker = '' }: { initialTicker?:
 // Tek satır = belgedeki tek işlem; ham değerler. Olay detayında da (M5.5) aynı tablo kullanılır.
 export function TradeTable({ items }: { items: CongressTrade[] }) {
   return (
+    <div className="table-scroll" role="region" aria-label="Kongre işlemleri tablosu" tabIndex={0}>
     <table>
       <thead>
         <tr>
@@ -134,5 +135,6 @@ export function TradeTable({ items }: { items: CongressTrade[] }) {
         ))}
       </tbody>
     </table>
+    </div>
   )
 }

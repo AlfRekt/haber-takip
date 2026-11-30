@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import EventDetail from './EventDetail'
 import type { EventDetail as Detail } from './types'
@@ -27,7 +27,7 @@ describe('birleştirilmiş olay notu (M7.3 redirected_from)', () => {
     expect(note).toHaveTextContent('#186')
     expect(note).toHaveTextContent('#183')
     expect(note).toHaveTextContent(/hiçbiri silinmedi/)
-    expect(window.location.hash).toBe('#/event/183')
+    await waitFor(() => expect(window.location.hash).toBe('#/event/183'))
   })
 
   it('doğrudan açılan olayda not yok, adres değişmez', async () => {
