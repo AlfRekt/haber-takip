@@ -108,6 +108,7 @@ class EventDetail(EventSummary):
     observation: ObservationOut | None = None  # M2.7: gösterge gözlemi + revizyon geçmişi
     classification_note: str | None = None  # M3.2: sınıflandırma gerekçesi (veya sınıflandırılmama nedeni)
     related_suggestions: list["RelatedSuggestion"] = []  # M3.2: ilişkilendirme ÖNERİLERİ (birleştirilmedi)
+    redirected_from: int | None = None  # M7.3: requested id was merged into this event
     sources: list[SourceOut]
 
 

@@ -9,6 +9,7 @@ from ..analysis.providers.ollama import OllamaProvider
 from ..analysis.schema import EventAnalysis, ProviderInfo
 from ..config import settings
 from ..db import get_db
+from ..regroup import resolve_event_id
 
 router = APIRouter(prefix="/api")
 
@@ -60,6 +61,7 @@ def list_providers():
 @router.get("/events/{event_id}/analysis", response_model=EventAnalysis)
 def get_analysis(event_id: int, db: Session = Depends(get_db), provider: AnalysisProvider = Depends(get_provider)):
     """Kayıtlı analizi döner (sağlayıcı çağrılmaz). Yoksa 404."""
+    event_id = resolve_event_id(db, event_id)
     try:
         a = service.latest(db, event_id, provider)
     except LookupError as exc:
@@ -74,6 +76,7 @@ def get_analysis(event_id: int, db: Session = Depends(get_db), provider: Analysi
 @router.post("/events/{event_id}/analysis", response_model=EventAnalysis)
 def create_analysis(event_id: int, db: Session = Depends(get_db), provider: AnalysisProvider = Depends(get_provider)):
     """Analizi üretir veya aynı girdi için önbellekten döner."""
+    event_id = resolve_event_id(db, event_id)
     try:
         return service.generate(db, event_id, provider)
     except LookupError as exc:

@@ -52,9 +52,9 @@ def plan(db: Session, adapters: dict) -> list[tuple[Event, list[dict]]]:
     return changes
 
 
-def backup_sqlite(db_path: str, backup_dir: Path) -> Path:
+def backup_sqlite(db_path: str, backup_dir: Path, label: str = "pre-m56-backfill") -> Path:
     backup_dir.mkdir(parents=True, exist_ok=True)
-    dest = backup_dir / f"haber_takip.pre-m56-backfill.{datetime.now():%Y%m%d-%H%M%S}.db"
+    dest = backup_dir / f"haber_takip.{label}.{datetime.now():%Y%m%d-%H%M%S}.db"
     src, dst = sqlite3.connect(db_path), sqlite3.connect(dest)
     try:
         src.backup(dst)

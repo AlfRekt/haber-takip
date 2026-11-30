@@ -10,6 +10,7 @@ from ..db import get_db
 from ..models import Event, IndicatorObservation, MergeSuggestion
 from ..schemas import RelatedSuggestion
 from ..presentation import event_detail, event_summary
+from ..regroup import MERGED_KIND, resolve_event_id
 from ..schemas import EventDetail, EventSummary, MergeSuggestionOut, ReportHighlight, WeeklyReport
 
 router = APIRouter(prefix="/api")
@@ -115,6 +116,8 @@ def _query(db: Session, f: EventFilters) -> list[Event]:
         stmt = stmt.where(Event.event_date < datetime.combine(f.date_to + timedelta(days=1), time.min))
     if f.kind != "all":
         stmt = stmt.where(Event.kind == f.kind)
+    else:
+        stmt = stmt.where(Event.kind != MERGED_KIND)  # M7.3: merged shells are redirects, not records
     if f.demo is not None:
         stmt = stmt.where(Event.is_demo.is_(f.demo))
     if f.level:
@@ -142,6 +145,7 @@ def list_events(f: EventFilters = Depends(get_filters), db: Session = Depends(ge
 
 @router.get("/events/{event_id}", response_model=EventDetail)
 def get_event(event_id: int, db: Session = Depends(get_db)):
+    requested, event_id = event_id, resolve_event_id(db, event_id)  # M7.3: a merged event redirects to its target
     e = db.scalar(select(Event).options(
         selectinload(Event.sources), selectinload(Event.observation).selectinload(IndicatorObservation.revisions),
     ).where(Event.id == event_id))
@@ -160,7 +164,9 @@ def get_event(event_id: int, db: Session = Depends(get_db)):
         if other is not None:
             related.append(RelatedSuggestion(event_id=other.id, title=other.title, source_types=sorted({s.source_type for s in other.sources}),
                                              reasons=list(sug.reasons or [])))
-    return event_detail(e, prev, related)
+    detail = event_detail(e, prev, related)
+    detail.redirected_from = requested if requested != e.id else None
+    return detail
 
 
 @router.get("/report/weekly", response_model=WeeklyReport)

@@ -10,6 +10,7 @@ from ..congress_match import event_tickers
 from ..db import get_db
 from ..ingestion.house_ptr_pdf import FAILING_STATUS, TRANSACTION_TYPES
 from ..models import CongressFiling, CongressTrade, Event
+from ..regroup import resolve_event_id
 from ..schemas import (CongressReviewItem, CongressTradeOut, CongressTradePage, EventCongressTradeOut,
                        EventCongressTradePage)
 
@@ -129,6 +130,7 @@ def event_trades(
     offset: int = Query(0, ge=0),
 ):
     """M5.5: trades whose document ticker equals one of the event's tickers (exact, case/space-normalized only)."""
+    event_id = resolve_event_id(db, event_id)  # M7.3
     event = db.get(Event, event_id)
     if event is None:
         raise HTTPException(404, "Olay bulunamadı")

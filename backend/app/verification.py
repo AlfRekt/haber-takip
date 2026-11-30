@@ -14,6 +14,7 @@ BAĞIMSIZLIK (M3.2): bilinmiyorsa kaynaklar bağımsız KABUL EDİLMEZ.
   * `news_aggregated` (haber toplayıcı üzerinden gelen kayıtlar; özgün yayıncı/ajans kopyası olup olmadığı bilinmiyor)
     TOPLAMDA yalnızca BİR bağımsız kaynak sayılır, kaç yayıncıdan gelirse gelsin.
   * Aynı ajans haberini (wire_origin aynı) kopyalayan siteler tek kaynaktır.
+  * M7.3: farklı yayıncılarda aynı/çok yakın başlık (benzerlik >= WIRE_COPY_TITLE_SIM) olası ortak ajans metnidir: tek köken.
   * `press_release_wire` (PR Newswire, Business Wire vb. ücretli bülten dağıtıcıları): içerik şirketin kendi bültenidir,
     editoryal teyit DEĞİLDİR → `company_pr` gibi bağımsızlık SAYILMAZ. Toplayıcı üzerinden geldiği için şirketin kendi
     kanalı da doğrulanmadı → birincil kaynak muamelesi de görmez.
@@ -21,6 +22,8 @@ BAĞIMSIZLIK (M3.2): bilinmiyorsa kaynaklar bağımsız KABUL EDİLMEZ.
 from dataclasses import dataclass
 from typing import Protocol
 from urllib.parse import urlsplit
+
+from .grouping import title_similarity
 
 # NOT: "company_pr" burada YOK: şirketin kendi iddiasıdır, resmî kurum belgesi değildir ve bağımsız teyit sağlamaz.
 PRIMARY_TYPES = {"primary_filing", "regulator", "official_data"}
@@ -68,14 +71,30 @@ def _by_rule(s) -> bool:
     return bool(getattr(s, "attached_by_rule", False))
 
 
+WIRE_COPY_TITLE_SIM = 0.9  # M7.3: same/near-identical headline at different publishers = likely one wire text
+
+
+def _origin_count(sources) -> tuple[int, bool]:
+    """Independent origins; origins sharing a (near-)identical headline count as ONE (likely the same wire text).
+    Official documents are never wire copies (their title is ignored). Returns (count, collapsed_by_title)."""
+    by_origin: dict[str, list[str]] = {}
+    for s in sources:
+        title = "" if s.source_type in PRIMARY_TYPES else getattr(s, "title", None) or ""
+        by_origin.setdefault(independent_origin(s), []).append(title)
+    groups: list[list[str]] = []
+    for titles in by_origin.values():
+        hit = [g for g in groups if any(t and u and title_similarity(t, u) >= WIRE_COPY_TITLE_SIM for t in titles for u in g)]
+        groups = [g for g in groups if all(g is not h for h in hit)] + [[u for g in hit for u in g] + titles]
+    return len(groups), len(groups) < len(by_origin)
+
+
 def verify(sources: list[SourceLike]) -> Verification:
     if not sources:
         return Verification("unverified", "Olaya bağlı hiçbir kaynak yok.", 0)
 
     primary = [s for s in sources if s.source_type in PRIMARY_TYPES]
     has_primary = bool(primary)
-    origins = {independent_origin(s) for s in sources if not s.contradicts and s.source_type not in NOT_INDEPENDENT}
-    n = len(origins)
+    n = _origin_count([s for s in sources if not s.contradicts and s.source_type not in NOT_INDEPENDENT])[0]
 
     if any(s.contradicts for s in sources):
         return Verification(
@@ -99,9 +118,8 @@ def verify(sources: list[SourceLike]) -> Verification:
     claim_sources = news if mixed_by_rule else sources
     company = [s for s in claim_sources if s.source_type in NOT_INDEPENDENT]
     independent = [s for s in claim_sources if s.source_type not in NOT_INDEPENDENT]
-    c_origins = {independent_origin(s) for s in independent}
-    cn = len(c_origins)
-    note = ""
+    cn, title_copies = _origin_count(independent)
+    note = " Aynı başlık, olası ortak ajans metni; bağımsız sayılmadı." if title_copies else ""
     if mixed_by_rule:
         note += (" Olayla ilişkilendirilmiş bir resmî belge var, ancak şirket/tür/tarih eşleşmesi haber "
                  "iddialarının ayrıntılarını doğrulamaz; durum yalnızca haber kaynaklarına göre belirlendi.")

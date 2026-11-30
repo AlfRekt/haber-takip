@@ -18,6 +18,10 @@ Karar:
   - zorunlu koşullar tamam + en az bir destek sinyali -> `merge`
   - zorunlu koşullar tamam ama destek yok             -> `uncertain` (otomatik birleştirilmez)
 Başlık benzerliği hiçbir zaman zorunlu koşulların yerine geçmez.
+
+Dar istisna — "aynı haber kopyası" (M7.3, kurul kararı): başlık benzerliği >= COPY_TITLE_SIM + ortak şirket + AYNI kaynak
+ailesi + <= DATE_WINDOW_DAYS gün. Tür bilinmese de birleşir; başka olaylarla yalnız düşük benzerlikli (< TITLE_SIM_SUPPORT)
+`uncertain` eşleşmeler engellemez. Birden fazla kopya adayı veya kopya adayıyla sayı çelişkisi → birleştirme yok.
 """
 import re
 from dataclasses import dataclass, field
@@ -27,6 +31,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 DATE_WINDOW_DAYS = 2
 TITLE_SIM_SUPPORT = 0.5
+COPY_TITLE_SIM = 0.9  # M7.3: "same news copy" exception
 CROSS_FAMILY_SUGGEST_SIM = 0.4  # farklı kaynak ailelerinde yalnızca ÖNERİ üretmek için asgari başlık benzerliği
 
 # Kaynak ailesi: şirketin kendi açıklaması ↔ bağımsız haber ↔ resmî kurum belgesi. Aileler arası eşleşme ASLA otomatik
@@ -229,6 +234,26 @@ def match(article: ArticleCandidate, event: EventProfile) -> MatchResult:
     )
 
 
+def copy_similarity(article: ArticleCandidate, event: EventProfile) -> float | None:
+    """M7.3: title similarity when `article` is a copy of the same news as `event`, else None. Known but different
+    event types are still never merged; number conflicts are checked by the caller."""
+    if not ({_norm_company(c) for c in article.companies if c.strip()} & {_norm_company(c) for c in event.companies if c.strip()}):
+        return None
+    families = {source_family(s) for s in event.source_types}
+    if families and source_family(article.source_type) not in families:
+        return None
+    if article.event_type and event.event_type and article.event_type != event.event_type:
+        return None
+    gap = abs(((article.event_date or article.published_at) - event.event_date).total_seconds()) / 86400
+    sim = title_similarity(article.title, event.title)
+    return sim if gap <= DATE_WINDOW_DAYS and sim >= COPY_TITLE_SIM else None
+
+
+def _numbers_conflict(article: ArticleCandidate, event: EventProfile) -> bool:
+    a, e = numbers_in(f"{article.title} {article.summary or ''}"), numbers_in(event.text or event.title)
+    return bool(a and e and not a & e)
+
+
 @dataclass
 class GroupingOutcome:
     action: Literal["duplicate", "attached", "new_event", "new_event_uncertain"]
@@ -253,10 +278,27 @@ def decide(
     results = [(ev, match(article, ev)) for ev in events]
     merges = [(ev, r) for ev, r in results if r.decision == "merge"]
     uncertain = [(ev, r) for ev, r in results if r.decision == "uncertain"]
+    copies = [(ev, sim) for ev in events if (sim := copy_similarity(article, ev)) is not None]
+
+    if len(copies) > 1:  # several copy candidates: ambiguous, never merged
+        return GroupingOutcome("new_event_uncertain", None, ["Birden fazla aynı haber kopyası adayı; otomatik birleştirilmedi."]
+                               + [f"[{ev.key}] aynı haber kopyası adayı (benzerlik {sim:.2f})." for ev, sim in copies],
+                               [ev.key for ev, _ in copies])
 
     if len(merges) == 1 and not uncertain:
         ev, r = merges[0]
         return GroupingOutcome("attached", ev.key, r.reasons)
+
+    if copies and not _numbers_conflict(article, copies[0][0]):
+        ev, sim = copies[0]
+        blockers = [e for e, r in merges + uncertain if e is not ev and (
+            r.decision == "merge" or title_similarity(article.title, e.title) >= TITLE_SIM_SUPPORT)]
+        if not blockers:
+            ignored = [e.key for e, _ in uncertain if e is not ev]
+            why = [f"aynı haber kopyası (benzerlik {sim:.2f})."]
+            if ignored:
+                why.append(f"Düşük benzerlikli belirsiz eşleşmeler engel sayılmadı: {ignored}.")
+            return GroupingOutcome("attached", ev.key, why)
 
     if merges or uncertain:
         keys = [ev.key for ev, _ in merges + uncertain]
