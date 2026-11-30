@@ -208,6 +208,9 @@
   - [x] Aşama A (HABA-46, 2026-11-30): ölçüm + araç + "aynı haber kopyası" istisnası (kurul kararı; `grouping.decide`, gelen yol dahil) + testler + kuru çalıştırma (`docs/review/M7.3_dry_run.md`; 4 küme / 11 olay, doğrulama yükselmiyor).
   - [x] Aşama B (HABA-47, 2026-11-30): kurul onayı → DB yedeği → `--apply` gerçek DB'ye uygulandı (4 küme / 7 birleştirme, ikinci apply 0, kaynak 212 = 212, doğrulama yükselmedi).
   - [ ] Arayüz: eski olay bağlantısı açıldığında `redirected_from` için "birleştirildi" notu (frontend işi).
+- [ ] M7.4: haftalık özet/derleme yazıları olay sayılmasın — yeni tür `roundup` (kind=document), yalnız `news_aggregated`, yalnız özgül başlık kalıpları; eşleştirmede kıvrık tırnak düzeltmesi.
+  - [x] Aşama A (HABA-49, 2026-11-30): kod + testler + kuru çalıştırma (`docs/review/M7.4_dry_run.md`; 4 event→document, şüpheli yok).
+  - [ ] Aşama B: kurul onayı → DB yedeği → `reclassify --apply`.
 
 - [ ] Raporların alaka düzeyini kullanım geri bildirimleriyle iyileştir.
 - [ ] Gereksiz veya tekrarlanan haberleri azalt.

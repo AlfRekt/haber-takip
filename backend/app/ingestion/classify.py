@@ -61,6 +61,7 @@ TOPIC_LABELS = {
     "market_research": "Pazar araştırması raporu",
     "us_china_tech": "ABD-Çin ticaret ve teknoloji gerilimi",
     "commentary": "Yorum ve analiz yazısı",
+    "roundup": "Haftalık özet / derleme yazısı",
     "unclassified": "Sınıflandırılmamış",
 }
 _TYPE_TO_TOPIC = {
@@ -78,6 +79,7 @@ _TYPE_TO_TOPIC = {
     "market_research": "market_research",
     "export_control": "us_china_tech",
     "commentary": "commentary",
+    "roundup": "roundup",
 }
 
 
@@ -242,7 +244,36 @@ COMMENTARY: list[Rule] = [
          description="'why/how' + spekülasyon/karşılaştırma işareti (2 sinyal)"),
 ]
 
-# Yapılandırılmış yayıncı sinyali: bilinen görüş/analiz platformları (yayıncı alanından, başlıktan değil).
+# ---------------- M7.4: haftalık özet/derleme yazıları (yalnız news_aggregated) ----------------
+# Birden çok habere değinir; başlıktaki tutar/şirket tek bir olaya ait değildir. Yalnız ÖZGÜL başlık kalıpları:
+# "this week" tek başına sinyal DEĞİL ("shares fell this week", "this weekend").
+ROUNDUP: list[Rule] = [
+    Rule("roundup.this_week_prefix", "roundup", "document",
+         (_p(r"^\s*(?:[\w'&.-]+\s+){0,3}this week\s*:|^\s*this week in\b"),),
+         description="'<0–3 kelime> This Week:' / 'This Week in …' başlığı"),
+    Rule("roundup.what_to_watch", "roundup", "document",
+         (_p(r"\bwhat to watch (this|next) week\b"),), description="'what to watch this/next week'"),
+    Rule("roundup.week_review", "roundup", "document",
+         (_p(r"\bweek ahead\b|\bweek in review\b|\bweek that was\b"),), description="'week ahead/in review/that was'"),
+    Rule("roundup.voices_this_week", "roundup", "document",
+         (_p(r"\bvoices this week\b"),), description="'voices this week'"),
+    Rule("roundup.periodic_digest", "roundup", "document",
+         (_p(r"\bweekly (recap|roundup|round-up|wrap|digest)\b|\b(morning|evening|daily) (brief|briefing|wrap)\b"),),
+         description="'weekly recap/roundup…' / 'morning/daily brief…'"),
+    Rule("roundup.label", "roundup", "document",  # 'Apple recaps…' değil: tam kelime + başta ya da ':' öncesinde
+         (_p(r"^\s*(roundup|round-up|recap|digest)\b|^[^:]*\b(roundup|round-up|recap|digest)\b[^:]*:"),),
+         description="'roundup/recap/digest' başta veya ':' öncesinde"),
+]
+
+_QUOTES = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"'})
+
+
+def straighten_quotes(title: str) -> str:
+    """Kıvrık tırnakları düzleştirir (yalnız eşleştirme için; saklanan başlık/not değişmez)."""
+    return (title or "").translate(_QUOTES)
+
+
+# Yapılandırılmış yayıncı sinyali:bilinen görüş/analiz platformları (yayıncı alanından, başlıktan değil).
 # Yalnız canlı DB'de görülen yayıncılar eklenir. `Yahoo` EKLENMEZ: yeniden yayımlayıcıdır, haber de taşır.
 OPINION_PUBLISHERS = {"seekingalpha"}
 
@@ -250,16 +281,20 @@ COMMENTARY_SOURCE_TYPE = "news_aggregated"  # şirket duyurusu (company_pr) / re
 
 
 def classify_source(title: str, publisher: str | None, source_type: str | None) -> Classification:
-    """`classify_title` + M7.2 yorum kuralları. Yorum kuralları yalnız `news_aggregated` kaynaklara ve içerik
-    kurallarından ÖNCE uygulanır (rutin kurallar yine önce gelir)."""
+    """`classify_title` + M7.4 derleme + M7.2 yorum kuralları. Bunlar yalnız `news_aggregated` kaynaklara ve içerik
+    kurallarından ÖNCE uygulanır (rutin kurallar yine önce gelir). Eşleştirme kıvrık tırnaklar düzleştirilerek yapılır."""
     base = classify_title(title)
     if source_type != COMMENTARY_SOURCE_TYPE or base.rule.startswith("routine."):
         return base
+    t = straighten_quotes(title)
+    for rule in ROUNDUP:
+        if _matches(rule, t):
+            return Classification("roundup", "document", rule.id,
+                                  f"haftalık özet/derleme yazısı ({rule.description}); olay listesine girmez")
     pub = (publisher or "").strip()
     if pub.casefold().replace(" ", "") in OPINION_PUBLISHERS:
         return Classification("commentary", "document", "commentary.publisher",
                               f"yayıncı görüş platformu: {pub}; olay listesine girmez")
-    t = title or ""
     for rule in COMMENTARY:
         if _matches(rule, t):
             return Classification("commentary", "document", rule.id,
