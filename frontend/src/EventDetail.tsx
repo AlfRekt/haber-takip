@@ -15,12 +15,25 @@ export default function EventDetail({ id }: { id: number }) {
     fetchEvent(id).then(setEvent).catch((e: Error) => setError(e.message))
   }, [id])
 
+  // Birleşmiş eski kayıt açıldıysa adres çubuğu hedef olayı göstersin (yeniden yükleme / hashchange yok)
+  useEffect(() => {
+    if (event?.redirected_from && window.location.hash === `#/event/${event.redirected_from}`) {
+      window.history.replaceState(null, '', `#/event/${event.id}`)
+    }
+  }, [event])
+
   if (error) return <p className="error">Olay yüklenemedi: {error}</p>
   if (!event) return <p>Yükleniyor…</p>
 
   return (
     <article>
       <a href="#/">← Haftalık rapor</a>
+      {event.redirected_from != null && (
+        <p className="notice" role="status" data-testid="merged-notice">
+          Açtığınız kayıt (#{event.redirected_from}) aynı haberin kopyası olduğu için bu olayla (#{event.id}) birleştirildi.
+          Kaynak makaleler bu olaya taşındı; hiçbiri silinmedi. Aynı başlıklı yayınlar bağımsız doğrulama sayılmaz.
+        </p>
+      )}
       {event.is_demo && <DemoBanner />}
       <h2>
         {event.title} {event.is_demo && <DemoBadge />}

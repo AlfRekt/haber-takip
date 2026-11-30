@@ -207,7 +207,7 @@
 - [ ] M7.3: aynı haberin ayrı olaylara bölünmesi — mevcut olayları bugünkü kurallarla yeniden gruplama (`python -m app.tools.regroup_events`).
   - [x] Aşama A (HABA-46, 2026-11-30): ölçüm + araç + "aynı haber kopyası" istisnası (kurul kararı; `grouping.decide`, gelen yol dahil) + testler + kuru çalıştırma (`docs/review/M7.3_dry_run.md`; 4 küme / 11 olay, doğrulama yükselmiyor).
   - [x] Aşama B (HABA-47, 2026-11-30): kurul onayı → DB yedeği → `--apply` gerçek DB'ye uygulandı (4 küme / 7 birleştirme, ikinci apply 0, kaynak 212 = 212, doğrulama yükselmedi).
-  - [ ] Arayüz: eski olay bağlantısı açıldığında `redirected_from` için "birleştirildi" notu (frontend işi).
+  - [x] Arayüz (M7.6, 2026-11-30): eski olay bağlantısı açıldığında `redirected_from` için "birleştirildi" notu; adres hedef olaya çevrilir.
 - [ ] M7.4: haftalık özet/derleme yazıları olay sayılmasın — yeni tür `roundup` (kind=document), yalnız `news_aggregated`, yalnız özgül başlık kalıpları; eşleştirmede kıvrık tırnak düzeltmesi.
   - [x] Aşama A (HABA-49, 2026-11-30): kod + testler + kuru çalıştırma (`docs/review/M7.4_dry_run.md`; 4 event→document, şüpheli yok).
   - [x] Aşama B (HABA-50, 2026-11-30): kurul onayı → DB yedeği → `reclassify --apply` (4 event→roundup, ikinci apply 0).

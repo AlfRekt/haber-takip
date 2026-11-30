@@ -74,6 +74,7 @@ export interface EventDetail extends EventSummary {
   has_primary_document?: boolean
   observation?: Observation | null
   sources: Source[]
+  redirected_from?: number | null // M7.3: istenen kayıt bu olayla birleştirildi
 }
 
 export interface WeeklyReport {
