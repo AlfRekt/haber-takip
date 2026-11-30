@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { EMPTY_FILTERS, fetchWeeklyReport, filtersToQuery, validateFilters, type Filters } from './api'
 import { DemoBadge, DemoBanner, VerificationBadge } from './components'
 import { CATEGORY_LABELS, KIND_LABELS, LEVEL_LABELS, VERIFICATION_LABELS, eventDateLabel, fmtEventDate, fmtIsoDay, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL, shiftIsoDay, summaryRepeatsTitle } from './labels'
-import type { VerificationStatus, WeeklyReport } from './types'
+import type { WeeklyReport } from './types'
 
 interface Result {
   query: string
@@ -37,6 +37,7 @@ export default function EventList() {
   const loading = !rangeError && result?.query !== query
   const report = result?.report
   const anyFilter = query !== ''
+  const fresh = !rangeError && report && result?.query === query
 
   // M7.0: hafta gezinmesi gösterilen aralığı 7 gün kaydırır; bugünü geçen hafta yerine varsayılan haftaya (bugün dahil son 7 gün) döner.
   const start = report?.period_start
@@ -48,9 +49,35 @@ export default function EventList() {
     set(to >= today ? { dateFrom: '', dateTo: '', allDates: false } : { dateFrom: shiftIsoDay(start, n), dateTo: to, allDates: false })
   }
 
+  // M8.3: period bar sits above the always-open filters; it still renders only for the current report.
+  const periodBar = report && (
+    <nav className="period" aria-label="Dönem">
+      <strong data-testid="period">
+        Dönem:{' '}
+        {start || end
+          ? `${start ? fmtIsoDay(start) : '…'} – ${end ? fmtIsoDay(end) : '…'}`
+          : 'Tüm tarihler'}
+      </strong>{' '}
+      <span className="muted">
+        (olay tarihi, UTC{report.period_default ? '; varsayılan: bugün dahil son 7 gün' : ''})
+      </span>{' '}
+      <button type="button" disabled={!start || !end} onClick={() => shiftWeek(-7)}>◀ Önceki hafta</button>
+      <button type="button" disabled={!start || !end || report.period_default || end >= today} onClick={() => shiftWeek(7)}>
+        Sonraki hafta ▶
+      </button>
+      {start || end ? (
+        <button type="button" onClick={() => set({ dateFrom: '', dateTo: '', allDates: true })}>Tüm tarihler</button>
+      ) : (
+        <button type="button" onClick={() => set({ dateFrom: '', dateTo: '', allDates: false })}>Bu hafta</button>
+      )}
+    </nav>
+  )
+
   return (
     <>
       {report?.is_demo && <DemoBanner />}
+
+      {fresh && periodBar}
 
       <form className="filters" onSubmit={(e) => e.preventDefault()} aria-label="Filtreler">
         <label>
@@ -117,63 +144,34 @@ export default function EventList() {
       )}
       {loading && <p>Yükleniyor…</p>}
 
-      {!rangeError && report && result?.query === query && (
+      {fresh && (
         <>
-          <nav className="period" aria-label="Dönem">
-            <strong data-testid="period">
-              Dönem:{' '}
-              {start || end
-                ? `${start ? fmtIsoDay(start) : '…'} – ${end ? fmtIsoDay(end) : '…'}`
-                : 'Tüm tarihler'}
-            </strong>{' '}
-            <span className="muted">
-              (olay tarihi, UTC{report.period_default ? '; varsayılan: bugün dahil son 7 gün' : ''})
-            </span>{' '}
-            <button type="button" disabled={!start || !end} onClick={() => shiftWeek(-7)}>◀ Önceki hafta</button>
-            <button type="button" disabled={!start || !end || report.period_default || end >= today} onClick={() => shiftWeek(7)}>
-              Sonraki hafta ▶
-            </button>
-            {start || end ? (
-              <button type="button" onClick={() => set({ dateFrom: '', dateTo: '', allDates: true })}>Tüm tarihler</button>
-            ) : (
-              <button type="button" onClick={() => set({ dateFrom: '', dateTo: '', allDates: false })}>Bu hafta</button>
-            )}
-          </nav>
-
           <section className="exec">
             <h2>Yönetici özeti</h2>
             <p>{report.executive_summary}</p>
             {(report.top_events?.length ?? 0) > 0 && (
               <>
                 <h3>Öne çıkan olaylar (önem puanına göre)</h3>
-                <ol data-testid="top-events">
+                <ol className="top-events" data-testid="top-events">
                   {report.top_events!.map((t) => (
                     <li key={t.id}>
-                      <a href={`#/event/${t.id}`}>{t.title}</a>{' '}
-                      <span className="muted">
-                        · {CATEGORY_LABELS[t.category] ?? t.category} · {Math.round(t.importance_score)}/100 ·{' '}
-                        {VERIFICATION_LABELS[t.verification_status] ?? t.verification_status}
-                      </span>
+                      <span>
+                        <a href={`#/event/${t.id}`}>{t.title}</a>{' '}
+                        <span className="muted">
+                          · {CATEGORY_LABELS[t.category] ?? t.category} · {VERIFICATION_LABELS[t.verification_status] ?? t.verification_status}
+                        </span>
+                      </span>{' '}
+                      <span className="top-score">{Math.round(t.importance_score)}/100</span>
                     </li>
                   ))}
                 </ol>
               </>
             )}
             {report.events.length > 0 && (
-              <>
-                <p data-testid="category-counts">
-                  <strong>Kategoriler:</strong>{' '}
-                  {Object.entries(report.category_counts ?? {})
-                    .map(([k, n]) => `${CATEGORY_LABELS[k] ?? k}: ${n}`)
-                    .join(' · ')}
-                </p>
-                <p data-testid="verification-counts">
-                  <strong>Doğrulama:</strong>{' '}
-                  {Object.entries(report.verification_counts ?? {})
-                    .map(([k, n]) => `${VERIFICATION_LABELS[k as VerificationStatus] ?? k}: ${n}`)
-                    .join(' · ')}
-                </p>
-              </>
+              <div className="counts">
+                <CountTable testId="category-counts" caption="Kategoriler" labels={CATEGORY_LABELS} counts={report.category_counts} />
+                <CountTable testId="verification-counts" caption="Doğrulama" labels={VERIFICATION_LABELS} counts={report.verification_counts} />
+              </div>
             )}
             <p className="muted">
               Önem puanı bir olasılık veya fiyat tahmini değildir; olayın izlenme önceliğini gösterir.
@@ -195,12 +193,15 @@ export default function EventList() {
               <li key={e.id} className="card">
                 <div className="card-head">
                   {(e.kind ?? 'event') === 'event' && (
-                    <span className="score" title="Önem puanı (0-100)">{Math.round(e.importance_score)}</span>
+                    <span className="score" role="img" title="Önem puanı (0-100)"
+                      aria-label={`Önem puanı ${Math.round(e.importance_score)}/100, fiyat tahmini değil`}>
+                      {Math.round(e.importance_score)}
+                    </span>
                   )}
                   <h3><a href={`#/event/${e.id}`}>{e.title}</a></h3>
+                  <VerificationBadge status={e.verification_status} />
                 </div>
-                {!summaryRepeatsTitle(e.title, e.summary) && <p>{e.summary}</p>}
-                <div className="meta">
+                <div className="card-tags">
                   {e.is_demo && <DemoBadge />}
                   {e.kind === 'document' && <span className="badge" title="Rutin resmî belge; piyasa olayı değildir">Belge (olay değil)</span>}
                   {e.kind === 'indicator' && <span className="badge" title="Veri noktası; tek başına piyasa olayı değildir">Gösterge (olay değil)</span>}
@@ -213,15 +214,15 @@ export default function EventList() {
                   {(e.kind ?? 'event') === 'event' && e.topic_label && (
                     <span className="badge" data-testid="topic-badge" title="Başlıktan kural tabanlı konu; önem puanı değildir">{e.topic_label}</span>
                   )}
-                  <VerificationBadge status={e.verification_status} />
-                  <span className="muted">
-                    {eventDateLabel(e.event_type, e.kind)}: {fmtEventDate(e.event_date, e.event_date_precision)} · Yayın:{' '}
-                    {fmtPublished(e.published_at)} · {e.source_count} kaynak
-                  </span>
-                  <span className="muted" data-testid="last-ingested">
-                    {LAST_INGESTED_LABEL}: {fmtLastIngested(e.source_last_ingested_at)}
-                  </span>
                 </div>
+                {!summaryRepeatsTitle(e.title, e.summary) && <p>{e.summary}</p>}
+                {/* whitespace between dt and dd keeps "Label: value" in textContent; grid layout ignores it */}
+                <dl className="meta-list">
+                  <div><dt>{eventDateLabel(e.event_type, e.kind)}:</dt> <dd>{fmtEventDate(e.event_date, e.event_date_precision)}</dd></div>
+                  <div><dt>Yayın:</dt> <dd>{fmtPublished(e.published_at)}</dd></div>
+                  <div><dt>Kaynak sayısı:</dt> <dd>{e.source_count}</dd></div>
+                  <div data-testid="last-ingested"><dt>{LAST_INGESTED_LABEL}:</dt> <dd>{fmtLastIngested(e.source_last_ingested_at)}</dd></div>
+                </dl>
                 {e.companies.length > 0 && <p className="muted">Şirketler: {e.companies.join(', ')}</p>}
               </li>
             ))}
@@ -229,5 +230,26 @@ export default function EventList() {
         </>
       )}
     </>
+  )
+}
+
+function CountTable({ testId, caption, labels, counts }: {
+  testId: string
+  caption: string
+  labels: Record<string, string>
+  counts?: Partial<Record<string, number>>
+}) {
+  return (
+    <table className="count-table" data-testid={testId}>
+      <caption>{caption}</caption>
+      <tbody>
+        {Object.entries(counts ?? {}).map(([k, n]) => (
+          <tr key={k}>
+            <th scope="row">{labels[k] ?? k}</th>
+            <td>{n}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }

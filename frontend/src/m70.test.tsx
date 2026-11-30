@@ -110,8 +110,8 @@ describe('M7.0 rapor ekranı', () => {
     const top = await screen.findByTestId('top-events')
     expect(top.querySelector('a')).toHaveAttribute('href', '#/event/1')
     expect(top).toHaveTextContent('80/100')
-    expect(screen.getByTestId('category-counts')).toHaveTextContent('Makro: 1')
-    expect(screen.getByTestId('verification-counts')).toHaveTextContent('Bağımsız kaynaklarla teyit edildi: 1')
+    expect(screen.getByTestId('category-counts')).toHaveTextContent(/Makro\s*1/)
+    expect(screen.getByTestId('verification-counts')).toHaveTextContent(/Bağımsız kaynaklarla teyit edildi\s*1/)
     expect(screen.getByText(/fiyat tahmini değildir/)).toBeInTheDocument()
   })
 
@@ -122,5 +122,39 @@ describe('M7.0 rapor ekranı', () => {
     render(<App />)
     expect(await screen.findByRole('note')).toHaveTextContent('DEMO VERİSİ')
     expect(screen.getByText(/^DEMO VERİSİ —/)).toBeInTheDocument()
+  })
+})
+
+describe('M8.3: haftalık rapor düzeni', () => {
+  const follows = (a: Element, b: Element) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+
+  it('sıra DEMO bandı → dönem → filtreler (açık) → yönetici özeti → olaylar', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(report({ is_demo: true, events: [ev({ is_demo: true })] }))))
+    render(<App />)
+    const period = await screen.findByTestId('period')
+    const order = [
+      screen.getByRole('note'),
+      period,
+      screen.getByRole('form', { name: 'Filtreler' }),
+      screen.getByRole('heading', { name: 'Yönetici özeti' }),
+      document.querySelector('.card')!,
+    ]
+    order.slice(1).forEach((el, i) => expect(follows(order[i], el)).toBe(true))
+    expect(screen.getByLabelText('Başlangıç')).toBeVisible() // filtreler katlanmaz
+    expect(document.querySelector('.filters details')).toBeNull()
+  })
+
+  it('kart başlığında puanın erişilebilir adı tahmin olmadığını söyler; doğrulama rozeti başlık satırında', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(report())))
+    render(<App />)
+    expect(await screen.findByRole('img', { name: 'Önem puanı 80/100, fiyat tahmini değil' })).toHaveTextContent('80')
+    const head = document.querySelector('.card .card-head')!
+    expect(head.querySelector('.v-corroborated')).not.toBeNull()
+    expect(document.querySelector('.card .card-tags .v-corroborated')).toBeNull()
+    const meta = document.querySelector('.card dl.meta-list')!
+    expect([...meta.querySelectorAll('dt')].map((d) => d.textContent)).toEqual([
+      'Olay tarihi:', 'Yayın:', 'Kaynak sayısı:', 'Kaynağın son alınma zamanı:',
+    ])
+    expect(meta).toHaveTextContent('Kaynak sayısı: 2')
   })
 })
