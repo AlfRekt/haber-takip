@@ -336,4 +336,4 @@ def test_run1_proper_paraphrase_of_the_title_relation_is_not_a_false_positive():
 def test_run1_prompt_demands_exact_names_and_single_hedge():
     from app.analysis.prompts import PROMPT_VERSION, SYSTEM
     # M3.8: istem sürümü ollama-6'ya çıktı (kurallar korunuyor, yenileri eklendi); sürüm sabitini sabitlemek yerine kuralların varlığı denetlenir
-    assert PROMPT_VERSION >= "ollama-5" and "EXACTLY as they appear" in SYSTEM and "NEVER stack hedges" in SYSTEM
+    assert int(PROMPT_VERSION.split("-")[1]) >= 5 and "EXACTLY as they appear" in SYSTEM and "NEVER stack hedges" in SYSTEM

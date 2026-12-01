@@ -17,7 +17,8 @@ import httpx
 from pydantic import ValidationError
 
 from ..errors import InvalidProviderOutput, ProviderModelNotFound, ProviderUnavailable
-from ..prompts import PROMPT_VERSION, SYSTEM, build_user_message, response_schema
+from ..prompts import (PREDICTION_SYSTEM, PROMPT_VERSION, SYSTEM, build_prediction_message, build_user_message, prediction_schema,
+                       response_schema)
 from ..provider import AnalysisInput, metadata_facts
 from ..deterministic import claims_from_sources, counterarguments_for, unknowns_for
 from ..schema import AnalysisContent, Interpretation, Prediction, PredictionItem
@@ -129,6 +130,7 @@ class OllamaProvider:
     guards = True
     secrets: tuple[str, ...] = ()
     last_model_text: str = ""
+    last_prediction_text: str = ""  # M10.2: tahmin çağrısının HAM metni (değerlendirme için)
 
     def __init__(self, base_url: str = "http://127.0.0.1:11434", model: str = "qwen3:8b", *, num_ctx: int = 4096,
                  num_predict: int = 1500, timeout: float = 180.0, transport: httpx.BaseTransport | None = None):
@@ -156,16 +158,36 @@ class OllamaProvider:
     # ---- analiz ----
     def analyze(self, data: AnalysisInput) -> AnalysisContent:
         refs = [s.ref for s in data.sources]
-        user_msg = build_user_message(data)
+        self.last_model_text = self._chat(SYSTEM, build_user_message(data), response_schema(refs))  # değerlendirme için HAM model metni
+        content = parse_content(self.last_model_text)
+        # OLGULAR, KAYNAK İDDİALARI, KARŞI ARGÜMANLAR ve BİLİNMEYENLER modelden alınmaz: kaynak üst verisinden KODLA üretilir.
+        return content.model_copy(update={
+            "facts": metadata_facts(data), "source_claims": claims_from_sources(data),
+            "counterarguments": counterarguments_for(data), "unknowns": unknowns_for(data),
+            "prediction": self._predict(data, refs)})
+
+    def _predict(self, data: AnalysisInput, refs: list[str]) -> Prediction:
+        """M10.2: tahmin AYRI çağrıda (kendi kısa, çekincesiz istemiyle). Bu adım başarısız olursa analizin geri kalanı korunur;
+        tahmin bölümüne neden yazılır (yeniden deneme yok). Uydurma/atıf korumaları servis katmanında uygulanır."""
+        self.last_prediction_text = ""
+        try:
+            self.last_prediction_text = self._chat(PREDICTION_SYSTEM, build_prediction_message(data), prediction_schema(refs))
+            obj = json.loads(THINK_RE.sub("", self.last_prediction_text).strip())
+        except (ProviderUnavailable, InvalidProviderOutput, ValueError) as exc:
+            reason = exc.args[0] if isinstance(exc, (ProviderUnavailable, InvalidProviderOutput)) else "çıktı JSON değil"
+            return Prediction(unknown=f"Tahmin adımı başarısız oldu ({_clip(str(reason), 160)}); bu analizde tahmin yok.")
+        return _prediction(obj.get("prediction") if isinstance(obj, dict) else None)
+
+    def _chat(self, system: str, user_msg: str, schema: dict) -> str:
         # Girdi + çıktı payı bağlama sığmazsa Ollama GİRDİYİ SESSİZCE KIRPAR (kaynaklar düşer, analiz yanıltıcı olur): kaba tahminle reddet.
-        est_tokens = (len(SYSTEM) + len(user_msg)) // 3
+        est_tokens = (len(system) + len(user_msg)) // 3
         if est_tokens + self.num_predict > self.num_ctx:
             raise InvalidProviderOutput(f"Girdi bağlama sığmıyor (~{est_tokens} token + {self.num_predict} çıktı payı > {self.num_ctx}); "
                                         "kaynak sayısını azaltın veya OLLAMA_NUM_CTX'i ölçerek artırın.")
         payload = {
             "model": self.model, "stream": False, "think": False,
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_msg}],
-            "format": response_schema(refs),
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user_msg}],
+            "format": schema,
             "options": {"temperature": 0, "seed": 0, "num_ctx": self.num_ctx, "num_predict": self.num_predict},
             "keep_alive": "5m",
         }
@@ -196,9 +218,4 @@ class OllamaProvider:
             raise InvalidProviderOutput("Ollama yanıtında 'message' yok.")
         if body.get("done_reason") == "length":
             raise InvalidProviderOutput("Model çıktısı uzunluk sınırında kesildi (num_predict); JSON eksik olabilir.")
-        self.last_model_text = str(body["message"].get("content") or "")  # değerlendirme için HAM model metni
-        content = parse_content(self.last_model_text)
-        # OLGULAR, KAYNAK İDDİALARI, KARŞI ARGÜMANLAR ve BİLİNMEYENLER modelden alınmaz: kaynak üst verisinden KODLA üretilir.
-        return content.model_copy(update={
-            "facts": metadata_facts(data), "source_claims": claims_from_sources(data),
-            "counterarguments": counterarguments_for(data), "unknowns": unknowns_for(data)})
+        return str(body["message"].get("content") or "")

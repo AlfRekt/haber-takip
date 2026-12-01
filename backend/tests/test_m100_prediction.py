@@ -180,17 +180,87 @@ def test_ollama_parses_prediction_and_skips_invalid_items_only():
 
 
 def test_response_schema_and_prompt_carry_prediction():
-    p = prompts.response_schema(["S1", "S2"])
-    assert "prediction" in p["required"]
+    assert "prediction" not in prompts.response_schema(["S1", "S2"])["required"]  # M10.2: ayrı çağrı
+    p = prompts.prediction_schema(["S1", "S2"])
+    assert p["required"] == ["prediction"]
     props = p["properties"]["prediction"]["properties"]["items"]["items"]["properties"]
     assert props["direction"]["enum"] == ["up", "down"] and props["horizon"]["enum"] == ["1 hafta", "1 ay", "3 ay"]
     assert props["evidence_refs"]["items"]["enum"] == ["S1", "S2"] and props["evidence_refs"]["minItems"] == 1
-    assert '"prediction"' in prompts.SYSTEM and "NO probability" in prompts.SYSTEM
+    assert "probability percentages" in prompts.PREDICTION_SYSTEM and "separate step" in prompts.SYSTEM
 
 
 def test_m101_prompt_and_schema_require_at_least_one_prediction():
     """M10.1: canlı denemede (olay #327) model boş liste döndürdü; kurul kararı her analizde yön ister."""
-    sch = prompts.response_schema(["S1"])["properties"]["prediction"]["properties"]["items"]
+    sch = prompts.prediction_schema(["S1"])["properties"]["prediction"]["properties"]["items"]
     assert sch["minItems"] == 1 and sch["maxItems"] == 2
-    assert "ALWAYS write 1-2 items" in prompts.SYSTEM
-    assert 'return an empty "items" list' not in prompts.SYSTEM and "Write 0-2 items" not in prompts.SYSTEM
+    assert "Write 1-2 items" in prompts.PREDICTION_SYSTEM and "You MUST choose one" in prompts.PREDICTION_SYSTEM
+
+
+# ---------------------------------------------------------------- M10.2: tahmin ayrı çağrıda, dil/ad düzeltmeleri
+def _two_step_provider(pred_response):
+    """İlk çağrı (analiz) iyi yorum döner; ikinci çağrı (tahmin) verilen yanıtı/hatayı döner."""
+    import httpx
+
+    from app.analysis.providers.ollama import OllamaProvider
+
+    from .test_ollama_provider import GOOD, chat_ok
+    seen = []
+
+    def h(req):
+        seen.append(json.loads(req.content))
+        return chat_ok(GOOD) if len(seen) == 1 else pred_response(req)
+    return OllamaProvider(transport=httpx.MockTransport(h)), seen
+
+
+def test_m102_prediction_comes_from_a_separate_call_with_its_own_unhedged_prompt():
+    from .test_ollama_provider import chat_ok, inp
+    item = {"ticker_or_entity": "Apple Inc.", "direction": "up", "horizon": "1 ay", "rationale": "Apple yeni ürün tanıttı. Talep artar; hisse değer kazanır.",
+            "evidence_refs": ["S1"], "strongest_counter": "Tek bir duyuru."}
+    p, seen = _two_step_provider(lambda r: chat_ok({"prediction": {"items": [item]}}))
+    out = p.analyze(inp())
+    assert len(seen) == 2
+    assert seen[0]["messages"][0]["content"] == prompts.SYSTEM and "prediction" not in seen[0]["format"]["properties"]
+    assert seen[1]["messages"][0]["content"] == prompts.PREDICTION_SYSTEM and seen[1]["format"]["required"] == ["prediction"]
+    assert "Her cümlede çekince" not in seen[1]["messages"][1]["content"]  # yorum çekince kuralı tahmin çağrısına girmez
+    assert [(i.ticker_or_entity, i.direction) for i in out.prediction.items] == [("Apple Inc.", "up")] and len(out.interpretations) == 2
+
+
+@pytest.mark.parametrize("fail", ["http500", "garbage", "length"])
+def test_m102_failed_prediction_step_keeps_the_analysis_and_explains(fail):
+    import httpx
+
+    from .test_ollama_provider import chat_ok, inp
+    resp = {"http500": lambda r: httpx.Response(500, json={"error": "prediction aborted, token repeat limit reached"}),
+            "garbage": lambda r: chat_ok("not json at all"),
+            "length": lambda r: httpx.Response(200, json={"message": {"content": "{"}, "done_reason": "length"})}[fail]
+    p, seen = _two_step_provider(resp)
+    out = p.analyze(inp())
+    assert len(out.interpretations) == 2 and out.prediction.items == []
+    assert out.prediction.unknown.startswith("Tahmin adımı başarısız oldu") and len(seen) == 2  # yeniden deneme yok
+
+
+def test_m102_prediction_input_carries_event_type():
+    from .test_ollama_provider import inp
+    assert '"event_type": "product_tech"' in prompts.build_prediction_message(inp())
+    assert '"event_type": "unclassified"' in prompts.build_prediction_message(inp(event_type=""))
+
+
+def test_m102_inflected_country_exonyms_are_grounded_only_when_the_english_name_is_in_the_input():
+    from app.analysis.guards import Corpus, ungrounded_terms
+
+    from .test_ollama_provider import inp
+    corpus = service.build_corpus(inp(title="U.S. Export Controls Create an Opening for Nvidia's Chinese Competitors", countries=()))
+    assert isinstance(corpus, Corpus)
+    assert ungrounded_terms("Nvidia'nın Çinli rakipleri güçlenir.", corpus) == []
+    assert ungrounded_terms("Rakipler Malezya pazarında büyür.", corpus) == ["Malezya"]
+
+
+@pytest.mark.parametrize("text", ["Gelir olası olarak artar.", "Şirket kaybı kompensasyon eder.", "Kayıp kompansasyon ile kapanır."])
+def test_m102_new_bad_turkish_patterns(text):
+    from app.analysis.glossary import bad_term
+    assert bad_term(text)
+
+
+def test_m102_eval_script_never_commits():
+    src = (ROOT / "backend" / "scripts" / "eval_prediction.py").read_text(encoding="utf-8")
+    assert "db.rollback()" in src and ".commit(" not in src

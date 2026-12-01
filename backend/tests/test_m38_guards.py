@@ -80,7 +80,7 @@ def test_regression_m37_event3_smoke_is_not_a_fault_and_gosterir_is_a_definite_v
            {"publisher": "Demo Bölge", "title": "Smoke", "publisher_claim": "Yerel yetkililer duman gözlemlendiğini söyledi."}]
     text = "Eğer S2 doğruysa, duman gözlemlenmesi olası olarak üretim sürecinde bir arıza olduğunu gösterir; bu durum üretim kapasitesini etkileyebilir."
     kept, removed = run(src, text, "Yerel yetkililer duman gözlemlendiğini söyledi.", refs=("S2",), companies=("Örnek Petrol Corp.",))
-    assert not kept and removed[0]["code"] in {"concept", "inference"}
+    assert not kept and removed[0]["code"] in {"concept", "inference", "language"}  # M10.2: "olası olarak" artık dil hatası
     assert inference_problem(text) and "gösterir" in inference_problem(text)
     assert inference_problem("Duman, üretimi etkileyebilir; arızaya işaret edebilir.") is None  # modal biçim serbest
 
@@ -183,7 +183,7 @@ def test_correct_terms_and_kept_english_terms_are_not_blocked(good):
 
 def test_prompt_tells_the_model_to_keep_unknown_terms_in_english_and_not_to_translate_freely():
     from app.analysis import prompts
-    assert "keep the original English term unchanged" in prompts.SYSTEM and prompts.PROMPT_VERSION >= "ollama-6"
+    assert "keep the original English term unchanged" in prompts.SYSTEM and int(prompts.PROMPT_VERSION.split("-")[1]) >= 6
 
 
 # ------------------------------------------------------------------ 6) yanlış pozitifler

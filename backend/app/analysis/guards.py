@@ -139,7 +139,17 @@ EXONYMS = {
     "polonya": ("poland",), "isveç": ("sweden",), "norveç": ("norway",), "avusturya": ("austria",), "belçika": ("belgium",),
     "yunanistan": ("greece",), "mısır": ("egypt",), "endonezya": ("indonesia",), "tayland": ("thailand",), "malezya": ("malaysia",),
     "katar": ("qatar",), "kuveyt": ("kuwait",),
+    # M10.2: kurum adlarının yerleşik Türkçe karşılıkları (yalnız İngilizcesi girdide varsa geçer)
+    "senato": ("senate",), "abd": ("u.s.", "us", "united", "america", "american"),
 }
+
+
+def _exonym_sources(c: str) -> tuple[str, ...]:
+    """Tam eşleşme yoksa Türkçe eki tolere et: 'çinli', 'kongresi', 'senato'nun' → en uzun önek anahtarı (≥3 harf)."""
+    if c in EXONYMS:
+        return EXONYMS[c]
+    keys = [k for k in EXONYMS if len(k) >= 3 and c.startswith(k)]
+    return EXONYMS[max(keys, key=len)] if keys else ()
 
 
 def ungrounded_terms(text: str, corpus: Corpus) -> list[str]:
@@ -148,7 +158,7 @@ def ungrounded_terms(text: str, corpus: Corpus) -> list[str]:
         c = tok.casefold()
         if c in COMMON or c in corpus.words:
             continue
-        if any(en in corpus.words for en in EXONYMS.get(c, ())):
+        if any(en in corpus.words for en in _exonym_sources(c)):
             continue
         # Türkçe ek/çoğul toleransı: girdideki bir sözcükle (>=4 harf) öneki paylaşıyorsa yerinde say
         if len(c) >= 4 and any(len(w) >= 4 and (c.startswith(w) or w.startswith(c)) for w in corpus.words):

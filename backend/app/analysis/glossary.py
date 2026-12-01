@@ -57,6 +57,9 @@ BAD_TERMS: list[tuple[str, str]] = [
     (r"k[ıi]ymetli evrak", "securities ≠ 'kıymetli evrak' (doğrusu: menkul kıymetler)"),
     (r"para soyul", "money laundering ≠ 'para soyulması' (doğrusu: kara para aklama)"),
     (r"para y[ıi]kama", "money laundering: 'para yıkama' yerine 'kara para aklama'"),
+    # --- M10.2: canlı tahmin denemesinde gözlenen (#327) ---
+    (r"\bolas[ıi]\s+olarak\b", "'olası olarak' bozuk Türkçe (doğrusu: 'olasılıkla' ya da çekincesiz)"),
+    (r"kompansasyon|kompensasyon", "'kompensasyon' yerine Türkçe 'telafi'"),
 ]
 
 # Türkçe metinde sızan İngilizce işlev sözcükleri (iki veya daha fazlası = İngilizce cümle)

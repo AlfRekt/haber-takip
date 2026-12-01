@@ -115,14 +115,15 @@ def test_request_goes_only_to_loopback_chat_endpoint_and_asks_only_for_interpret
         return chat_ok(GOOD)
 
     out = provider(h, num_ctx=4096).analyze(inp())
-    (req,) = seen
+    req, pred_req = seen  # M10.2: ikinci çağrı yalnız tahmin içindir
+    assert json.loads(pred_req.content)["format"]["required"] == ["prediction"] and pred_req.url.host == "127.0.0.1"
     assert req.url.host == "127.0.0.1" and req.url.port == 11434 and req.url.path == "/api/chat" and req.method == "POST"
     assert "authorization" not in {k.lower() for k in req.headers}
     body = json.loads(req.content)
     assert body["model"] == "qwen3:8b" and body["stream"] is False and body["think"] is False
     assert body["options"]["temperature"] == 0 and body["options"]["num_ctx"] == 4096 and body["options"]["seed"] == 0
     props = body["format"]["properties"]
-    assert set(props) == {"interpretations", "watch_items", "prediction"}  # M10.0 prediction; olgu/iddia/karşı argüman/bilinmeyen modelden İSTENMEZ
+    assert set(props) == {"interpretations", "watch_items"}  # M10.2: tahmin ayrı çağrıda; olgu/iddia/karşı argüman/bilinmeyen modelden İSTENMEZ
     item = props["interpretations"]["items"]["properties"]
     assert item["refs"]["items"]["enum"] == ["S1"] and item["evidence"]["maxLength"] <= 100
     assert len(out.interpretations) == 2 and out.interpretations[0].evidence == EV and out.interpretations[0].basis_refs == ["S1"]
@@ -137,7 +138,7 @@ def test_prompt_carries_only_metadata_marks_titles_untrusted_and_passes_contradi
         assert forbidden not in msg.lower().replace("system_note", "")
     assert '"sources_disagree": false' in msg
     schema = response_schema(["S1", "S2"])
-    assert set(schema["required"]) == {"interpretations", "watch_items", "prediction"}
+    assert set(schema["required"]) == {"interpretations", "watch_items"}
 
 
 # ------------------------------------------------------------------ ayrıştırma ve reddetme
@@ -309,7 +310,7 @@ def test_local_model_may_read_finnhub_titles_because_nothing_leaves_the_machine(
     with session_factory() as db:
         eid = mk(db, provider_="finnhub", stype="news_aggregated")
         a = service.generate(db, eid, provider(h))
-    assert a.meta.external is False and hosts == ["127.0.0.1"]
+    assert a.meta.external is False and hosts == ["127.0.0.1", "127.0.0.1"]  # analiz + tahmin çağrısı
 
 
 def test_cache_hit_second_call_does_not_reach_the_model_and_source_change_makes_it_stale(session_factory):
@@ -324,12 +325,12 @@ def test_cache_hit_second_call_does_not_reach_the_model_and_source_change_makes_
         eid = mk(db)
         first = service.generate(db, eid, p)
         again = service.generate(db, eid, p)
-        assert len(calls) == 1 and again.meta.cached and again.meta.analysis_id == first.meta.analysis_id
+        assert len(calls) == 2 and again.meta.cached and again.meta.analysis_id == first.meta.analysis_id
         db.get(Event, eid).sources[0].title = "Apple Home Collection (güncellendi)"
         db.commit()
         assert service.latest(db, eid, p).meta.stale is True
         service.generate(db, eid, p)
-        assert len(calls) == 2 and db.scalar(select(func.count()).select_from(EventAnalysisRow)) == 2
+        assert len(calls) == 4 and db.scalar(select(func.count()).select_from(EventAnalysisRow)) == 2
 
 
 def test_mock_and_local_analyses_coexist_and_latest_is_per_provider(session_factory):

@@ -1,0 +1,459 @@
+{
+ "label": "ollama-10 v3 (ufuk + tek mekanizma)",
+ "prompt_version": "ollama-10/ctx4096",
+ "summary": {
+  "events": 10,
+  "errors": 0,
+  "produced": 10,
+  "kept": 8,
+  "items": 10,
+  "hedged_items": 2,
+  "lang_issues": 0,
+  "tone_match": "7/8",
+  "avg_seconds": 12.9
+ },
+ "rows": [
+  {
+   "event_id": 214,
+   "title": "U.S. Export Controls Create a $70 Billion Opening for Nvidia’s Chinese Competitors",
+   "event_type": "export_control",
+   "companies": [
+    "NVIDIA Corp."
+   ],
+   "seconds": 15.9,
+   "prediction_unknown": "",
+   "raw_items": [
+    {
+     "ticker_or_entity": "NVIDIA Corp.",
+     "direction": "down",
+     "horizon": "1 hafta",
+     "rationale": "ABD ihracat kısıtlamaları, Nvidia'nın Çinli rekabete karşı avantajını azaltıyor. Hukuki risk artar çünkü ABD'nin bu kararları, Nvidia'nın Çin pazarında faaliyet göstermesine engel olabilir. Hisse baskı altında kalır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "Nvidia, ABD'nin bu kararına rağmen Çin pazarında faaliyetini sürdürebilir ve bu durum hisse değerini artırabilir."
+    }
+   ],
+   "kept_items": [
+    {
+     "ticker_or_entity": "NVIDIA Corp.",
+     "direction": "down",
+     "horizon": "1 hafta",
+     "rationale": "ABD ihracat kısıtlamaları, Nvidia'nın Çinli rekabete karşı avantajını azaltıyor. Hukuki risk artar çünkü ABD'nin bu kararları, Nvidia'nın Çin pazarında faaliyet göstermesine engel olabilir. Hisse baskı altında kalır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "Nvidia, ABD'nin bu kararına rağmen Çin pazarında faaliyetini sürdürebilir ve bu durum hisse değerini artırabilir.",
+     "generic": false
+    }
+   ],
+   "prediction_drops": [],
+   "other_drops": 4,
+   "checks": [
+    {
+     "entity": "NVIDIA Corp.",
+     "direction": "down",
+     "hedged": true,
+     "lang": null,
+     "tone_match": true
+    }
+   ]
+  },
+  {
+   "event_id": 8,
+   "title": "NVIDIA Corp.: 8-K — Finansal sonuçlar",
+   "event_type": "earnings",
+   "companies": [
+    "NVIDIA Corp."
+   ],
+   "seconds": 10.6,
+   "prediction_unknown": "",
+   "raw_items": [
+    {
+     "ticker_or_entity": "NVIDIA Corp.",
+     "direction": "up",
+     "horizon": "1 ay",
+     "rationale": "NVIDIA Corp. finansal sonuçları açıkladı. Gelirler, talep ve maliyetlerin dengelenmesiyle hisse değer kazanır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "Finansal sonuçlar beklenenden düşük çıkarsa hisse baskı altında kalır."
+    }
+   ],
+   "kept_items": [
+    {
+     "ticker_or_entity": "NVIDIA Corp.",
+     "direction": "up",
+     "horizon": "1 ay",
+     "rationale": "NVIDIA Corp. finansal sonuçları açıkladı. Gelirler, talep ve maliyetlerin dengelenmesiyle hisse değer kazanır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "Finansal sonuçlar beklenenden düşük çıkarsa hisse baskı altında kalır.",
+     "generic": false
+    }
+   ],
+   "prediction_drops": [],
+   "other_drops": 0,
+   "checks": [
+    {
+     "entity": "NVIDIA Corp.",
+     "direction": "up",
+     "hedged": false,
+     "lang": null,
+     "tone_match": "n/a"
+    }
+   ]
+  },
+  {
+   "event_id": 183,
+   "title": "Chips, China, espionage: Nvidia boss to face scrutiny from US Congress",
+   "event_type": "legal_regulatory",
+   "companies": [
+    "NVIDIA Corp."
+   ],
+   "seconds": 14.4,
+   "prediction_unknown": "",
+   "raw_items": [
+    {
+     "ticker_or_entity": "NVIDIA Corp.",
+     "direction": "down",
+     "horizon": "1 hafta",
+     "rationale": "NVIDIA'nın ABD Kongresi'nden sorguya çekileceği duyuruldu. Hukuki risk artar ve hisse baskı altında kalır.",
+     "evidence_refs": [
+      "S1",
+      "S2"
+     ],
+     "strongest_counter": "Kongre sorgusu sonucunda NVIDIA'nın suçlanmadığı ortaya çıkarsa hisse fiyatı artabilir."
+    }
+   ],
+   "kept_items": [],
+   "prediction_drops": [
+    "kaynakta olmayan özel isim (Kongresi); model bilgisi kaynaklı tahmin gibi sunulmaz, tahmin kaydedilmedi."
+   ],
+   "other_drops": 6,
+   "checks": [
+    {
+     "entity": "NVIDIA Corp.",
+     "direction": "down",
+     "hedged": false,
+     "lang": null,
+     "tone_match": true
+    }
+   ]
+  },
+  {
+   "event_id": 265,
+   "title": "Taiwan's Gigabyte traces banned Nvidia chips reportedly in China to Malaysian customer",
+   "event_type": "export_control",
+   "companies": [
+    "NVIDIA Corp."
+   ],
+   "seconds": 14.4,
+   "prediction_unknown": "",
+   "raw_items": [
+    {
+     "ticker_or_entity": "NVIDIA Corp.",
+     "direction": "down",
+     "horizon": "1 hafta",
+     "rationale": "NVIDIA'nın Çin'de yasaklanan çipleri Malazya müşteriye ulaştırmaya çalıştığı iddia edildi. Maliyet riski artar ve hisse baskı altında kalır.",
+     "evidence_refs": [
+      "S1",
+      "S2"
+     ],
+     "strongest_counter": "Çin'de yasaklanan çiplerin Malazya müşteriye ulaştırılması, NVIDIA'nın yasal riskini azaltabilir."
+    }
+   ],
+   "kept_items": [],
+   "prediction_drops": [
+    "kaynakta olmayan özel isim (Malazya); model bilgisi kaynaklı tahmin gibi sunulmaz, tahmin kaydedilmedi."
+   ],
+   "other_drops": 2,
+   "checks": [
+    {
+     "entity": "NVIDIA Corp.",
+     "direction": "down",
+     "hedged": false,
+     "lang": null,
+     "tone_match": true
+    }
+   ]
+  },
+  {
+   "event_id": 29,
+   "title": "NVIDIA and Cisco Introduce New Pluggable Optics Form Factor to Scale AI Factories",
+   "event_type": "product_tech",
+   "companies": [
+    "NVIDIA Corp."
+   ],
+   "seconds": 12.0,
+   "prediction_unknown": "",
+   "raw_items": [
+    {
+     "ticker_or_entity": "NVIDIA Corp.",
+     "direction": "up",
+     "horizon": "1 ay",
+     "rationale": "Yeni pluggable optik form faktörü, AI fabrikalarının ölçeklenebilmesini sağlar. Gelir, talep ve rekabet konumunu iyileştirir; hisse değer kazanır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "Yeni teknoloji, pazarın beklenmedik şekilde tepki vermesi durumunda şirketin gelirlerini etkileyebilir."
+    }
+   ],
+   "kept_items": [
+    {
+     "ticker_or_entity": "NVIDIA Corp.",
+     "direction": "up",
+     "horizon": "1 ay",
+     "rationale": "Yeni pluggable optik form faktörü, AI fabrikalarının ölçeklenebilmesini sağlar. Gelir, talep ve rekabet konumunu iyileştirir; hisse değer kazanır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "Yeni teknoloji, pazarın beklenmedik şekilde tepki vermesi durumunda şirketin gelirlerini etkileyebilir.",
+     "generic": false
+    }
+   ],
+   "prediction_drops": [],
+   "other_drops": 1,
+   "checks": [
+    {
+     "entity": "NVIDIA Corp.",
+     "direction": "up",
+     "hedged": false,
+     "lang": null,
+     "tone_match": true
+    }
+   ]
+  },
+  {
+   "event_id": 44,
+   "title": "Apple unveils the new Apple TV 4K, supercharged by Siri AI",
+   "event_type": "product_tech",
+   "companies": [
+    "Apple Inc."
+   ],
+   "seconds": 12.1,
+   "prediction_unknown": "",
+   "raw_items": [
+    {
+     "ticker_or_entity": "Apple Inc.",
+     "direction": "up",
+     "horizon": "1 ay",
+     "rationale": "Apple, yeni Apple TV 4K cihazını ve Siri AI ile desteklenen gelişmiş özelliklerini tanıttı. Gelir, talep ve rekabet konumunu güçlendirir, hisse değer kazanır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "Yeni ürünün pazarlama stratejisi veya rekabetçi fiyatlandırma başarısız olabilir."
+    }
+   ],
+   "kept_items": [
+    {
+     "ticker_or_entity": "Apple Inc.",
+     "direction": "up",
+     "horizon": "1 ay",
+     "rationale": "Apple, yeni Apple TV 4K cihazını ve Siri AI ile desteklenen gelişmiş özelliklerini tanıttı. Gelir, talep ve rekabet konumunu güçlendirir, hisse değer kazanır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "Yeni ürünün pazarlama stratejisi veya rekabetçi fiyatlandırma başarısız olabilir.",
+     "generic": false
+    }
+   ],
+   "prediction_drops": [],
+   "other_drops": 1,
+   "checks": [
+    {
+     "entity": "Apple Inc.",
+     "direction": "up",
+     "hedged": false,
+     "lang": null,
+     "tone_match": true
+    }
+   ]
+  },
+  {
+   "event_id": 30,
+   "title": "Introducing AMD Helion, Agentic AI Compute at Rack Scale",
+   "event_type": "product_tech",
+   "companies": [
+    "Advanced Micro Devices, Inc."
+   ],
+   "seconds": 12.1,
+   "prediction_unknown": "",
+   "raw_items": [
+    {
+     "ticker_or_entity": "Advanced Micro Devices, Inc.",
+     "direction": "up",
+     "horizon": "1 ay",
+     "rationale": "AMD, Helion adlı yeni bir AI hesaplama platformunu tanıttı. Gelir, talep ve rekabet konumunu güçlendirecek yeni bir ürün geliştirdi, hisse değer kazanır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "Yeni ürünün pazarlama stratejisi veya rekabetçi avantajı yetersiz olabilir."
+    }
+   ],
+   "kept_items": [
+    {
+     "ticker_or_entity": "Advanced Micro Devices, Inc.",
+     "direction": "up",
+     "horizon": "1 ay",
+     "rationale": "AMD, Helion adlı yeni bir AI hesaplama platformunu tanıttı. Gelir, talep ve rekabet konumunu güçlendirecek yeni bir ürün geliştirdi, hisse değer kazanır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "Yeni ürünün pazarlama stratejisi veya rekabetçi avantajı yetersiz olabilir.",
+     "generic": false
+    }
+   ],
+   "prediction_drops": [],
+   "other_drops": 2,
+   "checks": [
+    {
+     "entity": "Advanced Micro Devices, Inc.",
+     "direction": "up",
+     "hedged": false,
+     "lang": null,
+     "tone_match": true
+    }
+   ]
+  },
+  {
+   "event_id": 327,
+   "title": "NVIDIA Faces New U.S. Export Controls and Regional Market Shifts",
+   "event_type": "export_control",
+   "companies": [
+    "NVIDIA Corp."
+   ],
+   "seconds": 11.8,
+   "prediction_unknown": "",
+   "raw_items": [
+    {
+     "ticker_or_entity": "NVIDIA Corp.",
+     "direction": "down",
+     "horizon": "1 hafta",
+     "rationale": "ABD tarafından uygulanan yeni ihracat kısıtlamaları NVIDIA'nın bazı pazarlarda faaliyet göstermesini engelleyebilir. Gelir azalır, hisse baskı altında kalır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "Yeni ihracat kısıtlamaları uygulanmamışsa, NVIDIA'nın geliri ve hisse değeri etkilenmez."
+    }
+   ],
+   "kept_items": [
+    {
+     "ticker_or_entity": "NVIDIA Corp.",
+     "direction": "down",
+     "horizon": "1 hafta",
+     "rationale": "ABD tarafından uygulanan yeni ihracat kısıtlamaları NVIDIA'nın bazı pazarlarda faaliyet göstermesini engelleyebilir. Gelir azalır, hisse baskı altında kalır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "Yeni ihracat kısıtlamaları uygulanmamışsa, NVIDIA'nın geliri ve hisse değeri etkilenmez.",
+     "generic": false
+    }
+   ],
+   "prediction_drops": [],
+   "other_drops": 2,
+   "checks": [
+    {
+     "entity": "NVIDIA Corp.",
+     "direction": "down",
+     "hedged": true,
+     "lang": null,
+     "tone_match": true
+    }
+   ]
+  },
+  {
+   "event_id": 49,
+   "title": "Trump's Nvidia Holdings Jumped From $1.3 Million To $62 Million In Less Than Two Years: Report",
+   "event_type": "",
+   "companies": [
+    "NVIDIA Corp."
+   ],
+   "seconds": 12.7,
+   "prediction_unknown": "",
+   "raw_items": [
+    {
+     "ticker_or_entity": "NVIDIA Corp.",
+     "direction": "up",
+     "horizon": "1 hafta",
+     "rationale": "Trump'un Nvidia hisseleri iki yılda 1.3 milyon doları 62 milyon dolara ulaştı. Gelir, Trump'un hisselerini artırmasıyla Nvidia'nın gelir potansiyeli arttı. Hisse değer kazanır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "Trump'ın hisseleri artması, Nvidia'nın mali durumunu doğrudan etkilemez ve bu durumun uzun vadeli etkisi olmayabilir."
+    }
+   ],
+   "kept_items": [
+    {
+     "ticker_or_entity": "NVIDIA Corp.",
+     "direction": "up",
+     "horizon": "1 hafta",
+     "rationale": "Trump'un Nvidia hisseleri iki yılda 1.3 milyon doları 62 milyon dolara ulaştı. Gelir, Trump'un hisselerini artırmasıyla Nvidia'nın gelir potansiyeli arttı. Hisse değer kazanır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "Trump'ın hisseleri artması, Nvidia'nın mali durumunu doğrudan etkilemez ve bu durumun uzun vadeli etkisi olmayabilir.",
+     "generic": false
+    }
+   ],
+   "prediction_drops": [],
+   "other_drops": 3,
+   "checks": [
+    {
+     "entity": "NVIDIA Corp.",
+     "direction": "up",
+     "hedged": false,
+     "lang": null,
+     "tone_match": "n/a"
+    }
+   ]
+  },
+  {
+   "event_id": 244,
+   "title": "NVIDIA Announces Expanded National Security and Export Controls Compliance Programs",
+   "event_type": "export_control",
+   "companies": [
+    "NVIDIA Corp."
+   ],
+   "seconds": 13.3,
+   "prediction_unknown": "",
+   "raw_items": [
+    {
+     "ticker_or_entity": "NVIDIA Corp.",
+     "direction": "up",
+     "horizon": "1 ay",
+     "rationale": "NVIDIA, ihracat kısıtlamaları kapsamında yeni bir uyum programı açıkladı. Gelir, bu program sayesinde ABD'nin yasalarına uyum sağlayarak ihraç riskini azaltarak artar. Hisse değer kazanır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "ABD'nin bu tür uygulamaları, şirketin bazı pazarlarda faaliyet göstermesini engelleyebilir."
+    }
+   ],
+   "kept_items": [
+    {
+     "ticker_or_entity": "NVIDIA Corp.",
+     "direction": "up",
+     "horizon": "1 ay",
+     "rationale": "NVIDIA, ihracat kısıtlamaları kapsamında yeni bir uyum programı açıkladı. Gelir, bu program sayesinde ABD'nin yasalarına uyum sağlayarak ihraç riskini azaltarak artar. Hisse değer kazanır.",
+     "evidence_refs": [
+      "S1"
+     ],
+     "strongest_counter": "ABD'nin bu tür uygulamaları, şirketin bazı pazarlarda faaliyet göstermesini engelleyebilir.",
+     "generic": false
+    }
+   ],
+   "prediction_drops": [],
+   "other_drops": 2,
+   "checks": [
+    {
+     "entity": "NVIDIA Corp.",
+     "direction": "up",
+     "hedged": false,
+     "lang": null,
+     "tone_match": false
+    }
+   ]
+  }
+ ]
+}
