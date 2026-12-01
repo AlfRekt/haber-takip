@@ -70,6 +70,34 @@ export const LEVEL_LABELS: Record<string, string> = {
   low: 'Düşük (<40)',
 }
 
+// M8.6 (board decision, HABA-66): colour tone by event TYPE only (rule based), never by price direction.
+// Only kind=event records get a tone; documents, indicators, Congress trades and analysis scenarios stay neutral.
+export type EventTone = 'negative' | 'positive'
+const EVENT_TYPE_TONES: Record<string, EventTone> = {
+  legal_regulatory: 'negative', bankruptcy: 'negative', auditor_change: 'negative', non_reliance: 'negative',
+  impairment: 'negative', restructuring: 'negative', cyber_incident: 'negative', export_control: 'negative',
+  m_and_a: 'positive', investment: 'positive', product_tech: 'positive', partnership_deal: 'positive',
+  material_agreement: 'positive', dividend: 'positive',
+}
+export const eventTone = (eventType?: string | null, kind?: string): EventTone | null =>
+  (kind ?? 'event') === 'event' ? EVENT_TYPE_TONES[eventType ?? ''] ?? null : null
+export const TONE_LABELS: Record<EventTone, string> = {
+  negative: 'Olumsuz gelişme türü',
+  positive: 'Olumlu gelişme türü',
+}
+export const TONE_HINT = 'Olay türüne göre (kural tabanlı sınıflandırma); fiyat yönü veya yatırım sinyali değildir.'
+
+// M8.6: visual importance scale. Thresholds live only here (docs/review/M8.6_notes.md).
+// Applied to the ROUNDED score so the shown number and its level always agree.
+export const IMPORTANCE_MEDIUM_MIN = 40
+export const IMPORTANCE_HIGH_MIN = 55
+export type ImportanceLevel = 'low' | 'medium' | 'high'
+export const importanceLevel = (score: number): ImportanceLevel => {
+  const n = Math.round(score)
+  return n >= IMPORTANCE_HIGH_MIN ? 'high' : n >= IMPORTANCE_MEDIUM_MIN ? 'medium' : 'low'
+}
+export const IMPORTANCE_LEVEL_LABELS: Record<ImportanceLevel, string> = { low: 'Düşük', medium: 'Orta', high: 'Yüksek' }
+
 // M5.4: Kongre işlemleri. Uyarı metni sabittir; API'den gelmese de her zaman gösterilir.
 export const CONGRESS_NOTICE =
   'Bildirimler gecikmeli ve eksik olabilir; kişinin gerçek zamanlı ve eksiksiz portföyünü göstermez; yatırım sinyali değildir. Bir işlemin yapılmış olması fiyatın gelecekteki yönünü kanıtlamaz.'

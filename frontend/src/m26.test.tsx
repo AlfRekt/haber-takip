@@ -69,7 +69,7 @@ describe('kayıt türü (P0-5)', () => {
     render(<App />)
     await screen.findByText('Örnek kayıt')
     expect(screen.getByText('Gösterge (olay değil)')).toBeInTheDocument()
-    expect(document.querySelector('.score')).toBeNull()
+    expect(document.querySelector('.card .score')).toBeNull()
     const meta = document.querySelector('.card .meta-list')!.textContent!
     expect(meta).toContain('Veri dönemi')
     expect(meta).toContain('Yayın tarihi mevcut değil')

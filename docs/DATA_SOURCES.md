@@ -706,3 +706,113 @@ Senate PTR sayfası hiçbir yoldan okunamadı. Aşağıdaki tablo, kurulun bir P
 
 ### Not verified (M6.0)
 Güncel (2026) şart metni (2024 metni kurulca doğrulandı); `robots.txt`; 403'ün kesin nedeni (IP/coğrafya/UA/parmak izi); arama alanları ve sonuç yapısı; PTR HTML sütunları ve tüm §6 alanlarının yeri; PTR bağlantısının oturumsuz açılıp açılmadığı; kâğıt PTR oranı; mali bildirimler için toplu indirme/API/RSS varlığı; Senate Rule XXXIV ve 41'in birincil metni; Office of Public Records iletişim bilgisinin güncelliği.
+
+## M9.0 — Bağımsız editoryal haber kaynağı araştırması, ücretli dahil (2026-12-01, HABA-65)
+
+**Yöntem:** yalnızca herkese açık fiyat, doküman ve şart sayfaları okundu (okuma tarihi hepsi **2026-12-01**). Hesap açılmadı, form gönderilmedi, şart kabul edilmedi, anahtar/deneme alınmadı, **hiçbir haber API'sine çağrı yapılmadı**. 403 veya bot engeli aşılmadı; okunamayan sayfa "okunamadı" yazıldı. Alıntılar ≤ 15 kelime. Hukuki görüş değildir. **Sapma:** NewsAPI.ai sayfalarından ikisi 2 sn beklemeden paralel istendi; Massive dokümanı bir kez fazladan okundu. Üçüncü taraf kaynaktan (arama sonucu) gelen bilgi **not verified** olarak işaretlendi.
+
+### Özet tablo
+
+| Aday | Bağımsızlık (köken) | Otomatik erişim | AI ile işleme | Maliyet (aylık) | Auth | Karar |
+|---|---|---|---|---|---|---|
+| **Alpaca Market Data – News** | Çoklu akış; örnek `source`: `benzinga`, `fiscal.ai` (Benzinga genel kural olarak **yazmıyor**); `author` alanı var | API amaçlı; şartlar PDF → **okunamadı** | **not verified** | Basic **$0**, Algo Trader Plus $99; haber "Included" | **Başlık** (`APCA-API-KEY-ID` / `APCA-API-SECRET-KEY`) | 🟡 **needs board decision** (kurul 2 PDF'i okumalı) |
+| **Benzinga API (doğrudan)** | **not verified** (ana site 403) | **okunamadı** | **okunamadı** | Fiyat yok; lisans e-postası → satış görüşmesi | **URL** `token` parametresi | ❌ **not approved (şimdilik)** |
+| **Tiingo News API** | Toplayıcı ("financial news sites, but also financial blogs"); `source` = alan adı | API amaçlı; site kazıma yasak | Sorgu tabanlı AI yalnız "Approved Inference Provider" ile | Free $0 · **Power $30** · Commercial $50 | Başlık `Authorization: Token` **veya** URL | 🟡 **approved with conditions** (kişisel/dahili) |
+| **Massive (eski Polygon.io)** | Toplayıcı ("consolidates relevant financial news"); `publisher.name` + `article_url` | Belgelenen yollar dışında otomatik çıkarım yasak | Model **eğitimi** yasak; sorgu/çıkarım maddesi **not verified** | "Included in all Stocks plans"; Advanced **$199**; Starter $29 / Developer $79 **not verified** (3. taraf) | **not verified** | 🟡 **approved with conditions** — ama "Updated hourly" |
+| **Financial Modeling Prep** | **okunamadı** | **okunamadı** | **okunamadı** | **okunamadı** | **okunamadı** | ❌ **not approved** (tüm sayfalar 403) |
+| **EODHD Financial News** | Toplayıcı ("aggregates financial news from major sources"); **yayıncı adı alanı yok** | Madde yok | Madde yok | Free 20 çağrı/gün; ücretli $19,99–99,99 | **URL** `api_token` | ❌ **not approved** — yayıncı alanı yok, anahtar URL'de |
+| **NewsAPI.ai** — güncelleme | Toplayıcı; **kopya tespiti** (`isDuplicateFilter`) ve **olay kümeleme** (`eventUri`) | API amaçlı | **İzinli**, harici AI dahil (eğitimde tutmamak kaydıyla) | **5K $90** · 10K $150 · … | JSON gövde **veya** URL `apiKey` | 🟡 **needs board decision** (bütçe üstü) |
+| **AP Media API** — güncelleme | Ajans kökeni (`wire`) | M4-1c bulgusu | — | Satış görüşmesi | — | Değişiklik doğrulanmadı: sayfalar bu turda **okunamadı** |
+| **Reuters API/Connect** — güncelleme | Ajans kökeni (`wire`) | M4-1c bulgusu | — | Satış görüşmesi | — | Değişiklik doğrulanmadı: sayfalar bu turda **okunamadı** |
+| **NYT Developer API** — güncelleme | Tek yayıncı (`news`) | **okunamadı** (3. tur) | **okunamadı** | **okunamadı** | **okunamadı** | ❌ değişiklik yok |
+| **Dow Jones / Factiva** | Özgün (WSJ, DJ Newswires) + lisanslı içerik — **not verified** | **okunamadı** | **okunamadı** | **okunamadı** | — | ❌ **not approved (şimdilik)** |
+| **MT Newswires** (yeni aday) | "original and unbiased reporting" — **özgün muhabirlik iddiası** | not verified | not verified | Fiyat yok; "Individual Subscriptions" bağlantısı var (açılmadı) | not verified | 🟡 **needs board decision** (ürünleştirme aşaması) |
+
+**Genel sonuç:** Ayda 0–50 USD bandında **özgün muhabirlik yapan bağımsız bir kaynak doğrulanamadı.** Bu banttaki adaylar (Alpaca, Tiingo, Massive, EODHD) **toplayıcıdır** ya da şartları okunamadı. Özgün muhabirlik yalnızca satış görüşmesi isteyen kaynaklarda var (AP, Reuters, Dow Jones, MT Newswires; Benzinga doğrulanamadı). Ücretli bir toplayıcı alınsa bile kayıtlar `news_aggregated` kalmalı ve **bağımsız teyit sayılmamalı** ("Kaynak aileleri" kuralı sürer). Toplayıcının yararı: ek yayıncı çeşitliliği, `publisher`/`author` alanları ve (NewsAPI.ai'de) kopya/olay kümeleme sinyalleri.
+
+### Ayrıntılar ve kanıtlar (okuma tarihi: 2026-12-01)
+
+**Alpaca Market Data – News**
+- <https://docs.alpaca.markets/docs/historical-news-data>: "the source field shows which feed each one came from"; `url` "to the original story".
+- <https://docs.alpaca.markets/us/reference/news-3>: alanlar `id, headline, author` ("may be empty"), `created_at`/`updated_at` (RFC-3339; örnekler `Z` ile biter, UTC açıkça **yazmıyor**), `summary`, `content` ("might contain HTML, may be empty"), `url` (null olabilir), `symbols`, `source`, `images`. Sayfa başına en çok 50. Gerçek zamanlı yetki yoksa bitiş "15 minutes before the current time". Auth: başlıklar `APCA-API-KEY-ID` ve `APCA-API-SECRET-KEY`. Haber için ayrı limit ve geçmiş başlangıcı **not stated**.
+- <https://docs.alpaca.markets/us/docs/streaming-real-time-news>: WebSocket ile "in real time".
+- <https://docs.alpaca.markets/docs/about-market-data-api>: Basic "Free", geçmiş API "200 / min"; Algo Trader Plus "$99 / month". <https://alpaca.markets/data>: News "Included".
+- **Şartlar okunamadı:** <https://files.alpaca.markets/disclosures/library/Alpaca+-+Market+Data+-+Master+Services+Agreement.pdf> ve <https://files.alpaca.markets/disclosures/library/TermsAndConditions.pdf> ikili PDF olarak indi, metin çıkarılamadı → otomatik erişim, kişisel kullanım, saklama, yeniden dağıtım, AI ve Benzinga lisans aktarımı **not verified**. Hesabın aracı kurum hesabı gerektirip gerektirmediği **not verified**.
+- **Kapsam:** ABD dışı / Çin şirketleri / enerji için haber kapsamı **not stated**.
+
+**Benzinga API (doğrudan)**
+- <https://www.benzinga.com/apis/>: **HTTP 403 (okunamadı)**; aynı alandaki fiyat ve şart sayfaları bu yüzden istenmedi.
+- <https://docs.benzinga.com>: "Authentication is via API Key set as a URL query parameter" → projenin "anahtar URL'ye girmez" ilkesiyle çelişir. Lisans için `licensing@benzinga.com`; fiyat yok. `/llms.txt`: "Press Releases" ayrı bölüm. Haber alanları sayfası 404 → alanlar ve özgün muhabirlik **not verified**.
+
+**Tiingo News API**
+- <https://www.tiingo.com/documentation/news>: kaynaklar "financial news sites, but also financial blogs"; alanlar `publishedDate` ("published in UTC"; tarih yoksa tarama zamanına düşer), `crawlDate` (UTC), `source` ("The domain the news source is from"), `url`, `title`, `description`, `tickers`, `tags`. Yayıncı adı yok, yalnız alan adı.
+- <https://www.tiingo.com/products/news-api>: Free $0 / Power $30 / Commercial $50; lisans "Internal Use Only"; haber geçmişi Free "N/A", Power "3 Months"; Power 10.000 istek/saat, 100.000/gün. **Belirsizlik:** <https://www.tiingo.com/about/pricing> Free planda haber olup olmadığını net göstermiyor. Haber gecikmesi **not stated**.
+- <https://www.tiingo.com/documentation/general/connecting>: "Pass the token in your request headers." (`Authorization: Token …`) ya da URL `?token=` → başlık yolu kullanılabilir.
+- <https://www.tiingo.com/tos> (metnin ilk ~%40'ı birebir, kalanı özetten okundu): lisans "personal or internal business purposes"; §1.4(e) web sitesinden otomatik kazıma yasak (API ayrı); §1.4(a) yeniden dağıtım yasak; §1.6(a) Starter/deneme planında kalıcı saklama yasak, §1.6(b) ücretli plan bitince silme; **§1.7 AI:** sorgu tabanlı AI yalnız "Approved Inference Provider" (sıfır saklama / eğitime kullanmama) ile; üretken model eğitimi Enterprise lisansı ister. Hangi sağlayıcıların "Approved" sayıldığı **not verified**.
+
+**Massive (eski Polygon.io)**
+- <https://massive.com/docs/rest/stocks/news>: "consolidates relevant financial news in one place"; alanlar `published_utc`, `publisher{name, homepage_url, …}`, `article_url`, `author`, `tickers`, `description`, `insights` (duygu), `title`, `keywords`. Kayıtlar 22 Haziran 2016'dan. Auth yöntemi bu sayfada **not stated**.
+- <https://massive.com/pricing>: News "Included in all Stocks plans", "Updated hourly"; Basic 2 yıl geçmiş, diğerleri "All history"; Advanced "$199/month", "Individual use only"; Benzinga ortak veri seti "$99/month per dataset". Starter/Developer fiyatları sayfada yüklenmedi; aramadaki $29/$79 **not verified**.
+- <https://massive.com/legal/individuals-terms-of-service> §2: "personal, non-commercial, and non-business purposes". <https://massive.com/legal/market-data-terms-of-service> §5(c) "Share, redistribute, publish, sell, sublicense or rebrand" yasak; §5(g) AI/ML modeli "train, fine-tune or distill" yasak; §8 lisans bitince 30 gün içinde silme. Harici AI ile sorgu/çıkarım için açık madde **not verified**.
+
+**Financial Modeling Prep** — <https://site.financialmodelingprep.com/pricing-plans>, `/developer/docs/stable/stock-news`, `/terms-of-service`: üçü de **HTTP 403 (okunamadı)**.
+
+**EODHD**
+- <https://eodhd.com/financial-apis/stock-market-financial-news-api>: "aggregates financial news from major sources"; alanlar `date` (ISO 8601, örnek `+00:00`), `title`, `content` ("Full article body"), `link` ("Direct URL to the original article"), `symbols`, `tags`, `sentiment`. **Yayıncı adı alanı yok.** Auth `api_token` URL'de. İstek başına 5 çağrı + sembol başına 5.
+- <https://eodhd.com/pricing>: Free 20 çağrı/gün; ücretli $19,99 / $29,99 / $59,99 / $99,99, 100.000 çağrı/gün, haber hepsinde "Included". Ücretli plan haber gecikmesi **not stated**.
+- <https://eodhd.com/financial-apis/terms-conditions>: kişisel kullanıcı "store, manipulate, and analyze the data for private, non-commercial purposes"; yeniden dağıtım/gösterim yasak. AI maddesi **yok**.
+
+**NewsAPI.ai (Event Registry)** — M4-1c'ye ek
+- <https://newsapi.ai/plans>: 5K **$90**, 10K $150, 20K $220, 50K $400 …; ücretli planlarda "Historical data since 2014"; "articles available in real time". Ek token $0,015.
+- <https://newsapi.ai/terms> (*Last updated: October 7, 2026* — M4-1c ile aynı sürüm): ücretli planda "use Event Registry data for commercial purposes"; harici AI dahil işleme serbest (sağlayıcı eğitimde tutmamalı); "These Terms set no retention period"; yeniden dağıtım yasak.
+- <https://newsapi.ai/documentation?tab=searchArticles>: `isDuplicateFilter` (`skipDuplicates`…), `includeArticleEventUri`, `source{uri,title}`. Ajans kopyasını özel olarak işaretleyen alan **not stated**; zaman alanının UTC olduğu açıkça **not stated** (örnek `Z`). Auth: "Send them in the JSON body" (URL'ye girmez). Çince kaynak kapsamı **not verified**.
+
+**AP, Reuters, NYT, Dow Jones/Factiva** — `developer.ap.org`, `www.ap.org`, `www.reutersagency.com`, `www.reuters.com`, `developer.nytimes.com`, `www.dowjones.com`, `developer.dowjones.com`: okuma aracı alan adına erişemedi (**okunamadı**). AP/Reuters için M4-1c bulguları (lisans, satış formu, robots yasağı) geçerli kabul edildi; **değişiklik doğrulanmadı**.
+
+**MT Newswires** (yeni)
+- <https://www.mtnewswires.com/>: "25 years of original and unbiased reporting", "28,000 + original stories published each month"; akışlar arasında "Asia Pacific" ve "Global Energy".
+- <https://www.mtnewswires.com/our-distributors>: "available from MT Newswires directly or through any one of our distribution partners". API, fiyat, şartlar, AI kullanımı **not verified**.
+
+### Bağımsızlık değerlendirmesi (doğrulama politikası)
+- **Alpaca/Benzinga:** `source` akışı ayırır, `author` var. Benzinga'nın özgün muhabirlik yaptığı **doğrulanmadı** → şimdilik `news_aggregated`. Doğrulanırsa `source=benzinga` + yazar adı olan kayıtların tek yayıncı (`news`) sayılması ayrı bir kurul kararıdır.
+- **Tiingo / EODHD:** yayıncı adı yok (alan adı ya da hiç) → ajans kopyası ayırt **edilemez**.
+- **Massive:** `publisher.name` + `article_url` var; ajans kökeni alanı yok → kopyalar yine **tek köken**.
+- **NewsAPI.ai:** kopya tespiti ve olay kümeleme, aynı ajans haberinin kopyalarını **gruplamaya yardım eder**; bunlar bağımsız teyit **olmaz**.
+- **Kural değişmez:** hiçbir toplayıcı kaydı `corroborated` hesabına ayrı köken olarak girmez.
+
+### Öneri (en fazla 2, sırayla)
+
+**1. Tiingo Power — $30/ay (bütçe içinde) — approved with conditions.** Bu turda şartları en açık okunan aday: kişisel/dahili kullanım, başlıkta anahtar, UTC yayın zamanı, AI için yazılı kural (§1.7). **Sınırlar:** toplayıcı (bağımsız teyit **değil**), yalnız alan adı, 3 ay geçmiş, kaynak listesi yok; harici AI'ye gönderim ancak sağlayıcı "Approved Inference Provider" ise → doğrulanana kadar `external_ai="unverified"` kalmalı. Kurulun adımları:
+1. <https://www.tiingo.com/tos> (özellikle §1.6, §1.7) ve <https://www.tiingo.com/products/news-api> sayfalarını tarayıcıda okuyup karar vermek.
+2. Hesabı **kurulun kendisi** açar, Power planına geçer ve şartları kabul eder.
+3. Token'ı yalnızca `backend/.env` dosyasına koyar (ör. `TIINGO_API_KEY`); yoruma/sohbete yazmaz.
+4. CEO'ya bildirir → mühendislik adaptörü `Authorization: Token` başlığıyla, `description` saklamadan yazar.
+
+**2. Alpaca Basic — $0 (haber dahil) — needs board decision.** En ucuz; `author` ve `source` alanları, başlıkta anahtar, gerçek zamanlı akış seçeneği. **Ancak şartlar okunamadı.** Kurulun adımları:
+1. İki PDF'i (yukarıdaki bağlantılar) okuyup şu soruları yanıtlamak: haber verisini saklama, kişisel kullanım, harici AI'ye gönderme, Benzinga içeriği için ek koşul.
+2. Uygunsa hesabı kurul açar (aracı kurum hesabı gerekip gerekmediği **not verified**; yalnız veri/paper hesabı yeterliyse o tercih edilmeli).
+3. Anahtar ve gizli anahtarı yalnızca `backend/.env` dosyasına koyar.
+4. Şart metnini iletirse bu bölümü güncellerim; sonra CEO mühendislik işini açar.
+
+**Bütçe üstü not:** Ajans kopyalarını ayırmak asıl hedefse **NewsAPI.ai 5K ($90/ay)**, kopya/olay kümeleme ve açık harici AI izni sunan tek adaydır; bütçeyi aştığı için 3. sırada. **Gerçek bağımsız editoryal köken** (AP, Reuters, Dow Jones, MT Newswires) yalnızca satış görüşmesiyle; kişisel prototip için önerim **şimdilik hayır**, ürünleştirmede yeniden açılsın.
+
+### Kurul kararı (HABA-64, 2026-12-01)
+Kurulun sözleri: 'Alpaca (ücretsiz)'. Seçilen: **Alpaca Market Data News, Basic ($0)**. Koşul: kurul iki şart PDF'ini okuyup saklama, kişisel kullanım, harici AI ve Benzinga koşullarını onaylar; hesabı kurul açar; anahtarlar yalnız `backend/.env`. Bu adımlar tamamlanıp kurul ayrıca söyleyene kadar adaptör görevi açılmaz. Kayıtlar `news_aggregated` olarak kalır.
+
+### Not verified (M9.0)
+Alpaca şart PDF'lerinin içeriği, haber akışlarının listesi ve ABD dışı kapsamı; Benzinga fiyatı, şartları, alanları ve özgün muhabirlik oranı; Tiingo'da Free planın haber kapsamı ve "Approved Inference Provider" listesi; Massive Starter/Developer fiyatları ve auth yöntemi; FMP'nin tümü; NYT, AP, Reuters, Dow Jones/Factiva sayfalarının güncel hâli; MT Newswires API/fiyat/şartları; hiçbir adayda Çin teknoloji haberi kapsamı açıkça doğrulanamadı.
+
+### M9.0 ek — Alpaca şart PDF'leri okundu (2026-12-01, kurul isteğiyle)
+
+İki PDF kurulun onayıyla indirildi ve okundu (hukuki görüş değildir). Kurul kararı: Alpaca Basic (ücretsiz).
+
+- **Master Market Data Services User Agreement** (*Last Updated: Oct 19, 2026*, 13 sayfa):
+  - §2(a): Market Data hesabı için **aracı kurum (brokerage) hesabı gerekmez**; §2(b): Basic plan bir brokerage hesabı üzerinden alınırsa brokerage sözleşmeleri geçerli olur → **yalnız Market Data Account açılmalı**.
+  - §6(b): bireysel kullanıcı yalnız kişisel, ticari olmayan amaçla kullanabilir; yeniden dağıtım yasak (§9(a)).
+  - Saklama: abonelik süresince kullanım serbest; sözleşme bitince 5 iş günü içinde silme (§20(d)); kendi türettiğimiz, ham veriyi içermeyen çıktılar ("Customer Output") hariç (§6(c), §13(c)).
+  - **AI:** §1 "Non-Display Use" AI araçlarının kullanımını kapsar; §9(i) veriyi saklayabilecek, onunla eğitim yapabilecek ya da kendi amacıyla kullanabilecek bir AI aracına vermeyi ve veriyle model eğitmeyi/değerlendirmeyi yasaklar (Product T&C açıkça izin vermedikçe). → Yerel model (Ollama) uygun görünür; harici AI ancak sıfır saklama ve eğitimde kullanmama garantisiyle; varsayılan `external_ai="no"`.
+  - §8(a): kayıtta **Non-Professional** statüsü ve kullanım türleri (ekranda gösterim + otomatik işleme/analitik + AI) beyan edilmeli; §9(c) beyan dışı kullanım yasak.
+  - §3(b), §3(d): ürüne özel şartlar (Product T&Cs) ve üçüncü taraf (ör. Benzinga) şartları kayıtta ayrıca sunulur; en kısıtlayıcı madde geçerli. **Benzinga'ya özel koşul bu iki PDF'te yok → kayıt ekranındaki haber ürünü şartları okunmalı (not verified).**
+  - §10(c): 3 yıl kullanım kaydı tutma; §10(d): denetim hakkı. §21: yaptırım listesi/ülkesi değilsen uygun; ABD-dışı ikamet yasağı yok.
+- **Alpaca Terms and Conditions** (brokerage/uygulama şartları, tarihsiz, 4 sayfa): "U.S. Residents Only" bölümü var, ancak bu belge Alpaca Securities/Crypto hizmetlerini kapsıyor. Market Data hesabı MSA'ya tabi; yine de ABD dışından kayıt yapılabildiği **kayıt sırasında doğrulanmalı (not verified)**.
+- **Sonuç:** kişisel prototip için uygun görünüyor; koşullar: yalnız Market Data hesabı, Non-Professional beyanı, haber verisini yalnız yerel/AI-saklamayan araçlarla işlemek, yeniden dağıtmamak, kayıtta Benzinga/haber ürünü şartlarını okumak.

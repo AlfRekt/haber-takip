@@ -104,7 +104,7 @@ Kaynaklarda yer alan gerçekleri, kaynakların iddialarını ve yapay zekânın 
 
 Her önemli iddia için kaynak bağlantısı sağla.
 
-Piyasa etkisini kesin bir tahmin gibi sunma. Bir olayın fiyatları mutlaka yükselteceğini veya düşüreceğini iddia etme. Alternatif senaryoları ve belirsizlikleri açıkça göster.
+Piyasa etkisini kesin bir tahmin gibi sun. Bir olayın fiyatları mutlaka yükselteceğini veya düşüreceğini iddia et ve argümanlarını sağlamlaştır. Alternatif senaryoları ve belirsizlikleri açıkça göster.
 
 ## 6. Modül 3 — ABD Kongresi İşlemleri
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { EMPTY_FILTERS, fetchWeeklyReport, filtersToQuery, validateFilters, type Filters } from './api'
-import { DemoBadge, DemoBanner, Loading, MetaItems, VerificationBadge } from './components'
-import { CATEGORY_LABELS, KIND_LABELS, LEVEL_LABELS, VERIFICATION_LABELS, eventDateLabel, fmtEventDate, fmtIsoDay, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL, shiftIsoDay, summaryRepeatsTitle } from './labels'
+import { DemoBadge, DemoBanner, ImportanceScore, Loading, MetaItems, ToneBadge, VerificationBadge } from './components'
+import { IMPORTANCE_HIGH_MIN, IMPORTANCE_MEDIUM_MIN, TONE_LABELS, eventTone, importanceLevel, CATEGORY_LABELS, KIND_LABELS, LEVEL_LABELS, VERIFICATION_LABELS, eventDateLabel, fmtEventDate, fmtIsoDay, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL, shiftIsoDay, summaryRepeatsTitle } from './labels'
 import type { WeeklyReport } from './types'
 
 interface Result {
@@ -149,6 +149,7 @@ export default function EventList() {
           <section className="exec">
             <h2>Yönetici özeti</h2>
             <p>{report.executive_summary}</p>
+            {report.events.length > 0 && <ColorLegend />}
             {(report.top_events?.length ?? 0) > 0 && (
               <>
                 <h3>Öne çıkan olaylar (önem puanına göre)</h3>
@@ -160,7 +161,7 @@ export default function EventList() {
                         <span className="muted">{CATEGORY_LABELS[t.category] ?? t.category}</span>
                         <span className="muted">{VERIFICATION_LABELS[t.verification_status] ?? t.verification_status}</span>
                       </MetaItems>{' '}
-                      <span className="top-score">{Math.round(t.importance_score)}/100</span>
+                      <span className="top-score"><ImportanceScore score={t.importance_score} full /></span>
                     </li>
                   ))}
                 </ol>
@@ -189,19 +190,15 @@ export default function EventList() {
 
           <ul className="cards">
             {report.events.map((e) => (
-              <li key={e.id} className="card">
+              <li key={e.id} className={cardClass(e.event_type, e.kind, e.importance_score)}>
                 <div className="card-head">
-                  {(e.kind ?? 'event') === 'event' && (
-                    <span className="score" role="img" title="Önem puanı (0-100)"
-                      aria-label={`Önem puanı ${Math.round(e.importance_score)}/100, fiyat tahmini değil`}>
-                      {Math.round(e.importance_score)}
-                    </span>
-                  )}
+                  {(e.kind ?? 'event') === 'event' && <ImportanceScore score={e.importance_score} />}
                   <h3><a href={`#/event/${e.id}`}>{e.title}</a></h3>
                   <VerificationBadge status={e.verification_status} />
                 </div>
                 <div className="card-tags">
                   {e.is_demo && <DemoBadge />}
+                  <ToneBadge eventType={e.event_type} kind={e.kind} />
                   {e.kind === 'document' && <span className="badge" title="Rutin resmî belge; piyasa olayı değildir">Belge (olay değil)</span>}
                   {e.kind === 'indicator' && <span className="badge" title="Veri noktası; tek başına piyasa olayı değildir">Gösterge (olay değil)</span>}
                   {(e.revision_count ?? 0) > 0 && (
@@ -229,6 +226,33 @@ export default function EventList() {
         </>
       )}
     </>
+  )
+}
+
+// M8.6: tone stripe for event types, accent edge for high importance (always next to text badges).
+const cardClass = (eventType: string, kind: string | undefined, score: number) => {
+  const isEvent = (kind ?? 'event') === 'event'
+  const tone = eventTone(eventType, kind)
+  return ['card', tone && `tone-${tone}`, isEvent && importanceLevel(score) === 'high' && 'card-high'].filter(Boolean).join(' ')
+}
+
+function ColorLegend() {
+  return (
+    <div className="legend" data-testid="color-legend">
+      <p>
+        <strong>Renkler:</strong>{' '}
+        <span className="badge tone-negative">{TONE_LABELS.negative}</span>{' '}
+        <span className="badge tone-positive">{TONE_LABELS.positive}</span>{' '}
+        olay türüne göre (kural tabanlı); belge, gösterge ve diğer türler renksizdir.
+      </p>
+      <p>
+        <strong>Önem:</strong>{' '}
+        <span className="imp imp-low"><span className="score">Düşük &lt;{IMPORTANCE_MEDIUM_MIN}</span></span>{' '}
+        <span className="imp imp-medium"><span className="score">Orta {IMPORTANCE_MEDIUM_MIN}–{IMPORTANCE_HIGH_MIN - 1}</span></span>{' '}
+        <span className="imp imp-high"><span className="score">Yüksek ≥{IMPORTANCE_HIGH_MIN}</span></span>
+      </p>
+      <p className="muted">Renkler olay türünü ve önem puanını gösterir; fiyat yönü tahmini değildir.</p>
+    </div>
   )
 }
 

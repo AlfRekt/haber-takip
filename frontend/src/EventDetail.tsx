@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchEvent } from './api'
-import { DemoBadge, DemoBanner, Loading, MetaItems, VerificationBadge } from './components'
+import { DemoBadge, DemoBanner, ImportanceScore, Loading, MetaItems, ToneBadge, VerificationBadge } from './components'
 import { CATEGORY_LABELS, SOURCE_TYPE_HINTS, SOURCE_TYPE_LABELS,eventDateLabel, fmtDate, fmtEventDate, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL, summaryRepeatsTitle } from './labels'
 import AnalysisPanel from './AnalysisPanel'
 import EventCongressPanel from './EventCongressPanel'
@@ -40,6 +40,7 @@ export default function EventDetail({ id }: { id: number }) {
       <div className="meta">
         <span className="badge">{CATEGORY_LABELS[event.category] ?? event.category}</span>
         <VerificationBadge status={event.verification_status} />
+        <ToneBadge eventType={event.event_type} kind={event.kind} />
         {(event.kind ?? 'event') === 'event' && event.topic_label && <span className="badge" data-testid="topic-badge">{event.topic_label}</span>}
         {event.kind === 'document' && <span className="badge">Belge (olay değil)</span>}
         {event.kind === 'indicator' && <span className="badge">Gösterge (olay değil)</span>}
@@ -76,7 +77,7 @@ export default function EventDetail({ id }: { id: number }) {
         </>
       )}
 
-      {(event.kind ?? 'event') === 'event' && <h3>Önem puanı: {Math.round(event.importance_score)}/100</h3>}
+      {(event.kind ?? 'event') === 'event' && <h3>Önem puanı: <ImportanceScore score={event.importance_score} full plain /></h3>}
       {(event.kind ?? 'event') === 'event' && (
       <table>
         <thead>

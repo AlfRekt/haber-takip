@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EMPTY_FILTERS, filtersToQuery } from './api'
 import App from './App'
@@ -147,8 +147,9 @@ describe('M8.3: haftalık rapor düzeni', () => {
   it('kart başlığında puanın erişilebilir adı tahmin olmadığını söyler; doğrulama rozeti başlık satırında', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(ok(report())))
     render(<App />)
-    expect(await screen.findByRole('img', { name: 'Önem puanı 80/100, fiyat tahmini değil' })).toHaveTextContent('80')
-    const head = document.querySelector('.card .card-head')!
+    await screen.findByTestId('top-events')
+    const head = document.querySelector<HTMLElement>('.card .card-head')!
+    expect(within(head).getByRole('img', { name: 'Önem puanı 80/100 (Yüksek), fiyat tahmini değil' })).toHaveTextContent('80')
     expect(head.querySelector('.v-corroborated')).not.toBeNull()
     expect(document.querySelector('.card .card-tags .v-corroborated')).toBeNull()
     const meta = document.querySelector('.card dl.meta-list')!
