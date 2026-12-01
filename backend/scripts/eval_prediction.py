@@ -13,6 +13,7 @@ Kullanım (backend/ içinden):
   python scripts/eval_prediction.py --events 214,8,183 --out ../docs/eval/m102/<ad>.json --md ../docs/eval/m102/<ad>.md --label "<ad>"
 """
 import argparse
+import dataclasses
 import json
 import sys
 import time
@@ -33,10 +34,13 @@ def tone_of(event_type: str | None) -> str | None:
     return "down" if event_type in NEGATIVE_TYPES else "up" if event_type in POSITIVE_TYPES else None
 
 
-def run_one(db, provider, event_id: int) -> dict:
+def run_one(db, provider, event_id: int, no_excerpt: bool = False) -> dict:
     e = service._load_event(db, event_id)
     data, *_ = service.prepare(e, provider.external)
-    rec = {"event_id": event_id, "title": data.title, "event_type": data.event_type, "companies": sorted(data.companies)}
+    if no_excerpt:  # M10.3 A/B: aynı istem, yayıncı özeti çıkarılmış girdi
+        data = dataclasses.replace(data, sources=tuple(s.model_copy(update={"excerpt": None}) for s in data.sources))
+    rec = {"event_id": event_id, "title": data.title, "event_type": data.event_type, "companies": sorted(data.companies),
+           "excerpts": [s.excerpt for s in data.sources if s.excerpt]}
     t0 = time.monotonic()
     try:
         draft = provider.analyze(data)
@@ -87,6 +91,8 @@ def to_md(label: str, prompt_version: str, rows: list[dict], summ: dict) -> str:
     for r in rows:
         out.append(f"## #{r['event_id']} — {r['title']}")
         out.append(f"tür `{r.get('event_type') or '—'}`, şirketler {', '.join(r.get('companies', [])) or '—'}, {r.get('seconds')} sn")
+        for ex in r.get("excerpts", []):
+            out.append(f"> Özet (modele verildi): {ex}")
         if "error" in r:
             out += [f"- HATA: {r['error']}", ""]
             continue
@@ -108,13 +114,14 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--md")
     ap.add_argument("--label", default="run")
+    ap.add_argument("--no-excerpt", action="store_true", help="M10.3 A/B: yayıncı özetini girdiden çıkar")
     a = ap.parse_args()
     provider = make_ollama()
     db = SessionLocal()
     rows = []
     try:
         for eid in [int(x) for x in a.events.split(",") if x.strip()]:
-            rows.append(run_one(db, provider, eid))
+            rows.append(run_one(db, provider, eid, a.no_excerpt))
             print(f"#{eid} done", flush=True)
     finally:
         db.rollback()

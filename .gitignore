@@ -13,3 +13,6 @@ graphify-out/
 
 # Hallmark design-skill local state
 .hallmark/
+
+# M10.3: Alpaca verisi (başlık/özet) içeren ölçüm çıktıları git'e girmez (Alpaca MSA §20(d): sözleşme bitince 5 iş günü içinde silinmeli)
+docs/eval/**/alpaca_*

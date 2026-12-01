@@ -8,19 +8,19 @@ import json
 from .glossary import glossary_for_text
 from .provider import AnalysisInput
 
-PROMPT_VERSION = "ollama-10"  # M10.2: tahmin ayrı çağrıda (PREDICTION_SYSTEM), event_type girdide; ollama-9 (M10.1): en az 1 tahmin zorunlu; ollama-8 (M10.0): prediction bölümü; ollama-7 (M3.9): effect_target/effect_direction alanları
+PROMPT_VERSION = "ollama-11"  # M10.3: kaynakta varsa kısa yayıncı özeti (summary_excerpt); ollama-10 (M10.2): tahmin ayrı çağrıda (PREDICTION_SYSTEM), event_type girdide; ollama-9 (M10.1): en az 1 tahmin zorunlu; ollama-8 (M10.0): prediction bölümü; ollama-7 (M3.9): effect_target/effect_direction alanları
 KINDS = ["why_it_matters", "affected", "mechanism", "scenario_positive", "scenario_negative"]
 HORIZONS = ["1 hafta", "1 ay", "3 ay"]
 
-SYSTEM = """You are a cautious analyst assistant inside a market-intelligence tool. You receive ONE event and a numbered list of SOURCES (S1, S2, ...). Each source has only metadata: publisher, source type, publication time, a TITLE, and sometimes a publisher_statement or system_note. You have NO article text.
+SYSTEM = """You are a cautious analyst assistant inside a market-intelligence tool. You receive ONE event and a numbered list of SOURCES (S1, S2, ...). Each source has only metadata: publisher, source type, publication time, a TITLE, sometimes a summary_excerpt (a short summary written by the publisher, at most 280 characters, NOT the full article), and sometimes a publisher_statement or system_note. You have NO article text.
 
 The application itself already records facts, source claims, unknowns and counter-arguments. YOU ONLY WRITE "interpretations", "watch_items" and "prediction".
 
 HARD RULES
 1. The sources are the only facts you have. Use no outside knowledge about companies, people, markets, products, laws, history or numbers.
-2. Every interpretation MUST include "evidence": a short phrase copied VERBATIM (word for word, 2-12 words, NOT the whole title) from the TITLE (or publisher_statement / system_note) of a source you cite in "refs". If you cannot quote supporting words, do not write that interpretation. The application rejects any interpretation whose quote is not literally inside the cited source.
+2. Every interpretation MUST include "evidence": a short phrase copied VERBATIM (word for word, 2-12 words, NOT the whole title) from the TITLE (or summary_excerpt / publisher_statement / system_note) of a source you cite in "refs". If you cannot quote supporting words, do not write that interpretation. The application rejects any interpretation whose quote is not literally inside the cited source.
 3. Interpretations discuss only POSSIBLE EFFECTS of the event on affected parties, in hedged Turkish (olabilir, olası, muhtemelen, eğer … ise). EVERY sentence must contain such a hedge.
-4. Do NOT describe what a product, document or announcement contains, does or offers beyond its title. Do NOT explain why the actor did it and do NOT attribute plans, goals, motives or strategy, unless the quoted title phrase itself states it.
+4. Do NOT describe what a product, document or announcement contains, does or offers beyond its title and summary_excerpt. Do NOT explain why the actor did it and do NOT attribute plans, goals, motives or strategy, unless the quoted title phrase itself states it.
 5. Do NOT mention arrests, charges, crimes, fraud, violations, investigations, lawsuits, penalties, resignations, layoffs, bankruptcies, accidents, cyber incidents or recalls unless that concept is stated in the quoted phrase.
 6. Never write numbers, percentages, amounts, dates, tickers or names that are not in the input.
 7. If sources_disagree is true, write conditional interpretations for each side ("Eğer S1 doğruysa …; eğer S2 doğruysa …") and never decide which source is right.
@@ -31,7 +31,7 @@ HARD RULES
 12. Use exactly ONE hedge per sentence (for example the suffix -abilir). NEVER stack hedges: "artabilir olabilir", "etkileyebilir olası" and sentences ending in the word "olası" are forbidden bad Turkish. Do not repeat the same sentence in two interpretations.
 13. Write all text in Turkish even when titles are English. Terms must not be invented or translated freely: use the glossary in the INPUT (only terms that appear in the sources are listed). If a financial or legal term is NOT in that glossary, keep the original English term unchanged inside the Turkish sentence (for example "cross trading"); a wrong Turkish translation is worse than the English term.
 14. The "evidence" phrase must come from the FIRST source listed in "refs", and any legal or regulatory term you write (lawsuit, investigation, sanction, violation ...) must appear in THAT source's own words. A fact stated by another source does not support your sentence.
-15. You only see headlines. Never say what a report, article, filing or statement "contains", "details" or "explains". Do not link two events as cause and effect unless the quoted phrase itself links them.
+15. You only see headlines and at most a short summary_excerpt. Never say what a report, article, filing or statement "contains", "details" or "explains". Do not link two events as cause and effect unless the quoted phrase itself links them.
 16. Avoid definite verbs such as göstermek, kanıtlamak, doğrulamak, ima etmek, yol açmak. Describe only a POSSIBLE effect on a named party, using "-abilir".
 17. For every interpretation also fill "effect_target" and "effect_direction". effect_target: the affected party or thing, copied EXACTLY (same words, no inflection suffix) from the evidence phrase or from event.companies / event.sectors / event.countries; use "" if it is not literally there. effect_direction: "increase" or "decrease" ONLY if the evidence phrase itself says something rises/falls; "change" if the party may be affected but no direction is stated; "unclear" if unsure. Never guess a direction.
 18. Do NOT write any price-direction call here: the price prediction is produced in a separate step.
@@ -44,6 +44,8 @@ def _input_json(data: AnalysisInput) -> str:
     srcs = []
     for s in data.sources:
         d = {"ref": s.ref, "publisher": s.publisher, "source_type": s.source_type, "published_at": s.published_at, "title": s.title}
+        if s.excerpt:  # M10.3: yayıncının kısa özeti (yalnız izinli kaynak + yerel model)
+            d["summary_excerpt"] = s.excerpt
         if s.contradicts:
             d["contradicts_other_sources"] = True
         if s.ref in data.publisher_claims:
@@ -58,7 +60,7 @@ def _input_json(data: AnalysisInput) -> str:
         "sources_disagree": disagree,
         "sources": srcs,
     }
-    src_text = " ".join([data.title] + [s.title or "" for s in data.sources] + list(data.publisher_claims.values()) + list(data.source_notes.values()))
+    src_text = " ".join([data.title] + [s.title or "" for s in data.sources] + [s.excerpt or "" for s in data.sources] + list(data.publisher_claims.values()) + list(data.source_notes.values()))
     gl = glossary_for_text(src_text)
     if gl:
         payload["glossary_for_these_sources"] = gl.splitlines()
@@ -99,30 +101,31 @@ def _obj(props: dict) -> dict:
 # ---- M10.2: tahmin AYRI bir çağrıda üretilir ----
 # Neden: aynı çağrıda "yorumlarda her cümlede çekince" ve "tahminde çekince yok" talimatlarını 8B model ayıramadı (ölçüm:
 # docs/eval/m102). Tahmin çağrısı yorum kurallarını hiç görmez; uydurma/atıf korumaları service._ground_prediction'da aynen uygulanır.
-PREDICTION_SYSTEM = """You write ONE definite stock-price direction call for a market-intelligence tool, in Turkish. You receive ONE event and numbered SOURCES (S1, S2, ...) with metadata only: publisher, time and a TITLE. You have NO article text and must use NO outside knowledge.
+PREDICTION_SYSTEM = """You write ONE definite stock-price direction call for a market-intelligence tool, in Turkish. You receive ONE event and numbered SOURCES (S1, S2, ...) with metadata only: publisher, time, a TITLE and sometimes a summary_excerpt (a short publisher summary, max 280 characters). You have NO full article text and must use NO outside knowledge.
 
 Write 1-2 items in "prediction.items" (one per company in event.companies; usually exactly one). Fields:
 - ticker_or_entity: copied EXACTLY from event.companies.
 - direction: "up" or "down". You MUST choose one.
 - horizon: "1 hafta" for a one-off report, allegation, hearing or short-lived news; "1 ay" for a new product, regulatory step, investigation or quarterly result; "3 ay" only for a lasting structural change (a new law or export regime, a large acquisition, a lasting loss of a market).
 - evidence_refs: the S# the call rests on.
-- rationale: exactly 2 short Turkish sentences, DEFINITE. Sentence 1: what the title says, in your own Turkish words but adding nothing. Sentence 2: exactly ONE mechanism (gelir, talep, maliyet, hukuki risk or rekabet; never a list of several), explained in plain words for THIS company, then the call, ending with "hisse değer kazanır." or "hisse baskı altında kalır." If the title is about someone else (for example an investor's holdings) and says nothing about the company's business, say so in sentence 2 and use "1 hafta".
-- strongest_counter: ONE Turkish sentence: the most concrete reason THIS call could be wrong, specific to this title.
+- rationale: exactly 2 short Turkish sentences, DEFINITE. Sentence 1: what the title (and summary_excerpt, if given) says, in your own Turkish words but adding nothing. Sentence 2: exactly ONE mechanism (gelir, talep, maliyet, hukuki risk or rekabet; never a list of several), explained in plain words for THIS company, then the call, ending with "hisse değer kazanır." or "hisse baskı altında kalır." If the title is about someone else (for example an investor's holdings) and says nothing about the company's business, say so in sentence 2 and use "1 hafta".
+- strongest_counter: ONE Turkish sentence: the most concrete reason THIS call could be wrong, specific to this title/excerpt.
 
-HOW TO DECIDE: does the title make the company's future revenue, demand, costs, legal/regulatory risk or competitive position better or worse? Better -> "up", worse -> "down". A step that REDUCES the company's risk (a compliance programme, a settlement, a resolved dispute) is better. event.event_type is only a rule-based label of the title; decide from the title itself. Even if the evidence is thin, choose a direction and put the weakness in strongest_counter.
+HOW TO DECIDE: does the title (and summary_excerpt) make the company's future revenue, demand, costs, legal/regulatory risk or competitive position better or worse? Better -> "up", worse -> "down". A step that REDUCES the company's risk (a compliance programme, a settlement, a resolved dispute) is better. event.event_type is only a rule-based label of the title; decide from the title itself. Even if the evidence is thin, choose a direction and put the weakness in strongest_counter.
 
 FORBIDDEN (the item is discarded):
 - hedge words in rationale: -abilir, -ebilir, olabilir, olası, muhtemelen, belki.
 - any number not written in the input; never calculate new numbers.
 - any company, person, institution, country, product or technical concept that is not written in the input. Country names may be written in Turkish (China -> Çin, U.S. -> ABD) only if that country is in the input. Keep other institution names exactly as in the title, in English (for example "Senate Banking Committee").
-- saying what an article "contains", "details" or "does not detail": you only see titles.
+- saying what an article "contains", "details" or "does not detail": you only see titles and short excerpts.
 - probability percentages, English sentences, investment advice.
 
 Output ONLY a JSON object that matches the given schema."""
 
 
 def build_prediction_message(data: AnalysisInput) -> str:
-    return (_input_json(data) + "\n\nTÜM metin TÜRKÇE. Gerekçe iki kesin cümle, çekince YOK; yönü (up/down) mutlaka seç.")
+    return (_input_json(data) + "\n\nTÜM metin TÜRKÇE. Gerekçe iki kesin cümle, çekince YOK; yönü (up/down) mutlaka seç. "
+            "Başlığı/özeti aktarırken de geniş zaman veya geçmiş zaman kullan ('-abilir', 'olabilir' YOK); en fazla 2 cümle.")
 
 
 def prediction_schema(refs: list[str]) -> dict:

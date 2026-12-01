@@ -27,6 +27,8 @@ class SourcePermission:
     verified_on: str | None = None  # "verified" için zorunlu: ISO tarih
     scope: str = "yalnızca başlık+URL+yayıncı+tür+tarih (gövde/özet yok)"
     local_ok: bool = True  # yerel işleme (veri makineden çıkmaz)
+    # M10.3: ham kayıttaki kısa yayıncı özeti alanı; YALNIZ yerel modele verilir (harici sağlayıcıya asla). None = özet verilmez.
+    local_excerpt_key: str | None = None
 
 
 # DİKKAT: şu an HİÇBİR kaynak harici AI için "verified" değildir. "verified" yapmak için: şartları okuyun, kanıt URL'sini ve
@@ -55,8 +57,18 @@ PERMISSIONS: dict[str, SourcePermission] = {p.provider: p for p in [
         "Alpaca MSA §9(i): veriyi saklayabilen, eğitimde veya kendi amacıyla kullanabilen bir AI aracına vermek yasak; harici AI "
         "sağlayıcısına gönderim YASAK. Yerel model (veri makineden çıkmaz) ve kişisel, ticari olmayan kullanım serbest (§6(b)).",
         evidence_url="https://files.alpaca.markets/disclosures/library/Alpaca+-+Market+Data+-+Master+Services+Agreement.pdf",
-        verified_on="2026-12-01"),
+        verified_on="2026-12-01",
+        scope="başlık+URL+yayıncı+tür+tarih; YEREL modele ayrıca ≤280 karakterlik yayıncı özeti (tam metin yok)",
+        local_excerpt_key="summary_excerpt"),
 ]}
+
+
+def local_excerpt_key(provider: str | None, external: bool) -> str | None:
+    """M10.3: bu kaynağın kısa özeti modele verilebilir mi? Yalnız yerel sağlayıcı + kayıtta açıkça tanımlı alan."""
+    if external or provider is None:
+        return None
+    perm = PERMISSIONS.get(provider)
+    return perm.local_excerpt_key if perm and perm.local_ok else None
 
 
 def validate_registry() -> list[str]:

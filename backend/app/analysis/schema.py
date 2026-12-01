@@ -33,6 +33,8 @@ class SourceRef(BaseModel):
     title: str | None = None
     published_at: str | None = None  # ISO; yayın zamanı yoksa None (uydurulmaz)
     contradicts: bool = False  # bu kaynak diğer kaynaklarla ÇELİŞİYOR (M3.7: modele ve arayüze açıkça verilir)
+    # M10.3: yayıncının kısa özeti (≤280 karakter; yalnız izinli sağlayıcı + YEREL model, ör. Alpaca `summary`). Haber gövdesi DEĞİLDİR.
+    excerpt: str | None = None
 
 
 class _Cited(BaseModel):
@@ -163,6 +165,7 @@ class AnalysisMeta(BaseModel):
     excluded_sources: list[str] = []  # veri politikası nedeniyle AI girdisine alınmayan kaynaklar (neden ile)
     # M3.8: haber/duyuru GÖVDESİ bu sistemde saklanmıyor ve sağlayıcıya gönderilmiyor; analiz yalnızca başlık + üst veriye dayanır.
     body_available: bool = False
+    excerpt_available: bool = False  # M10.3: en az bir kaynağın kısa yayıncı özeti modele verildi (gövde yine yok)
 
 
 class ProviderInfo(BaseModel):

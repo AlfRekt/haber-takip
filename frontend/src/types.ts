@@ -175,6 +175,7 @@ export interface AnalysisSourceRef {
   title: string | null
   published_at: string | null
   contradicts?: boolean // bu kaynak diğer kaynaklarla çelişiyor
+  excerpt?: string | null // M10.3: yayıncının kısa özeti (≤280 karakter), yalnız yerel modele verildi
 }
 
 export interface AnalysisMeta {
@@ -197,6 +198,7 @@ export interface AnalysisMeta {
   excluded_sources: string[]
   duration_seconds?: number | null // sağlayıcı çağrısının süresi
   body_available?: boolean // M3.8: haber gövdesi yok; analiz yalnızca başlık + üst veriye dayanır
+  excerpt_available?: boolean // M10.3: en az bir kaynağın kısa yayıncı özeti modele verildi
 }
 
 export type InterpretationKind = 'why_it_matters' | 'affected' | 'mechanism' | 'scenario_positive' | 'scenario_negative'

@@ -13,11 +13,11 @@ import time
 from datetime import UTC, datetime
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from ..ingestion.classify import TOPIC_LABELS, topic_for
 from ..config import settings
-from ..models import Event, EventAnalysisRow
+from ..models import Event, EventAnalysisRow, RawRecord
 from ..verification import verify
 from .errors import (InvalidProviderOutput, ProviderAuthFailed, ProviderError, ProviderModelNotFound, ProviderQuotaExceeded,
                      ProviderUnavailable, redact)
@@ -26,7 +26,7 @@ from .glossary import bad_term, english_leak
 from .guards import TOKEN_RE, Corpus, unhedged_sentences, ungrounded_numbers, ungrounded_terms
 from .strict import (content_claim_problem, evidence_ref, inference_problem, intent_cause_problem, process_effect_problem,
                      unqualified_sentences)
-from .permissions import exclusion_reason
+from .permissions import exclusion_reason, local_excerpt_key
 from .provider import AnalysisInput, AnalysisProvider
 from .compose import compose_effect
 from .schema import (NO_PREDICTION, SCHEMA_VERSION, AnalysisContent, AnalysisMeta, Counterargument, EventAnalysis, Fact,
@@ -59,8 +59,10 @@ def prepare(event: Event, external: bool = False) -> tuple[AnalysisInput, list, 
             excluded.append(f"{s.publisher} ({s.provider}): {why}")
     # Kimlikten bağımsız kararlı sıra: yayın zamanı, sonra URL
     eligible.sort(key=lambda s: (s.published_at, s.url))
+    excerpts = _excerpts(event, eligible, external)
     refs = [SourceRef(ref=f"S{i}", source_id=s.id, url=s.url, publisher=s.publisher, source_type=s.source_type, title=s.title,
-                      published_at=None if s.published_at_estimated else _iso(s.published_at), contradicts=bool(s.contradicts))
+                      published_at=None if s.published_at_estimated else _iso(s.published_at), contradicts=bool(s.contradicts),
+                      excerpt=excerpts.get(s.id))
             for i, s in enumerate(eligible, 1)]
     if not eligible:
         level, reason = "insufficient", "AI girdisine alınabilecek kaynak yok"
@@ -79,6 +81,28 @@ def prepare(event: Event, external: bool = False) -> tuple[AnalysisInput, list, 
     return data, eligible, excluded, reason
 
 
+EXCERPT_MAX = 280
+_WS = re.compile(r"\s+")
+
+
+def _excerpts(event: Event, eligible: list, external: bool) -> dict[int, str]:
+    """M10.3: izin kaydında `local_excerpt_key` tanımlı kaynakların ham kaydındaki kısa yayıncı özeti (source_id -> metin).
+    Yalnız YEREL sağlayıcı için; harici sağlayıcıya özet hiç okunmaz. Özet yoksa/okunamazsa kaynak yalnız başlıkla kalır."""
+    keys = {s.id: k for s in eligible if s.external_id and (k := local_excerpt_key(s.provider, external))}
+    db = object_session(event)
+    if not keys or db is None:
+        return {}
+    by_src = {(s.provider, s.external_id): s.id for s in eligible if s.id in keys}
+    out = {}
+    for raw in db.scalars(select(RawRecord).where(RawRecord.provider.in_({p for p, _ in by_src}),
+                                                   RawRecord.provider_id.in_({x for _, x in by_src}))):
+        sid = by_src.get((raw.provider, raw.provider_id))
+        val = (raw.payload or {}).get(keys.get(sid, "")) if sid else None
+        if isinstance(val, str) and (text := _WS.sub(" ", val).strip()[:EXCERPT_MAX]):
+            out[sid] = text
+    return out
+
+
 def input_hash(data: AnalysisInput, provider: AnalysisProvider) -> str:
     """Kaynak DB kimliklerinden (event_id, source_id) bağımsız: modele/korumalara görünen TÜM içerik alanları + sürümler.
     Not ve yayıncı iddiası kaynak takma adıyla (S1…) birlikte hesaplanır: aynı not başka kaynağa taşınırsa hash değişir."""
@@ -89,6 +113,8 @@ def input_hash(data: AnalysisInput, provider: AnalysisProvider) -> str:
         "notes": sorted(data.source_notes.items()), "pub_claims": sorted(data.publisher_claims.items()),
         "v": [SCHEMA_VERSION, provider.name, provider.model, provider.prompt_version],
     }
+    if any(s.excerpt for s in data.sources):  # M10.3: özet modele gider → anahtara girer (özetsiz kayıtların anahtarı DEĞİŞMEZ)
+        blob["excerpts"] = [[s.ref, s.excerpt] for s in data.sources if s.excerpt]
     if settings.analysis_compose_enabled:  # M3.9: composer açıkken çıktı farklıdır → önbellek anahtarı ayrılır (kapalıyken anahtar DEĞİŞMEZ)
         blob["compose"] = True
     return hashlib.sha256(json.dumps(blob, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
@@ -98,10 +124,12 @@ def build_corpus(data: AnalysisInput) -> Corpus:
     """Korumalar için girdide gerçekten geçen metinler (olay üst verisi + kaynak üst verisi + sistem notları + yayıncı iddiaları)."""
     texts = [data.title, data.event_date, *data.companies, *data.sectors, *data.countries]
     for s in data.sources:
-        texts += [s.title or "", s.publisher, s.published_at or "", s.source_type]
+        texts += [s.title or "", s.publisher, s.published_at or "", s.source_type, s.excerpt or ""]
     texts += list(data.source_notes.values()) + list(data.publisher_claims.values())
     base = Corpus.build(texts)
-    ref_texts = {s.ref: fold(" ".join(x for x in (s.title, data.publisher_claims.get(s.ref), data.source_notes.get(s.ref)) if x)) for s in data.sources}
+    # M10.3: kısa yayıncı özeti o kaynağın metnidir (alıntı/kavram dayanağı olabilir; başka kaynağa sayılmaz)
+    ref_texts = {s.ref: fold(" ".join(x for x in (s.title, s.excerpt, data.publisher_claims.get(s.ref), data.source_notes.get(s.ref)) if x))
+                 for s in data.sources}
     concept_text = " ".join([data.title, *data.companies, *data.sectors, *data.countries, *ref_texts.values()])
     # Şirket, SEKTÖR ve ÜLKE adları olayın kendi üst verisidir (modele girdi olarak verildi): ifadede geçmeleri kavram denetimini tetiklemez
     # ('Yazılım ve bulut' sektörü, 'Örnek Bulut Ltd.' şirketi). Bu, v3 ilk geçişinde gözlenen 4 yanlış pozitifin düzeltmesidir.
@@ -339,6 +367,7 @@ def _to_analysis(row: EventAnalysisRow, cached: bool, stale: bool) -> EventAnaly
         created_at=row.created_at.isoformat(), cached=cached, stale=stale, dropped_statements=p.get("dropped_statements", 0),
         excluded_sources=p.get("excluded_sources", []), external=p.get("external", False),
         duration_seconds=p.get("duration_seconds"), body_available=p.get("body_available", False),
+        excerpt_available=any(s.get("excerpt") for s in p["sources"]),
     )
     return EventAnalysis(meta=meta, sources=[SourceRef(**s) for s in p["sources"]], content=AnalysisContent(**p["content"]))
 

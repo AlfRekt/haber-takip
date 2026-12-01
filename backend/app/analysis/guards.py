@@ -25,8 +25,13 @@ LETTER = r"[^\W\d_]"
 # Cümle başı olmayan, büyük harfle başlayan sözcük (apostrofa kadar: "NVIDIA'nın" -> "NVIDIA")
 TOKEN_RE = re.compile(rf"{LETTER}[\w\-&]*")
 
+def _fold_tr(s: str) -> str:
+    """casefold + Türkçe büyük I düzeltmesi (M10.3): büyük noktalı I casefold ile i + U+0307 olur ve sözcüklerle eşleşmez."""
+    return s.casefold().replace("i\u0307", "i")
+
+
 # Büyük harfle yazılsa da "özel isim" sayılmayan genel sözcükler (Türkçe/İngilizce ay-gün adları, sık kullanılan kalıplar)
-COMMON = {s.casefold() for s in """
+COMMON = {_fold_tr(s) for s in """
 Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık
 January February March April May June July August September October November December
 Pazartesi Salı Çarşamba Perşembe Cuma Cumartesi Pazar Monday Tuesday Wednesday Thursday Friday Saturday Sunday
@@ -72,7 +77,7 @@ class Corpus:
             for m in NUM_RE.finditer(TIME_RE.sub(" ", t)):
                 nums.add(re.sub(r"\D", "", m.group()))
             for w in TOKEN_RE.findall(t):
-                words.add(w.casefold())
+                words.add(_fold_tr(w))
         return Corpus(frozenset(nums), frozenset(words), frozenset(stamps))
 
 
@@ -155,7 +160,7 @@ def _exonym_sources(c: str) -> tuple[str, ...]:
 def ungrounded_terms(text: str, corpus: Corpus) -> list[str]:
     found = []
     for tok in _proper_tokens(text):
-        c = tok.casefold()
+        c = _fold_tr(tok)
         if c in COMMON or c in corpus.words:
             continue
         if any(en in corpus.words for en in _exonym_sources(c)):

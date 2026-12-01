@@ -192,8 +192,17 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
         )}
         {!meta.body_available && (
           <p className="banner banner-warn" role="note" data-testid="analysis-title-only">
-            <b>Haber gövdesi yok:</b> bu analiz yalnızca kaynak başlıklarına ve üst verisine dayanır. Başlıktan yapılan çıkarımlar <b>spekülatiftir</b>;
-            kaynaklar bu ilişkileri açıkça yazmıyor olabilir.
+            {meta.excerpt_available ? (
+              <>
+                <b>Haber gövdesi yok:</b> bu analiz kaynak başlıklarına, üst verisine ve bazı kaynaklarda yayıncının kısa özetine (en çok 280 karakter)
+                dayanır. Özet tam metin değildir; çıkarımlar <b>spekülatiftir</b> ve kaynaklar bu ilişkileri açıkça yazmıyor olabilir.
+              </>
+            ) : (
+              <>
+                <b>Haber gövdesi yok:</b> bu analiz yalnızca kaynak başlıklarına ve üst verisine dayanır. Başlıktan yapılan çıkarımlar <b>spekülatiftir</b>;
+                kaynaklar bu ilişkileri açıkça yazmıyor olabilir.
+              </>
+            )}
           </p>
         )}
         {meta.stale && (
@@ -317,6 +326,7 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
             <span className="badge" title={SOURCE_TYPE_HINTS[s.source_type]}>{SOURCE_TYPE_LABELS[s.source_type] ?? s.source_type}</span>
             {s.contradicts && <span className="badge v-disputed" data-testid="source-contradicts">Çelişiyor</span>}
             {s.title && <div className="muted">Başlık: {s.title}</div>}
+            {s.excerpt && <div className="muted" data-testid="source-excerpt">Yayıncı özeti (kısaltılmış, modele verildi): {s.excerpt}</div>}
             <div className="muted">Yayın: {s.published_at ? fmtDate(s.published_at) : 'Yayın tarihi mevcut değil'}</div>
           </li>
         ))}
