@@ -16,3 +16,5 @@ graphify-out/
 
 # M10.3: Alpaca verisi (başlık/özet) içeren ölçüm çıktıları git'e girmez (Alpaca MSA §20(d): sözleşme bitince 5 iş günü içinde silinmeli)
 docs/eval/**/alpaca_*
+# M10.4: genel ölçüm seti de #327 (Alpaca) içeriyor
+docs/eval/m104/

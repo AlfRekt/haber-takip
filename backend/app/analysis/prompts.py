@@ -8,7 +8,7 @@ import json
 from .glossary import glossary_for_text
 from .provider import AnalysisInput
 
-PROMPT_VERSION = "ollama-11"  # M10.3: kaynakta varsa kısa yayıncı özeti (summary_excerpt); ollama-10 (M10.2): tahmin ayrı çağrıda (PREDICTION_SYSTEM), event_type girdide; ollama-9 (M10.1): en az 1 tahmin zorunlu; ollama-8 (M10.0): prediction bölümü; ollama-7 (M3.9): effect_target/effect_direction alanları
+PROMPT_VERSION = "ollama-12"  # M10.4: tahmin istemi: Türkçe yer adı, tek mekanizma, yönle tutarlılık; ollama-11 (M10.3): kaynakta varsa kısa yayıncı özeti (summary_excerpt); ollama-10 (M10.2): tahmin ayrı çağrıda (PREDICTION_SYSTEM), event_type girdide; ollama-9 (M10.1): en az 1 tahmin zorunlu; ollama-8 (M10.0): prediction bölümü; ollama-7 (M3.9): effect_target/effect_direction alanları
 KINDS = ["why_it_matters", "affected", "mechanism", "scenario_positive", "scenario_negative"]
 HORIZONS = ["1 hafta", "1 ay", "3 ay"]
 
@@ -108,7 +108,7 @@ Write 1-2 items in "prediction.items" (one per company in event.companies; usual
 - direction: "up" or "down". You MUST choose one.
 - horizon: "1 hafta" for a one-off report, allegation, hearing or short-lived news; "1 ay" for a new product, regulatory step, investigation or quarterly result; "3 ay" only for a lasting structural change (a new law or export regime, a large acquisition, a lasting loss of a market).
 - evidence_refs: the S# the call rests on.
-- rationale: exactly 2 short Turkish sentences, DEFINITE. Sentence 1: what the title (and summary_excerpt, if given) says, in your own Turkish words but adding nothing. Sentence 2: exactly ONE mechanism (gelir, talep, maliyet, hukuki risk or rekabet; never a list of several), explained in plain words for THIS company, then the call, ending with "hisse değer kazanır." or "hisse baskı altında kalır." If the title is about someone else (for example an investor's holdings) and says nothing about the company's business, say so in sentence 2 and use "1 hafta".
+- rationale: exactly 2 short Turkish sentences, DEFINITE. Sentence 1: what the title (and summary_excerpt, if given) says, in your own Turkish words but adding nothing. Sentence 2: exactly ONE mechanism (gelir, talep, maliyet, hukuki risk or rekabet; never a list of several), explained in plain words for THIS company, then the call, ending with "hisse değer kazanır." (only for "up") or "hisse baskı altında kalır." (only for "down"). Never write a result for the opposite direction in the rationale (for "down" never "risk azalır" or "değer kazanır"; for "up" never "risk artar" or "baskı altında"); put that in strongest_counter instead If the title is about someone else (for example an investor's holdings) and says nothing about the company's business, say so in sentence 2 and use "1 hafta".
 - strongest_counter: ONE Turkish sentence: the most concrete reason THIS call could be wrong, specific to this title/excerpt.
 
 HOW TO DECIDE: does the title (and summary_excerpt) make the company's future revenue, demand, costs, legal/regulatory risk or competitive position better or worse? Better -> "up", worse -> "down". A step that REDUCES the company's risk (a compliance programme, a settlement, a resolved dispute) is better. event.event_type is only a rule-based label of the title; decide from the title itself. Even if the evidence is thin, choose a direction and put the weakness in strongest_counter.
@@ -116,7 +116,7 @@ HOW TO DECIDE: does the title (and summary_excerpt) make the company's future re
 FORBIDDEN (the item is discarded):
 - hedge words in rationale: -abilir, -ebilir, olabilir, olası, muhtemelen, belki.
 - any number not written in the input; never calculate new numbers.
-- any company, person, institution, country, product or technical concept that is not written in the input. Country names may be written in Turkish (China -> Çin, U.S. -> ABD) only if that country is in the input. Keep other institution names exactly as in the title, in English (for example "Senate Banking Committee").
+- any company, person, institution, country, product or technical concept that is not written in the input. Write country and region names that ARE in the input in TURKISH, never in English (China -> Çin, U.S. -> ABD, Brazil -> Brezilya, Southeast Asia -> Güneydoğu Asya, Israel -> İsrail). Keep other institution names exactly as in the title, in English (for example "Senate Banking Committee").
 - saying what an article "contains", "details" or "does not detail": you only see titles and short excerpts.
 - probability percentages, English sentences, investment advice.
 

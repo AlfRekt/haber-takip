@@ -27,6 +27,7 @@ from .guards import TOKEN_RE, Corpus, unhedged_sentences, ungrounded_numbers, un
 from .strict import (content_claim_problem, evidence_ref, inference_problem, intent_cause_problem, process_effect_problem,
                      unqualified_sentences)
 from .permissions import exclusion_reason, local_excerpt_key
+from .predcheck import prediction_problem
 from .provider import AnalysisInput, AnalysisProvider
 from .compose import compose_effect
 from .schema import (NO_PREDICTION, SCHEMA_VERSION, AnalysisContent, AnalysisMeta, Counterargument, EventAnalysis, Fact,
@@ -353,6 +354,10 @@ def _ground_prediction(pred: Prediction | None, valid_refs: set[str], corpus: Co
                    or content_claim_problem(text, "") or (f"Terminoloji/dil denetimi: {lang}" if lang else None))
             if why:
                 drop("prediction", it.rationale, "other", f"{why}; model bilgisi kaynaklı tahmin gibi sunulmaz, tahmin kaydedilmedi.", label)
+                continue
+            # M10.4: çelişki / İngilizce yer adı / mekanizma listesi (şirket adları çıkarılarak: 'Korean Air' yer adı sayılmaz)
+            if why := prediction_problem(scrub_names(it.rationale, corpus.names), it.direction):
+                drop("prediction", it.rationale, "quality", f"Kalite denetimi: {why}; tahmin gösterilmedi.", label)
                 continue
         items.append(it)
     return Prediction(items=items, unknown="" if items else ((pred.unknown if pred and not pred.items else "") or NO_PREDICTION))
