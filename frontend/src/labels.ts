@@ -64,9 +64,10 @@ export const VERIFICATION_HINTS: Record<string, string> = {
     'Resmî belge/veri kaynağında bulundu. Belgenin varlığını gösterir; içerdiği beyanların veya ilişkili haber iddialarının doğruluğunu doğrulamaz.',
 }
 
+// M10.5: filter options use the same thresholds as the colour scale below (backend events.py LEVELS mirrors them).
 export const LEVEL_LABELS: Record<string, string> = {
-  high: 'Yüksek (≥70)',
-  medium: 'Orta (40–70)',
+  high: 'Yüksek (≥55)',
+  medium: 'Orta (40–54)',
   low: 'Düşük (<40)',
 }
 

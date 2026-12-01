@@ -20,7 +20,12 @@ CATEGORIES = {"us_tech", "china_tech", "us_energy", "macro", "geopolitics", "reg
 
 VERIFICATION_STATUSES = ("confirmed_by_primary_source", "corroborated", "single_source", "disputed", "unverified")
 KINDS = {"event", "document", "indicator", "all"}
-LEVELS = {"high": (70.0, None), "medium": (40.0, 70.0), "low": (None, 40.0)}  # [alt, üst)
+# M10.5: önem seviyesi eşikleri arayüzdeki renk ölçeğiyle (frontend/src/labels.ts IMPORTANCE_MEDIUM_MIN=40, IMPORTANCE_HIGH_MIN=55,
+# YUVARLANMIŞ puan) tek ölçüttür. Yuvarlama yarımı yukarı olduğu için ham puan sınırları 39.5 ve 54.5'tir: ekrandaki sayı, rengi ve
+# filtre her zaman aynı seviyeyi gösterir. (Eski filtre ≥70 / 40–70 idi; gerçek veride ≥70 olay yoktu.) Testler iki tarafı eşler.
+IMPORTANCE_MEDIUM_MIN, IMPORTANCE_HIGH_MIN = 40, 55
+LEVELS = {"high": (IMPORTANCE_HIGH_MIN - 0.5, None), "medium": (IMPORTANCE_MEDIUM_MIN - 0.5, IMPORTANCE_HIGH_MIN - 0.5),
+          "low": (None, IMPORTANCE_MEDIUM_MIN - 0.5)}  # [alt, üst) ham puan
 
 
 @dataclass
@@ -47,7 +52,7 @@ def _base_filters(
     date_from: date | None = Query(None, description="Olay tarihi >= (dahil), YYYY-MM-DD"),
     date_to: date | None = Query(None, description="Olay tarihi <= (gün sonu dahil), YYYY-MM-DD"),
     company: str | None = Query(None, max_length=100, description="Şirket adında geçen metin (büyük/küçük harf duyarsız)"),
-    level: str | None = Query(None, description="high (>=70) | medium (40-70) | low (<40)"),
+    level: str | None = Query(None, description="high (yuvarlanmış puan ≥55) | medium (40–54) | low (<40)"),
     kind: str = Query("event", description="event (varsayılan) | document (rutin resmî belgeler) | indicator (veri noktaları) | all"),
 ) -> EventFilters:
     if category and category not in CATEGORIES:
