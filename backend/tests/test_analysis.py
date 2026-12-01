@@ -42,7 +42,7 @@ def test_mock_analysis_has_all_layers_separate_and_every_statement_is_sourced(se
         eid = mk(db)
         a = service.generate(db, eid, MockProvider())
     c = a.content
-    assert a.meta.is_demo and a.meta.provider == "mock" and a.meta.schema_version == SCHEMA_VERSION == "3"  # M3.9: şema 3 (effect_target/effect_direction/composed)
+    assert a.meta.is_demo and a.meta.provider == "mock" and a.meta.schema_version == SCHEMA_VERSION == "4"  # M10.0: şema 4 (prediction)
     assert c.facts and c.source_claims and c.interpretations and c.counterarguments and c.unknowns and c.watch_items
     refs = {s.ref for s in a.sources}
     for stmt in [*c.facts, *c.source_claims, *c.counterarguments]:
@@ -95,7 +95,7 @@ def test_cache_records_version_provider_and_used_source_ids(session_factory):
         a = service.generate(db, eid, MockProvider())
         row = db.scalar(select(EventAnalysisRow))
         ids = sorted(s.id for s in db.get(Event, eid).sources)
-    assert (row.provider, row.model, row.prompt_version, row.schema_version) == ("mock", "mock-template-1", "mock-1", SCHEMA_VERSION)
+    assert (row.provider, row.model, row.prompt_version, row.schema_version) == ("mock", "mock-template-1", "mock-2", SCHEMA_VERSION)
     assert sorted(row.source_ids) == ids == sorted(a.meta.source_ids) and len(a.meta.input_hash) == 64
 
 

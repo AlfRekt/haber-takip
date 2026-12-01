@@ -172,7 +172,7 @@ def test_p1_topic_and_metadata_specific_unknowns():
     macro = [u.question for u in deterministic.unknowns_for(data(src(title="Federal Reserve issues FOMC statement"), topic="Makroekonomi ve para politikası", event_type="macro_policy"))]
     undated = [u.question for u in deterministic.unknowns_for(data(src(published=None)))]
     assert any("aşaması" in q for q in legal) and any("Kararın" in q for q in macro) and any("yayın tarihi" in q for q in undated)
-    assert not any("yayın tarihi" in q for q in legal) and any("Piyasa/fiyat" in q for q in legal)
+    assert not any("yayın tarihi" in q for q in legal) and any("piyasa/fiyat tepkisi" in q for q in legal)  # M10.0: "Gerçekleşen piyasa/fiyat tepkisi nedir?"
 
 
 # =============================================================== P2 — karşı argümanlar kaynaklara bağlı

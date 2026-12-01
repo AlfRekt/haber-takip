@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { createAnalysis, fetchAnalysis, fetchProviders } from './api'
 import { MetaItems } from './components'
-import { SOURCE_TYPE_HINTS, SOURCE_TYPE_LABELS, fmtDate } from './labels'
+import {
+  DIRECTION_ARROWS, DIRECTION_LABELS, INTERP_TAG, LEGACY_PREDICTION_NOTE, PREDICTION_TAG, SOURCE_TYPE_HINTS, SOURCE_TYPE_LABELS, fmtDate,
+} from './labels'
 import type { AnalysisSourceRef, EventAnalysis, InterpretationKind, ProviderInfo } from './types'
 
 const KIND_LABELS: Record<InterpretationKind, string> = {
@@ -234,7 +236,7 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
       </div>
 
       <div className="reg reg-interp">
-        <h4>3. Yapay zekâ yorumu <span className="tag tag-interp">Yorum · kesin tahmin değil · doğrulanmamış</span></h4>
+        <h4>3. Yapay zekâ yorumu <span className="tag tag-interp">{INTERP_TAG}</span></h4>
         {(Object.keys(KIND_LABELS) as InterpretationKind[]).map((k) => (
           byKind(k).length > 0 && (
             <div key={k} data-testid={`analysis-${k}`}>
@@ -256,7 +258,33 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
         ))}
       </div>
 
-      <h4>4. Karşı argümanlar</h4>
+      <div className="reg reg-interp" data-testid="analysis-prediction">
+        <h4>4. Tahmin <span className="tag tag-interp">{PREDICTION_TAG}</span></h4>
+        {!c.prediction ? (
+          <p className="muted" data-testid="prediction-legacy">{LEGACY_PREDICTION_NOTE}</p>
+        ) : c.prediction.items.length === 0 ? (
+          <p className="muted" data-testid="prediction-unknown">{c.prediction.unknown || 'Tahmin üretilmedi.'}</p>
+        ) : (
+          <ul className="predictions">
+            {c.prediction.items.map((p, n) => (
+              <li key={n} className="prediction" data-testid="prediction-item">
+                <div className="prediction-head">
+                  <span className={`dir dir-${p.direction}`} data-testid="prediction-direction">
+                    <span aria-hidden="true">{DIRECTION_ARROWS[p.direction]}</span> {DIRECTION_LABELS[p.direction]}
+                  </span>
+                  <b>{p.ticker_or_entity}</b>
+                  <span className="badge">Ufuk: {p.horizon}</span>
+                  {p.generic && <span className="badge" data-testid="prediction-generic" title="Kodla üretilmiş genel cümle: bu olaya özgü bir analiz değildir">Genel şablon — olaya özgü değil</span>}
+                </div>
+                <p>{p.rationale} <Cites refs={p.evidence_refs} sources={sources} /></p>
+                <p className="muted"><b>En güçlü karşı argüman:</b> {p.strongest_counter}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <h4>5. Karşı argümanlar</h4>
       <ul data-testid="analysis-counter">
         {c.counterarguments.map((x, i) => (
           <li key={i}>
@@ -267,7 +295,7 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
         {c.counterarguments.length === 0 && <li className="muted">Yok.</li>}
       </ul>
 
-      <h4>5. Bilinmeyenler ve belirsizlikler</h4>
+      <h4>6. Bilinmeyenler ve belirsizlikler</h4>
       <ul data-testid="analysis-unknowns">
         {c.unknowns.map((u, i) => (
           <li key={i} data-origin={u.origin ?? ''}>
@@ -278,10 +306,10 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
         {c.unknowns.length === 0 && <li className="muted">Yok.</li>}
       </ul>
 
-      <h4>6. İzlenecek gelişmeler</h4>
+      <h4>7. İzlenecek gelişmeler</h4>
       <ul>{c.watch_items.map((w, i) => <li key={i}>{w}</li>)}</ul>
 
-      <h4>7. Analizde kullanılan kaynaklar</h4>
+      <h4>8. Analizde kullanılan kaynaklar</h4>
       <ul className="sources" data-testid="analysis-sources">
         {sources.map((s) => (
           <li key={s.ref}>

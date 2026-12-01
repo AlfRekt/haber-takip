@@ -201,6 +201,18 @@ export interface AnalysisMeta {
 
 export type InterpretationKind = 'why_it_matters' | 'affected' | 'mechanism' | 'scenario_positive' | 'scenario_negative'
 
+export type PredictionDirection = 'up' | 'down'
+
+export interface PredictionItem {
+  ticker_or_entity: string
+  direction: PredictionDirection
+  horizon: string
+  rationale: string
+  evidence_refs: string[]
+  strongest_counter: string
+  generic?: boolean
+}
+
 export interface EventAnalysis {
   meta: AnalysisMeta
   sources: AnalysisSourceRef[]
@@ -211,6 +223,8 @@ export interface EventAnalysis {
     counterarguments: { text: string; source_refs: string[]; ungrounded_terms?: string[]; basis?: string }[]
     unknowns: { question: string; reason: string; origin?: string }[]
     watch_items: string[]
+    // M10.0 (schema 4): AI direction call. Missing/null = cached analysis from an older schema.
+    prediction?: { items: PredictionItem[]; unknown: string } | null
   }
   disclaimer: string
 }

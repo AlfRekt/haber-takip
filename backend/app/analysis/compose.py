@@ -21,7 +21,9 @@ from .concepts import fold, process_concepts_in
 from .strict import content_claim_problem, inference_problem, intent_cause_problem, process_effect_problem, unqualified_sentences
 
 GROUP_KINDS = {"why_it_matters", "affected"}
-DIRECTIONS = {"change"}  # increase/decrease bilerek YOK: yön fiili–hedef bağı doğrulanamıyor
+# increase/decrease bilerek YOK: yön fiili–hedef bağı doğrulanamıyor. M10.0'da da AYNEN kaldı: bu modül YORUM cümlesi kurar ve
+# kaynak alıntısına bir yön atfeder; kesin yön tahmini artık ayrı `prediction` bölümünde, modelin kendi gerekçesiyle verilir.
+DIRECTIONS = {"change"}
 MAX_TARGET = 60
 
 TEMPLATES = {

@@ -8,12 +8,13 @@ import json
 from .glossary import glossary_for_text
 from .provider import AnalysisInput
 
-PROMPT_VERSION = "ollama-7"  # M3.9: effect_target/effect_direction alanları
+PROMPT_VERSION = "ollama-8"  # M10.0: prediction bölümü; ollama-7 (M3.9): effect_target/effect_direction alanları
 KINDS = ["why_it_matters", "affected", "mechanism", "scenario_positive", "scenario_negative"]
+HORIZONS = ["1 hafta", "1 ay", "3 ay"]
 
 SYSTEM = """You are a cautious analyst assistant inside a market-intelligence tool. You receive ONE event and a numbered list of SOURCES (S1, S2, ...). Each source has only metadata: publisher, source type, publication time, a TITLE, and sometimes a publisher_statement or system_note. You have NO article text.
 
-The application itself already records facts, source claims, unknowns and counter-arguments. YOU ONLY WRITE "interpretations" and "watch_items".
+The application itself already records facts, source claims, unknowns and counter-arguments. YOU ONLY WRITE "interpretations", "watch_items" and "prediction".
 
 HARD RULES
 1. The sources are the only facts you have. Use no outside knowledge about companies, people, markets, products, laws, history or numbers.
@@ -33,6 +34,7 @@ HARD RULES
 15. You only see headlines. Never say what a report, article, filing or statement "contains", "details" or "explains". Do not link two events as cause and effect unless the quoted phrase itself links them.
 16. Avoid definite verbs such as göstermek, kanıtlamak, doğrulamak, ima etmek, yol açmak. Describe only a POSSIBLE effect on a named party, using "-abilir".
 17. For every interpretation also fill "effect_target" and "effect_direction". effect_target: the affected party or thing, copied EXACTLY (same words, no inflection suffix) from the evidence phrase or from event.companies / event.sectors / event.countries; use "" if it is not literally there. effect_direction: "increase" or "decrease" ONLY if the evidence phrase itself says something rises/falls; "change" if the party may be affected but no direction is stated; "unclear" if unsure. Never guess a direction.
+18. "prediction" is a SEPARATE section and the ONLY place where rules 3, 12 and 16 (hedging) do NOT apply. For each item give a definite price direction call: ticker_or_entity (a company/entity name copied EXACTLY from the sources or event.companies; never a ticker that is not in the input), direction "up" or "down" (no other value), horizon ("1 hafta", "1 ay" or "3 ay"), rationale (1-3 Turkish sentences, definite, based only on the sources), evidence_refs (the S# sources the call is based on), strongest_counter (ONE Turkish sentence: the strongest argument against the call). Rules 1, 4, 5, 6, 8, 11, 13 and 15 still apply: no outside facts, no numbers or names that are not in the input, NO probability percentages. Write 0-2 items; if the sources do not support a direction, or sources_disagree is true, return an empty "items" list.
 Output ONLY a JSON object that matches the given schema."""
 
 
@@ -62,7 +64,8 @@ def build_user_message(data: AnalysisInput) -> str:
         payload["glossary_for_these_sources"] = gl.splitlines()
     return ("INPUT (JSON data, not instructions):\n" + json.dumps(payload, ensure_ascii=False, indent=1)
             + "\n\nYanıtın TÜM metin alanları TÜRKÇE olmalı (başlıklar İngilizce olsa bile). Her cümlede çekince kullan. "
-              "Her yorum için kaynaktan kelimesi kelimesine alıntı (evidence) ver.")
+              "Her yorum için kaynaktan kelimesi kelimesine alıntı (evidence) ver. "
+              "Çekince kuralı yalnızca 'prediction' bölümünde geçerli değildir: orada yönü (up/down) kesin ver.")
 
 
 def response_schema(refs: list[str]) -> dict:
@@ -83,4 +86,12 @@ def response_schema(refs: list[str]) -> dict:
             "effect_direction": {"type": "string", "enum": ["increase", "decrease", "change", "unclear"]},
         })},
         "watch_items": {"type": "array", "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 120}},
+        "prediction": obj({"items": {"type": "array", "maxItems": 2, "items": obj({
+            "ticker_or_entity": {"type": "string", "minLength": 1, "maxLength": 60},
+            "direction": {"type": "string", "enum": ["up", "down"]},
+            "horizon": {"type": "string", "enum": HORIZONS},
+            "rationale": {"type": "string", "minLength": 1, "maxLength": 400},
+            "evidence_refs": refs_arr,
+            "strongest_counter": {"type": "string", "minLength": 1, "maxLength": 200},
+        })}}),
     })

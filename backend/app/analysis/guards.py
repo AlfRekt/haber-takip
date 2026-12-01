@@ -118,6 +118,7 @@ def _proper_tokens(text: str) -> list[str]:
 # Çekincesiz kesin yargı: gelecek/niyet/sonuç kipi (-acaktır, -ecektir, -maktadır, -mektedir) olup aynı cümlede çekince sözcüğü YOKSA.
 # Sezgiseldir: "Apple ... amaçlamaktadır." (niyet iddiası) yakalanır; "... etkileyebilir." geçer. Türkçeye özgüdür.
 DEFINITIVE_RE = re.compile(r"\w*(?:acaktır|ecektir|maktadır|mektedir|acak|ecek)\b", re.I)
+# M10.0: DEFINITIVE_RE/HEDGE_RE yalnızca yorum katmanına uygulanır; `prediction` bölümü bilerek kesin yön yazar (service._ground_prediction).
 HEDGE_RE = re.compile(r"olabil|olası|olasılık|muhtemel|mümkün|görünebil|belki|ihtimal|bilir\b|bilecek|gibi görün|varsayım", re.I)  # "potansiyel"/"tahmin" isim olarak da geçer: çekince sayılmaz
 
 

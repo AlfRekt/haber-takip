@@ -23,14 +23,14 @@ from .errors import (InvalidProviderOutput, ProviderAuthFailed, ProviderError, P
                      ProviderUnavailable, redact)
 from .concepts import fold, process_concepts_in, ungrounded_concepts
 from .glossary import bad_term, english_leak
-from .guards import Corpus, unhedged_sentences, ungrounded_numbers, ungrounded_terms
+from .guards import TOKEN_RE, Corpus, unhedged_sentences, ungrounded_numbers, ungrounded_terms
 from .strict import (content_claim_problem, evidence_ref, inference_problem, intent_cause_problem, process_effect_problem,
                      unqualified_sentences)
 from .permissions import exclusion_reason
 from .provider import AnalysisInput, AnalysisProvider
 from .compose import compose_effect
-from .schema import (SCHEMA_VERSION, AnalysisContent, AnalysisMeta, Counterargument, EventAnalysis, Fact, Interpretation,
-                     SourceClaim, SourceRef, SupportLevel, Unknown)
+from .schema import (NO_PREDICTION, SCHEMA_VERSION, AnalysisContent, AnalysisMeta, Counterargument, EventAnalysis, Fact,
+                     Interpretation, Prediction, SourceClaim, SourceRef, SupportLevel, Unknown)
 
 
 log = logging.getLogger(__name__)
@@ -288,13 +288,46 @@ def ground_detailed(content: AnalysisContent, valid_refs: set[str], level: Suppo
                      "Çıkarıldı (izleme maddesi)")
                 continue
         watch.append(w)
+    prediction = _ground_prediction(content.prediction, valid_refs, corpus, drop)
     if strict and not interps:
         unknowns.append(Unknown(question="Yapay zekâ yorumu var mı?", origin="guard",
                                 reason="Model yorum üretmedi veya ürettiği yorumların tümü denetimde çıkarıldı (bkz. 'Dayanak bulunamadı' kayıtları)."))
     if not facts:
         unknowns.append(Unknown(question="Kaynaklı hangi olgular var?", reason="Hiçbir olgu geçerli kaynakla desteklenemedi.", origin="guard"))
     return AnalysisContent(facts=facts, source_claims=claims, interpretations=interps, counterarguments=counters,
-                           unknowns=unknowns, watch_items=watch), removed
+                           unknowns=unknowns, watch_items=watch, prediction=prediction), removed
+
+
+def _ground_prediction(pred: Prediction | None, valid_refs: set[str], corpus: Corpus | None, drop) -> Prediction:
+    """M10.0: tahmin bölümü denetimi. Çekince kuralları (HEDGE_RE / 'unhedged' / kesin çıkarım fiili / niyet-neden) BURADA UYGULANMAZ:
+    kesin yön tahmini istenen davranıştır. UYGULANANLAR: her atıf geçerli S# olmalı (geçersiz/eksik atıf → öğe kaydedilmez) ve
+    gerçek modellerde (corpus) uydurma koruması: kaynakta olmayan sayı/özel isim/kavram, gövde iddiası, dil denetimi, kaynakta geçmeyen varlık."""
+    items = []
+    for it in (pred.items if pred else []):
+        label = f"Tahmin ({it.ticker_or_entity})"
+        if any(fold(x.ticker_or_entity) == fold(it.ticker_or_entity) for x in items):  # aynı varlığa ikinci (çelişebilecek) yön gösterilmez
+            drop("prediction", it.rationale, "duplicate", "Aynı varlık için tahmin zaten var; ikinci tahmin gösterilmedi.", label)
+            continue
+        if any(r not in valid_refs for r in it.evidence_refs):
+            drop("prediction", it.rationale, "ref", "Tahmin geçerli bir kaynağa (S#) dayandırılamadığı için kaydedilmedi.", label)
+            continue
+        if corpus is not None:
+            text = f"{it.rationale} {it.strongest_counter}"
+            entity_ok = all(w.casefold() in corpus.words for w in TOKEN_RE.findall(it.ticker_or_entity))
+            nums, terms = ungrounded_numbers(text, corpus), ungrounded_terms(text, corpus)
+            cited = " ".join(corpus.ref_texts.get(r, "") for r in it.evidence_refs)
+            bad = ungrounded_concepts(scrub_names(text, corpus.names), cited) if corpus.ref_texts else []
+            lang = bad_term(text) or ("metin Türkçe değil (İngilizce sızıntı)" if english_leak(text) else None)
+            why = (("tahmin edilen varlık kaynaklarda/olay üst verisinde geçmiyor" if not entity_ok else None)
+                   or (f"kaynakta olmayan sayı ({', '.join(nums[:3])})" if nums else None)
+                   or (f"kaynakta olmayan özel isim ({', '.join(terms[:3])})" if terms else None)
+                   or (f"atıf yapılan kaynakta karşılığı olmayan kavram ({', '.join(b[0] for b in bad[:3])})" if bad else None)
+                   or content_claim_problem(text, "") or (f"Terminoloji/dil denetimi: {lang}" if lang else None))
+            if why:
+                drop("prediction", it.rationale, "other", f"{why}; model bilgisi kaynaklı tahmin gibi sunulmaz, tahmin kaydedilmedi.", label)
+                continue
+        items.append(it)
+    return Prediction(items=items, unknown="" if items else ((pred.unknown if pred and not pred.items else "") or NO_PREDICTION))
 
 
 def _to_analysis(row: EventAnalysisRow, cached: bool, stale: bool) -> EventAnalysis:

@@ -170,7 +170,7 @@ describe('bant türleri ve "Bu analiz hakkında" sırası (M8.2)', () => {
 
   it('Yorum bölümü ayrı sicilde, "Yorum" etiketi tag-interp; olgu etiketi nötr', async () => {
     setup({ existing: analysis() })
-    const interp = await screen.findByText('Yorum · kesin tahmin değil · doğrulanmamış')
+    const interp = await screen.findByText('Yorum · yapay zekâ tahmini · doğrulanmamış')
     expect(interp).toHaveClass('tag-interp')
     expect(interp.closest('.reg-interp')).toContainElement(screen.getByTestId('analysis-scenario_positive'))
     expect(screen.getByText('Kaynaktan okunan olgu')).not.toHaveClass('tag-interp')

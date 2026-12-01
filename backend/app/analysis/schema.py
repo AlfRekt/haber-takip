@@ -6,6 +6,8 @@ Dört ayrı katman KARIŞTIRILMAZ:
   interpretations  — YAPAY ZEKÂ YORUMU (neden önemli, etkilenenler, mekanizma, senaryolar); kesin tahmin değildir
   counterarguments — karşı argümanlar
   unknowns         — bilinmeyenler / desteklenmeyen ifadelerin çıkarıldığı yer
+  prediction       — M10.0: YAPAY ZEKÂ'nın kesin yön tahmini (up/down). Yorum katmanıdır, `interpretations`'tan ayrı tutulur;
+                     çekince kuralları yalnızca BURADA gevşer, kaynak atfı (≥1 geçerli S#) zorunludur, olasılık yüzdesi yoktur.
 Her ifade kaynağa `S1`, `S2`… takma adlarıyla bağlanır; takma adlar analiz içindeki `sources` kopyasına işaret eder
 (DB kimliği DEĞİL: demo seed kaynak kimliklerini yenileyebilir; kopya sayesinde önbellekli analiz bağlantılarını korur).
 Kaynak metni çoğaltılmaz: kopyada yalnızca zaten saklanan başlık/URL/yayıncı/tür/tarih bulunur.
@@ -14,7 +16,9 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-SCHEMA_VERSION = "3"  # M3.9: Interpretation.effect_target/effect_direction/composed (varsayılanlı, eski kayıtlarla uyumlu); M3.8: evidence_ref/speculative, body_available
+from .strict import sentences  # 'Inc. ile' gibi kısaltmalar cümle sonu sayılmaz
+
+SCHEMA_VERSION = "4"  # M10.0: AnalysisContent.prediction (eski kayıtlarda None); M3.9: Interpretation.effect_target/effect_direction/composed (varsayılanlı, eski kayıtlarla uyumlu); M3.8: evidence_ref/speculative, body_available
 
 InterpretationKind = Literal["why_it_matters", "affected", "mechanism", "scenario_positive", "scenario_negative"]
 SupportLevel = Literal["insufficient", "limited", "adequate"]
@@ -49,7 +53,9 @@ class Interpretation(BaseModel):
     kind: InterpretationKind
     text: str = Field(min_length=1, max_length=600)
     basis_refs: list[str] = []  # yorumun dayandığı kaynaklar; boşsa yorum kabul edilmez
-    confidence: Literal["low", "medium"] = "low"  # "high" kasıtlı yok: piyasa etkisi kesin sunulmaz
+    # "high" hâlâ yok (M10.0 kararı): yorumlar çekinceli kalır; kesin yön yalnızca `prediction` bölümünde, kendi gerekçesi ve
+    # en güçlü karşı argümanıyla verilir. Yorum güveninin artırılması kesin tahmini yorum katmanına sızdırırdı.
+    confidence: Literal["low", "medium"] = "low"
     # Yorumda geçen ama kaynak üst verisinde BULUNMAYAN özel isimler (modelin kendi bilgisi). Yorum kalır ama işaretlenir.
     ungrounded_terms: list[str] = []
     # M3.7: yorumun dayandığı, kaynak başlığından/notundan KELİMESİ KELİMESİNE alınmış ve kod tarafından doğrulanmış alıntı
@@ -69,6 +75,7 @@ class Interpretation(BaseModel):
     @field_validator("text")
     @classmethod
     def _no_certainty(cls, v: str) -> str:
+        # Yalnızca YORUM katmanı için; kesin yön ifadesi `PredictionItem`'da serbesttir (M10.0).
         low = v.casefold()
         for bad in ("kesinlikle yüksel", "kesinlikle düş", "mutlaka yüksel", "mutlaka düş", "will surely", "guaranteed"):
             if bad in low:
@@ -88,6 +95,43 @@ class Unknown(BaseModel):
     origin: str = ""  # code (kodla üretilen eksik bilgi) | guard (koruma çıkardı) | '' (eski)
 
 
+Horizon = Literal["1 hafta", "1 ay", "3 ay"]
+NO_PREDICTION = "Bu olay için kaynaklarla desteklenen bir tahmin üretilemedi"
+
+
+def _max_sentences(v: str, n: int) -> str:
+    if len(sentences(v)) > n:
+        raise ValueError(f"En fazla {n} cümle")
+    return v
+
+
+class PredictionItem(BaseModel):
+    """M10.0: kesin yön tahmini. `direction` yalnızca up/down (yönsüz/belirsiz değer YOK: yön verilemiyorsa öğe yazılmaz).
+    Olasılık yüzdesi alanı kasıtlı yok."""
+    ticker_or_entity: str = Field(min_length=1, max_length=100)
+    direction: Literal["up", "down"]
+    horizon: Horizon
+    rationale: str = Field(min_length=1, max_length=600)  # 1–3 cümle
+    evidence_refs: list[str] = Field(min_length=1)
+    strongest_counter: str = Field(min_length=1, max_length=300)  # 1 cümle
+    generic: bool = False  # True: kod şablonu (DEMO), model tahmini değil
+
+    @field_validator("rationale")
+    @classmethod
+    def _rationale_len(cls, v: str) -> str:
+        return _max_sentences(v, 3)
+
+    @field_validator("strongest_counter")
+    @classmethod
+    def _counter_len(cls, v: str) -> str:
+        return _max_sentences(v, 1)
+
+
+class Prediction(BaseModel):
+    items: list[PredictionItem] = []
+    unknown: str = ""  # öğe yoksa nedeni (ör. NO_PREDICTION); öğe varsa boş
+
+
 class AnalysisContent(BaseModel):
     facts: list[Fact] = []
     source_claims: list[SourceClaim] = []
@@ -95,6 +139,7 @@ class AnalysisContent(BaseModel):
     counterarguments: list[Counterargument] = []
     unknowns: list[Unknown] = []
     watch_items: list[str] = []
+    prediction: Prediction | None = None  # None: M10.0 öncesi önbellek kaydı (tahmin üretilmemişti)
 
 
 class AnalysisMeta(BaseModel):
@@ -136,5 +181,5 @@ class EventAnalysis(BaseModel):
     meta: AnalysisMeta
     sources: list[SourceRef]
     content: AnalysisContent
-    disclaimer: str = ("Bu analiz yatırım tavsiyesi değildir. Yorumlar yapay zekâ çıktısıdır; kesin piyasa tahmini içermez. "
+    disclaimer: str = ("Yorumlar yapay zekâ çıktısıdır. Tahmin yapay zekâ çıktısıdır ve gerekçeleri aşağıdadır; yatırım tavsiyesi değildir. "
                        "Olgular yalnızca saklanan kaynak metaverisine dayanır; kaynak iddiaları doğrulanmış sayılmaz.")

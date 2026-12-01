@@ -20,7 +20,7 @@ from ..errors import InvalidProviderOutput, ProviderModelNotFound, ProviderUnava
 from ..prompts import PROMPT_VERSION, SYSTEM, build_user_message, response_schema
 from ..provider import AnalysisInput, metadata_facts
 from ..deterministic import claims_from_sources, counterarguments_for, unknowns_for
-from ..schema import AnalysisContent, Interpretation
+from ..schema import AnalysisContent, Interpretation, Prediction, PredictionItem
 
 REQUIRED_KEYS = ("interpretations", "watch_items")  # modelin yazdığı katmanlar; diğerleri kodla üretilir
 MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/\-]{0,79}$")
@@ -60,6 +60,24 @@ def _list(obj: dict, key: str) -> list[dict]:
     return v
 
 
+def _prediction(v) -> Prediction:
+    """M10.0: `prediction` alanı. Eksikse boş tahmin (servis 'tahmin üretilemedi' yazar). Şemaya uymayan ÖĞE (yön up/down dışı,
+    atıfsız, 3+ cümle…) analizin tamamını düşürmez, yalnızca o öğe atlanır: tahmin geçersiz diye olgu/yorum katmanı kaybolmasın."""
+    raw = v.get("items", []) if isinstance(v, dict) else []
+    items = []
+    for i in raw if isinstance(raw, list) else []:
+        if not isinstance(i, dict):
+            continue
+        try:
+            items.append(PredictionItem(
+                ticker_or_entity=_clip(str(i.get("ticker_or_entity") or ""), 100), direction=i.get("direction"), horizon=i.get("horizon"),
+                rationale=_clip(str(i.get("rationale") or "")), evidence_refs=list(i.get("evidence_refs") or []),
+                strongest_counter=_clip(str(i.get("strongest_counter") or ""), 300)))
+        except (TypeError, ValidationError):
+            continue
+    return Prediction(items=items)
+
+
 def parse_content(text: str) -> AnalysisContent:
     """Model metnini katı biçimde AnalysisContent'e çevirir; şemaya uymayan HER çıktı InvalidProviderOutput ile reddedilir."""
     if not text or not text.strip():
@@ -95,6 +113,7 @@ def parse_content(text: str) -> AnalysisContent:
                                             effect_direction=_direction(i.get("effect_direction")))
                              for i in _list(obj, "interpretations")],
             watch_items=[_clip(w, 200) for w in watch],
+            prediction=_prediction(obj.get("prediction")),
         )
     except InvalidProviderOutput:
         raise

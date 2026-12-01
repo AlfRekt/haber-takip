@@ -71,7 +71,7 @@ export default function EventDetail({ id }: { id: number }) {
           </div>
 
           <div className="reg reg-interp">
-            <h3>Olası piyasa etkisi <span className="tag tag-interp">Yorum · tahmin değil</span></h3>
+            <h3>Olası piyasa etkisi <span className="tag tag-interp">Yorum · doğrulanmamış</span></h3>
             <p>{event.market_impact || <span className="muted">Analiz henüz üretilmedi.</span>}</p>
           </div>
         </>

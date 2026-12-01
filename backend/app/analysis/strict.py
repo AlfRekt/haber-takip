@@ -10,6 +10,8 @@ kaydıyla bilinmeyenlere yazılır:
   6. her cümle çekinceli, atıflı veya "bilgi yok" türü; kesin/genelleyici ifade yok (unhedged)
   7. bilinen yanlış çeviri ve İngilizce sızıntı yok       (language)
 Hepsi sezgiseldir; geçmesi doğruluk anlamına GELMEZ (rapor: kaçırılanlar).
+M10.0: 2, 5 ve 6 (alıntı, niyet/neden, 'unhedged') ve kesin çıkarım fiili `prediction` bölümüne UYGULANMAZ (kesin yön istenen davranış);
+3, 4, gövde iddiası ve 7 tahmine de uygulanır (service._ground_prediction).
 """
 import re
 

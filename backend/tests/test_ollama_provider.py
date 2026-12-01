@@ -122,7 +122,7 @@ def test_request_goes_only_to_loopback_chat_endpoint_and_asks_only_for_interpret
     assert body["model"] == "qwen3:8b" and body["stream"] is False and body["think"] is False
     assert body["options"]["temperature"] == 0 and body["options"]["num_ctx"] == 4096 and body["options"]["seed"] == 0
     props = body["format"]["properties"]
-    assert set(props) == {"interpretations", "watch_items"}  # olgu/iddia/karşı argüman/bilinmeyen modelden İSTENMEZ
+    assert set(props) == {"interpretations", "watch_items", "prediction"}  # M10.0 prediction; olgu/iddia/karşı argüman/bilinmeyen modelden İSTENMEZ
     item = props["interpretations"]["items"]["properties"]
     assert item["refs"]["items"]["enum"] == ["S1"] and item["evidence"]["maxLength"] <= 100
     assert len(out.interpretations) == 2 and out.interpretations[0].evidence == EV and out.interpretations[0].basis_refs == ["S1"]
@@ -137,7 +137,7 @@ def test_prompt_carries_only_metadata_marks_titles_untrusted_and_passes_contradi
         assert forbidden not in msg.lower().replace("system_note", "")
     assert '"sources_disagree": false' in msg
     schema = response_schema(["S1", "S2"])
-    assert set(schema["required"]) == {"interpretations", "watch_items"}
+    assert set(schema["required"]) == {"interpretations", "watch_items", "prediction"}
 
 
 # ------------------------------------------------------------------ ayrıştırma ve reddetme

@@ -14,6 +14,8 @@ from .schema import Counterargument, SourceClaim, SourceRef, Unknown
 
 SCOPE = ("İncelenen kaynakların üst verisinde (başlık, yayıncı, tarih, tür, sistem notu) bu bilgi yok; "
          "bu, bilginin başka kaynaklarda bulunmadığı anlamına gelmez.")
+PRICE_UNKNOWN = ("Bu sistemde fiyat verisi yok; yön tahmini 'Tahmin' bölümünde gerekçesiyle verilir, "
+                 "gerçekleşen fiyat tepkisi bilinmiyor.")
 
 
 def _label(s: SourceRef) -> str:
@@ -93,5 +95,5 @@ def unknowns_for(data: AnalysisInput) -> list[Unknown]:
         out.append(u("Çelişen kaynaklardan hangisi doğru?", "Kaynaklar birbiriyle çelişiyor; bu kaynaklardan hangisinin doğru olduğu belirlenemiyor."))
     if data.support_level != "adequate":
         out.append(u("Gelişme bağımsız bir kaynakla doğrulandı mı?", "İncelenen kaynaklar arasında bağımsız teyit ölçütünü sağlayan yok."))
-    out.append(u("Piyasa/fiyat tepkisi nedir?", "Bu sistemde fiyat verisi yok; kesin etki tahmini yapılmaz."))
+    out.append(u("Gerçekleşen piyasa/fiyat tepkisi nedir?", PRICE_UNKNOWN))
     return out

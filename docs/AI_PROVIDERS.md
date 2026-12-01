@@ -63,7 +63,14 @@ Sağlayıcıya giden girdi: **yalnızca** olay üst verisi + kaynakların başl�
 
 ## 4. Değişmeyen güvenceler (gerçek sağlayıcıda da geçerli)
 - Kaynaksız olgu/iddia/yorum/karşı argüman **çıkarılır** (sağlayıcı çıktısına güvenilmez); `unknowns`'a taşınır.
-- Kesin fiyat tahmini şema düzeyinde reddedilir; güven yalnızca düşük/orta; bağımsız teyit yoksa düşük.
+- **Yorumlarda** kesin fiyat tahmini şema düzeyinde reddedilir; güven yalnızca düşük/orta; bağımsız teyit yoksa düşük.
+- **M10.0 — `prediction` bölümü (şema 4, `ollama-8`, `mock-2`):** kesin yön tahmini yalnızca bu ayrı bölümde verilir. Öğe: `ticker_or_entity`, `direction` (yalnız `up`/`down`), `horizon` (`1 hafta`/`1 ay`/`3 ay`), `rationale` (1–3 cümle), `evidence_refs` (≥1, hepsi geçerli S#), `strongest_counter` (1 cümle), `generic` (DEMO şablonu). Olasılık yüzdesi yok. Öğe kalmazsa `unknown` = "Bu olay için kaynaklarla desteklenen bir tahmin üretilemedi".
+  - Tahminde GEVŞEYEN denetimler: çekince (`HEDGE_RE`, `unhedged`), kesin çıkarım fiili, niyet/neden-sonuç, alıntı zorunluluğu, `_no_certainty` yasağı.
+  - Tahminde DE GEÇERLİ olanlar: geçersiz/eksik atıf → öğe kaydedilmez; kaynakta olmayan sayı, özel isim, kavram (atıf yapılan kaynağa karşı), gövde iddiası, dil denetimi, kaynakta geçmeyen varlık/sembol → öğe kaydedilmez ve `unknowns`'a yazılır. Aynı varlık için ikinci tahmin gösterilmez.
+  - Mock (DEMO): olay türü tonu (frontend `labels.ts` `EVENT_TYPE_TONES` karşılığı `mock.NEGATIVE_TYPES`/`POSITIVE_TYPES`, eşitlik testle denetlenir) olumsuz → `down`, olumlu → `up`; diğer türler → öğe yok, "[ŞABLON] tür belirsiz, yön üretilmedi.".
+  - Ollama: şemaya uymayan tahmin öğesi analizi düşürmez, yalnızca o öğe atlanır (sessizce; `unknowns`'a yazılmaz). Kaynaklar çelişiyorsa istem boş liste ister (kodla zorlanmaz).
+  - Eski (şema 3) önbellek kayıtları okunur (`prediction: null`) ve "güncel değil" görünür; yeniden üretim yalnız kullanıcı isteğiyle.
+  - `Interpretation.confidence` "high" almadı ve `compose.DIRECTIONS` yalnız `change` kaldı: kesin yön yorum katmanına sızmasın diye.
 - Yayıncı iddiaları `verified=false`; sistem notları yayıncıya atfedilmez.
 - DEMO (mock) ve gerçek sağlayıcı çıktıları ayrı önbellek satırları, ayrı etiket (DEMO rozeti ↔ "Yapay zekâ: sağlayıcı" bandı, gönderilen veri açıklaması).
 - Başarısız çağrı önbelleğe yazılmaz; hata mesajı ve loglar API anahtarından arındırılır.

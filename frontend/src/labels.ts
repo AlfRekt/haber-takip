@@ -1,4 +1,4 @@
-import type { VerificationStatus } from './types'
+import type { PredictionDirection, VerificationStatus } from './types'
 
 export const VERIFICATION_LABELS: Record<VerificationStatus, string> = {
   confirmed_by_primary_source: 'Resmî belge/veri mevcut',
@@ -86,6 +86,14 @@ export const TONE_LABELS: Record<EventTone, string> = {
   positive: 'Olumlu gelişme türü',
 }
 export const TONE_HINT = 'Olay türüne göre (kural tabanlı sınıflandırma); fiyat yönü veya yatırım sinyali değildir.'
+
+// M10.0: AI direction call in the analysis panel only (never on weekly cards or Congress). Text + arrow, not colour alone.
+export const DIRECTION_LABELS: Record<PredictionDirection, string> = { up: 'Yükseliş', down: 'Düşüş' }
+export const DIRECTION_ARROWS: Record<PredictionDirection, string> = { up: '↑', down: '↓' }
+export const PREDICTION_TAG = 'Tahmin · yapay zekâ yorumu'
+export const INTERP_TAG = 'Yorum · yapay zekâ tahmini · doğrulanmamış'
+export const LEGACY_PREDICTION_NOTE =
+  'Bu analiz tahmin bölümü eklenmeden önce üretildi; yön tahmini içermiyor; analiz yeniden üretildiğinde eklenir.'
 
 // M8.6: visual importance scale. Thresholds live only here (docs/review/M8.6_notes.md).
 // Applied to the ROUNDED score so the shown number and its level always agree.
