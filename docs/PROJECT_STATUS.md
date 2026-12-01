@@ -15,7 +15,7 @@ M1–M3.5 temel özellikleri çalışıyor. M3.9 analiz altyapısı uygulanmış
 - **İstem `ollama-12`:** yer adları Türkçe yazılır (Güneydoğu Asya, Brezilya, İsrail…); "hisse değer kazanır" yalnız up, "baskı altında kalır" yalnız down; ters yöndeki sonuç karşı argümana. Korumaya `güneydoğu`/`asya` karşılıkları eklendi.
 - **Ölçüm (DB'ye yazılmadı; ham çıktılar Alpaca metni içerdiği için `docs/eval/m104/` git dışında):** `ollama-12` ile korumadan geçen tahmin genel 10 olayda 5/10, 11 Alpaca olayında 7/11. Yeni denetimin elediği 4 tahminin hepsi gerçekten kusurlu (1 çelişki #214, 3 kalıp liste #30/#244/#316). Önceki ölçümlerden (8/10, 10/11) düşüşün kalanı model çıktısının sürümler arasında değişmesi ve var olan korumalardır ("Kongresi", "Bankacılık Komisyonu", kaynakta olmayan kavram). Aynı çıktıyı yeniden denetlemek için `backend/scripts/reground_predictions.py` (model çağırmaz, DB'ye yazmaz).
 - **Kontroller:** backend 1159 geçti / 7 seçilmedi (17 yeni test, `tests/test_m104_predcheck.py`).
-- **Sınırlar / karar bekleyen:** denetim kelime kalıbıdır, anlam çıkarmaz. Daha fazla olayda "tahmin üretilemedi" görülür: kurulun "her analizde yön" kuralıyla bir denge. Alternatif: kusurlu tahmini gizlemek yerine uyarı etiketiyle göstermek (kurul kararı). Gerekçe bazen tek cümle ve sonuçsuz kalabiliyor (#327: yön cümlesi yok) — denetlenmiyor.
+- **Kurul kararı (2026-12-02, "Gizle, commit'le"):** kusurlu tahmin uyarıyla gösterilmez, gizlenir. **Sınırlar:** denetim kelime kalıbıdır, anlam çıkarmaz; daha fazla olayda "tahmin üretilemedi" görülür. Gerekçe bazen tek cümle ve sonuçsuz kalabiliyor (#327: yön cümlesi yok) — denetlenmiyor.
 
 ## M10.3 — Yayıncı özeti model girdisinde (2026-12-02, backend + frontend, kurul: "Evet, özeti ekle")
 
