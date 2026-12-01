@@ -30,13 +30,16 @@
   --color-v-disputed-bg: oklch(45% 0.160 27);
   --color-v-unverified-bg: oklch(46% 0.010 245);
   --color-v-ink: oklch(98% 0.004 245);
-  /* M8.6 importance scale (board HABA-66): dark/dull -> amber -> bright magenta. Never green/red, so it cannot mix with event tone. */
+  /* importance scale: dark slate -> amber -> light blue (M8.7, board HABA-68; was magenta). Never green/red, so it cannot mix with event tone.
+     High is sky-blue (hue 220) and light with dark ink, so it never reads as the dark-blue, light-ink "corroborated" badge (hue 245). */
   --color-imp-low-bg: oklch(40% 0.025 250);
   --color-imp-low-ink: oklch(90% 0.008 250);
   --color-imp-med-bg: oklch(78% 0.140 75);
   --color-imp-med-ink: oklch(22% 0.040 60);
-  --color-imp-high-bg: oklch(66% 0.230 350);
-  --color-imp-high-ink: oklch(15% 0.030 350);
+  --color-imp-high-bg: oklch(82% 0.110 220);
+  --color-imp-high-ink: oklch(20% 0.040 235);
+  /* card top edge: same hue, dark enough for >= 3:1 on the light card */
+  --color-imp-high-line: oklch(62% 0.140 225);
   /* M8.6 event-type tone: red = adverse event type, green = favourable event type. Always with a text badge; not a price direction. */
   --color-tone-neg: oklch(52% 0.190 27);
   --color-tone-neg-bg: oklch(94% 0.040 27);
@@ -48,8 +51,9 @@
   --color-tone-pos-wash: oklch(96% 0.030 150);
   /* M8.6 quiet gradients (no purple-to-blue, no animation) */
   --grad-page: linear-gradient(180deg, oklch(93.5% 0.018 230) 0, var(--color-paper) 520px);
-  --grad-header: linear-gradient(100deg, oklch(93% 0.030 230), oklch(95% 0.030 75));
-  --grad-exec: linear-gradient(180deg, oklch(97% 0.020 75), var(--color-sheet));
+  /* M8.7: header tint lives in the page background (warm glow top-right), exec summary fades to transparent on every edge */
+  --glow-page: oklch(95% 0.035 75);
+  --tint-exec: oklch(97.5% 0.020 75);
   --grad-card: linear-gradient(180deg, oklch(97% 0.008 230), var(--color-sheet) 4rem);
   --grad-warn: linear-gradient(90deg, var(--color-warn-bg), oklch(97.5% 0.020 90));
   --grad-ai: linear-gradient(90deg, var(--color-interp-bg), var(--color-sheet));
@@ -58,7 +62,7 @@
   --font-figures: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
   --text-xs: 0.79rem; --text-s: 0.889rem; --text-m: 1rem; --text-l: 1.125rem; --text-xl: 1.266rem; --text-2xl: 1.602rem;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
-  --radius-card: 2px; --radius-pill: 2px; --rule-hair: 1px; --rule-bar: 2px;
+  --radius-card: 2px; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 2px;
   --measure-prose: 72ch; --container: 860px; --container-wide: 1120px;
 }
 
@@ -93,8 +97,8 @@
     --color-imp-low-ink: oklch(74% 0.010 250);
     --color-imp-med-bg: oklch(72% 0.130 75);
     --color-imp-med-ink: oklch(18% 0.030 60);
-    --color-imp-high-bg: oklch(76% 0.190 350);
-    --color-imp-high-ink: oklch(16% 0.030 350);
+    --color-imp-high-ink: oklch(18% 0.040 235);
+    --color-imp-high-line: var(--color-imp-high-bg);
     --color-tone-neg: oklch(66% 0.170 27);
     --color-tone-neg-bg: oklch(30% 0.070 27);
     --color-tone-neg-ink: oklch(88% 0.070 27);
@@ -104,8 +108,8 @@
     --color-tone-pos-ink: oklch(88% 0.080 150);
     --color-tone-pos-wash: oklch(24% 0.035 150);
     --grad-page: linear-gradient(180deg, oklch(22% 0.025 235) 0, var(--color-paper) 520px);
-    --grad-header: linear-gradient(100deg, oklch(25% 0.035 230), oklch(24% 0.030 70));
-    --grad-exec: linear-gradient(180deg, oklch(24% 0.025 75), var(--color-sheet));
+    --glow-page: oklch(24% 0.030 70);
+    --tint-exec: oklch(23% 0.025 75);
     --grad-card: linear-gradient(180deg, oklch(24% 0.015 230), var(--color-sheet) 4rem);
     --grad-warn: linear-gradient(90deg, var(--color-warn-bg), oklch(23% 0.025 85));
   }
@@ -113,7 +117,7 @@
 
 /* Floor base */
 html, body { overflow-x: clip; }
-body { margin: 0; background: var(--grad-page) no-repeat, var(--color-paper); color: var(--color-ink); font-family: var(--font-body); line-height: 1.5; }
+body { margin: 0; background: radial-gradient(ellipse 70% 360px at 85% 0, var(--glow-page), transparent) no-repeat, var(--grad-page) no-repeat, var(--color-paper); color: var(--color-ink); font-family: var(--font-body); line-height: 1.5; }
 main { max-width: var(--container); margin: 0 auto; padding: var(--space-4); overflow-wrap: break-word; }
 a { color: var(--color-ink); text-decoration-color: var(--color-accent); text-underline-offset: 0.15em; }
 /* instant focus ring, no transition */
@@ -128,8 +132,9 @@ html { scrollbar-color: var(--color-rule-2) var(--color-paper); }
 input, select { max-width: 100%; }
 /* controls: >= 36px, >= 44px touch target on narrow/coarse screens; outlined by default, filled only for the primary action */
 button, input, select { min-height: 36px; font: inherit; font-size: var(--text-s); color: var(--color-ink); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-card); padding: 0 var(--space-3); box-sizing: border-box; }
-input, select { background: var(--color-sheet); padding: 0 var(--space-2); caret-color: var(--color-accent); }
-button { background: transparent; cursor: pointer; }
+/* form fields match the pill buttons; wider inline padding keeps text clear of the rounded ends */
+input, select { background: var(--color-sheet); padding: 0 var(--space-3); border-radius: var(--radius-pill); caret-color: var(--color-accent); }
+button { background: transparent; cursor: pointer; border-radius: var(--radius-pill); }
 button:hover:not(:disabled) { background: var(--color-paper-2); }
 button:active:not(:disabled) { translate: 0 1px; }
 button.btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); font-weight: 700; }
@@ -160,7 +165,7 @@ nav a[aria-current="page"] { font-weight: 700; text-decoration-thickness: var(--
 .about-analysis { display: grid; gap: var(--space-2); margin: var(--space-3) 0; }
 .about-analysis .banner { margin: 0; }
 .notice { border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-card); margin: var(--space-3) 0; }
-.exec { background: var(--grad-exec); border-top: var(--rule-bar) solid var(--color-rule-2); border-bottom: var(--rule-hair) solid var(--color-rule); padding: var(--space-2) var(--space-3); margin: var(--space-4) 0; }
+.exec { background: radial-gradient(farthest-side, var(--tint-exec) 60%, transparent); padding: var(--space-3) var(--space-4); margin: var(--space-4) 0; }
 /* three registers: source fact, source claim, interpretation */
 .reg { padding: var(--space-1) var(--space-3); border-radius: var(--radius-card); margin: var(--space-3) 0; }
 .reg > :first-child { margin-top: var(--space-2); }
@@ -191,7 +196,7 @@ nav a[aria-current="page"] { font-weight: 700; text-decoration-thickness: var(--
 .count-table th { font-weight: 400; }
 .count-table td { text-align: right; font-family: var(--font-figures); }
 /* M8.6 importance score: level colour + visible "Önem: …" text (board HABA-66 replaced the neutral-ink rule) */
-.score { min-width: 40px; height: 40px; flex: none; border-radius: var(--radius-card); background: var(--color-ink); color: var(--color-paper); display: grid; place-items: center; font-weight: 700; font-family: var(--font-figures); box-sizing: border-box; }
+.score { min-width: 40px; height: 40px; flex: none; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); display: grid; place-items: center; font-weight: 700; font-family: var(--font-figures); box-sizing: border-box; }
 .imp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); flex: none; }
 .imp-low .score { background: var(--color-imp-low-bg); color: var(--color-imp-low-ink); }
 .imp-medium .score { background: var(--color-imp-med-bg); color: var(--color-imp-med-ink); }
@@ -203,11 +208,11 @@ nav a[aria-current="page"] { font-weight: 700; text-decoration-thickness: var(--
 .badge.tone-positive { background: var(--color-tone-pos-bg); color: var(--color-tone-pos-ink); border: var(--rule-hair) solid var(--color-tone-pos); font-weight: 700; }
 .card.tone-negative { --card-wash: var(--color-tone-neg-wash); border-left: 4px solid var(--color-tone-neg); }
 .card.tone-positive { --card-wash: var(--color-tone-pos-wash); border-left: 4px solid var(--color-tone-pos); }
-.card.card-high { border-top: 3px solid var(--color-imp-high-bg); }
+.card.card-high { border-top: 3px solid var(--color-imp-high-line); }
 .legend { font-size: var(--text-s); margin: var(--space-3) 0; }
 .legend p { margin: var(--space-1) 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-/* header band */
-header { background: var(--grad-header); padding: var(--space-3) var(--space-4); border-bottom: var(--rule-bar) solid var(--color-rule-2); border-radius: var(--radius-card); }
+/* header: no own box; its tint is the page glow (M8.7) */
+header { padding: var(--space-3) 0; }
 header h1 { margin-top: 0; }
 header p { margin: var(--space-1) 0; }
 .score, .period, td, .badge { font-variant-numeric: tabular-nums; }
@@ -219,7 +224,7 @@ header p { margin: var(--space-1) 0; }
 .v-single_source { background: var(--color-v-single-bg); color: var(--color-v-ink); }
 .v-disputed { background: var(--color-v-disputed-bg); color: var(--color-v-ink); }
 .v-unverified { background: var(--color-v-unverified-bg); color: var(--color-v-ink); }
-.tag { font-size: 0.65em; font-weight: 400; color: var(--color-ink-2); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); padding: 0 var(--space-1); }
+.tag { font-size: 0.65em; font-weight: 400; color: var(--color-ink-2); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); padding: 0 var(--space-2); }
 .tag-interp { font-size: var(--text-xs); font-weight: 700; color: var(--color-ink); border-color: var(--color-interp); }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: var(--space-1) var(--space-2); border-bottom: var(--rule-hair) solid var(--color-rule); }
