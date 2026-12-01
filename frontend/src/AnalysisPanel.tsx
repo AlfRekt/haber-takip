@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createAnalysis, fetchAnalysis, fetchProviders } from './api'
+import { MetaItems } from './components'
 import { SOURCE_TYPE_HINTS, SOURCE_TYPE_LABELS, fmtDate } from './labels'
 import type { AnalysisSourceRef, EventAnalysis, InterpretationKind, ProviderInfo } from './types'
 
@@ -128,7 +129,7 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
         </p>
       )}
       {!current.available && <p className="error" role="note" data-testid="provider-unavailable">{current.detail ?? 'Sağlayıcı şu an kullanılamıyor.'}</p>}
-      <button type="button" onClick={generate} disabled={busy || !current.available}>
+      <button type="button" className="btn-primary" onClick={generate} disabled={busy || !current.available}>
         {busy ? 'Üretiliyor…' : current.is_demo ? 'Mock analiz oluştur (DEMO)' : `${current.label} ile analiz oluştur`}
       </button>
       {busy && (
@@ -206,7 +207,7 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
         </p>
       )}
       {meta.stale && (
-        <button type="button" onClick={generate} disabled={busy || !current.available}>
+        <button type="button" className="btn-primary" onClick={generate} disabled={busy || !current.available}>
           {busy ? 'Üretiliyor…' : current.is_demo ? 'Güncel kaynaklarla yeniden üret (mock)' : 'Güncel kaynaklarla yeniden üret'}
         </button>
       )}
@@ -286,7 +287,7 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
           <li key={s.ref}>
             [{s.ref}] <a href={s.url} target="_blank" rel="noreferrer noopener">{s.publisher}</a>{' '}
             <span className="badge" title={SOURCE_TYPE_HINTS[s.source_type]}>{SOURCE_TYPE_LABELS[s.source_type] ?? s.source_type}</span>
-            {s.contradicts && <span className="badge v-disputed" data-testid="source-contradicts">ÇELİŞİYOR</span>}
+            {s.contradicts && <span className="badge v-disputed" data-testid="source-contradicts">Çelişiyor</span>}
             {s.title && <div className="muted">Başlık: {s.title}</div>}
             <div className="muted">Yayın: {s.published_at ? fmtDate(s.published_at) : 'Yayın tarihi mevcut değil'}</div>
           </li>
@@ -294,12 +295,15 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
       </ul>
 
       <p className="muted" data-testid="analysis-meta">
-        Destek düzeyi: {SUPPORT_LABELS[meta.support_level]} — {meta.support_reason} · Sağlayıcı: {meta.provider}/{meta.model}
-        {meta.is_demo ? ' (DEMO)' : meta.external ? ' (harici)' : ' (yerel)'} · prompt {meta.prompt_version} ·
-        şema v{meta.schema_version} · girdi özeti {meta.input_hash.slice(0, 10)} · üretim {fmtDate(meta.created_at)}
-        {meta.duration_seconds != null && !meta.cached ? ` (${meta.duration_seconds} sn)` : ''}
-        {meta.cached ? ' (önbellekten)' : ''}
-        {meta.dropped_statements > 0 && ` · kaynaksız/doğrulanamadığı için çıkarılan ifade: ${meta.dropped_statements}`}
+        <MetaItems>
+          {`Destek düzeyi: ${SUPPORT_LABELS[meta.support_level]} — ${meta.support_reason}`}
+          {`Sağlayıcı: ${meta.provider}/${meta.model}${meta.is_demo ? ' (DEMO)' : meta.external ? ' (harici)' : ' (yerel)'}`}
+          {`prompt ${meta.prompt_version}`}
+          {`şema v${meta.schema_version}`}
+          {`girdi özeti ${meta.input_hash.slice(0, 10)}`}
+          {`üretim ${fmtDate(meta.created_at)}${meta.duration_seconds != null && !meta.cached ? ` (${meta.duration_seconds} sn)` : ''}${meta.cached ? ' (önbellekten)' : ''}`}
+          {meta.dropped_statements > 0 && `kaynaksız/doğrulanamadığı için çıkarılan ifade: ${meta.dropped_statements}`}
+        </MetaItems>
       </p>
       {meta.excluded_sources.length > 0 && (
         <p className="muted" data-testid="analysis-excluded">

@@ -212,10 +212,10 @@ describe('M3.7: dayanak alıntısı, genel şablon, karşı argüman dayanağı,
     expect(screen.getByTestId('analysis-unknowns')).toHaveTextContent('Dayanak bulunamadı')
   })
 
-  it('çelişen kaynak kaynak listesinde ÇELİŞİYOR rozetiyle gösterilir', async () => {
+  it('çelişen kaynak kaynak listesinde Çelişiyor rozetiyle gösterilir', async () => {
     setup({ existing: { ollama: rich() } })
     fireEvent.click(await screen.findByRole('button', { name: /Yerel model: qwen3:8b/ }))
-    expect(await screen.findByTestId('source-contradicts')).toHaveTextContent('ÇELİŞİYOR')
+    expect(await screen.findByTestId('source-contradicts')).toHaveTextContent('Çelişiyor')
   })
 })
 

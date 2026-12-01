@@ -3,6 +3,7 @@ import {
   EMPTY_CONGRESS_FILTERS, congressQuery, fetchCongressReview, fetchCongressTrades, validateCongressFilters,
   type CongressFilters,
 } from './api'
+import { Loading, MetaItems } from './components'
 import { CONGRESS_NOTICE, OWNER_LABELS, PARSE_STATUS_LABELS, TX_TYPE_LABELS, fmtDate, fmtIsoDay } from './labels'
 import type { CongressReviewItem, CongressTrade, CongressTradePage } from './types'
 
@@ -64,7 +65,7 @@ export default function CongressTrades({ initialTicker = '' }: { initialTicker?:
 
       {invalid ? <p className="error" role="alert">{invalid}</p>
         : error ? <p className="error" role="alert">Kongre işlemleri yüklenemedi: {error}</p>
-        : !page ? <p>Yükleniyor…</p>
+        : !page ? <Loading />
         : page.items.length === 0 ? <p className="empty" role="status">Bu filtrelerle kayıtlı işlem yok.</p>
         : (
           <>
@@ -80,7 +81,7 @@ export default function CongressTrades({ initialTicker = '' }: { initialTicker?:
       <h3>Elle kontrol gerekli</h3>
       <p className="muted">Taranmış veya kısmen ayrıştırılamayan belgeler ile tekrar tekrar indirilemeyen PDF'ler. Bu belgelerdeki işlemler yukarıdaki tabloda eksik olabilir.</p>
       {reviewError ? <p className="error" role="alert">Elle kontrol listesi yüklenemedi: {reviewError}</p>
-        : !review ? <p>Yükleniyor…</p>
+        : !review ? <Loading />
         : review.length === 0 ? <p className="empty" role="status">Elle kontrol bekleyen belge yok.</p>
         : (
           <ul className="review-list" data-testid="review-list">
@@ -139,7 +140,7 @@ export function TradeTable({ items }: { items: CongressTrade[] }) {
             </td>
             <td className="doc">
               <a href={t.document_url} target="_blank" rel="noreferrer noopener">Resmî PDF</a>
-              <div className="muted">{PARSE_STATUS_LABELS[t.parse_status] ?? t.parse_status}{t.parsed_at && ` · alındı ${fmtDate(t.parsed_at)}`}</div>
+              <div className="muted"><MetaItems>{PARSE_STATUS_LABELS[t.parse_status] ?? t.parse_status}{t.parsed_at && `alındı ${fmtDate(t.parsed_at)}`}</MetaItems></div>
             </td>
           </tr>
         ))}

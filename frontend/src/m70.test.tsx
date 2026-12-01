@@ -55,11 +55,11 @@ describe('M7.0 rapor ekranı', () => {
     vi.stubGlobal('fetch', fetchMock)
     render(<App />)
     expect(await screen.findByTestId('period')).toHaveTextContent(/9 Mar 2026.*15 Mar 2026/)
-    expect(screen.getByText('Sonraki hafta ▶')).toBeDisabled()
-    fireEvent.click(screen.getByText('◀ Önceki hafta'))
+    expect(screen.getByText('Sonraki hafta')).toBeDisabled()
+    fireEvent.click(screen.getByText('Önceki hafta'))
     await waitFor(() => expect(fetchMock).toHaveBeenLastCalledWith('/api/report/weekly?date_from=2026-03-02&date_to=2026-03-08'))
-    await waitFor(() => expect(screen.getByText('Sonraki hafta ▶')).toBeEnabled())
-    fireEvent.click(screen.getByText('Sonraki hafta ▶')) // bitiş bugüne ulaşır → varsayılan haftaya döner
+    await waitFor(() => expect(screen.getByText('Sonraki hafta')).toBeEnabled())
+    fireEvent.click(screen.getByText('Sonraki hafta')) // bitiş bugüne ulaşır → varsayılan haftaya döner
     await waitFor(() => expect(fetchMock).toHaveBeenLastCalledWith('/api/report/weekly'))
   })
 
@@ -73,7 +73,7 @@ describe('M7.0 rapor ekranı', () => {
     fireEvent.click(screen.getByText('Tüm tarihler'))
     await waitFor(() => expect(fetchMock).toHaveBeenLastCalledWith('/api/report/weekly?period=all'))
     await waitFor(() => expect(screen.getByTestId('period')).toHaveTextContent('Dönem: Tüm tarihler'))
-    expect(screen.getByText('◀ Önceki hafta')).toBeDisabled()
+    expect(screen.getByText('Önceki hafta')).toBeDisabled()
   })
 
   it('Veri filtresinde "Hepsi" seçeneği demo=all ister', async () => {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { EMPTY_FILTERS, fetchWeeklyReport, filtersToQuery, validateFilters, type Filters } from './api'
-import { DemoBadge, DemoBanner, VerificationBadge } from './components'
+import { DemoBadge, DemoBanner, Loading, MetaItems, VerificationBadge } from './components'
 import { CATEGORY_LABELS, KIND_LABELS, LEVEL_LABELS, VERIFICATION_LABELS, eventDateLabel, fmtEventDate, fmtIsoDay, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL, shiftIsoDay, summaryRepeatsTitle } from './labels'
 import type { WeeklyReport } from './types'
 
@@ -61,9 +61,9 @@ export default function EventList() {
       <span className="muted">
         (olay tarihi, UTC{report.period_default ? '; varsayılan: bugün dahil son 7 gün' : ''})
       </span>{' '}
-      <button type="button" disabled={!start || !end} onClick={() => shiftWeek(-7)}>◀ Önceki hafta</button>
+      <button type="button" disabled={!start || !end} onClick={() => shiftWeek(-7)}>Önceki hafta</button>
       <button type="button" disabled={!start || !end || report.period_default || end >= today} onClick={() => shiftWeek(7)}>
-        Sonraki hafta ▶
+        Sonraki hafta
       </button>
       {start || end ? (
         <button type="button" onClick={() => set({ dateFrom: '', dateTo: '', allDates: true })}>Tüm tarihler</button>
@@ -142,7 +142,7 @@ export default function EventList() {
       {!rangeError && result?.error && result.query === query && (
         <p className="error" role="alert">Rapor yüklenemedi: {result.error}</p>
       )}
-      {loading && <p>Yükleniyor…</p>}
+      {loading && <Loading />}
 
       {fresh && (
         <>
@@ -155,12 +155,11 @@ export default function EventList() {
                 <ol className="top-events" data-testid="top-events">
                   {report.top_events!.map((t) => (
                     <li key={t.id}>
-                      <span>
-                        <a href={`#/event/${t.id}`}>{t.title}</a>{' '}
-                        <span className="muted">
-                          · {CATEGORY_LABELS[t.category] ?? t.category} · {VERIFICATION_LABELS[t.verification_status] ?? t.verification_status}
-                        </span>
-                      </span>{' '}
+                      <MetaItems>
+                        <a href={`#/event/${t.id}`}>{t.title}</a>
+                        <span className="muted">{CATEGORY_LABELS[t.category] ?? t.category}</span>
+                        <span className="muted">{VERIFICATION_LABELS[t.verification_status] ?? t.verification_status}</span>
+                      </MetaItems>{' '}
                       <span className="top-score">{Math.round(t.importance_score)}/100</span>
                     </li>
                   ))}

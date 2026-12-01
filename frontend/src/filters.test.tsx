@@ -64,7 +64,8 @@ describe('filtre arayüzü', () => {
       vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ...base, filters_applied: true }) }),
     )
     render(<App />)
-    expect(await screen.findByRole('status')).toHaveTextContent('Seçilen filtrelere uyan olay yok')
+    // M8.5: the loading line is also role=status, so look the empty state up by text
+    expect(await screen.findByText(/Seçilen filtrelere uyan olay yok/)).toHaveAttribute('role', 'status')
   })
 
   it('geçersiz tarih aralığında uyarı gösterir ve o aralık için istek atmaz', async () => {

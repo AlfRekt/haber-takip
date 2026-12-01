@@ -97,7 +97,8 @@ describe('revizyon geçmişi bölümü (M2.7)', () => {
     expect(sec.textContent).toContain('Tespit zamanı, revizyonun yayın tarihi değildir')
     expect(sec.textContent).toContain('farklı sonuç üretebilir')
     expect(screen.getAllByText(/Yayın tarihi mevcut değil/).length).toBeGreaterThan(0)
-    const header = document.querySelector('article .meta .muted')!.textContent!
+    // M8.5: event date and first publication are separate meta items; read both
+    const header = Array.from(document.querySelectorAll('article .meta .muted')).slice(0, 2).map((e) => e.textContent).join(' ')
     expect(header).toContain('İlk yayın: Yayın tarihi mevcut değil')
     expect(header).not.toContain('13 Eki') // revizyonun tespit zamanı başlıktaki yayın tarihine sızmaz
   })

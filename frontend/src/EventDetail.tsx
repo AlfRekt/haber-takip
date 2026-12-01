@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchEvent } from './api'
-import { DemoBadge, DemoBanner, VerificationBadge } from './components'
+import { DemoBadge, DemoBanner, Loading, MetaItems, VerificationBadge } from './components'
 import { CATEGORY_LABELS, SOURCE_TYPE_HINTS, SOURCE_TYPE_LABELS,eventDateLabel, fmtDate, fmtEventDate, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL, summaryRepeatsTitle } from './labels'
 import AnalysisPanel from './AnalysisPanel'
 import EventCongressPanel from './EventCongressPanel'
@@ -22,12 +22,11 @@ export default function EventDetail({ id }: { id: number }) {
     }
   }, [event])
 
-  if (error) return <p className="error">Olay yüklenemedi: {error}</p>
-  if (!event) return <p>Yükleniyor…</p>
+  if (error) return <p className="error" role="alert">Olay yüklenemedi: {error}</p>
+  if (!event) return <Loading />
 
   return (
     <article>
-      <a href="#/">← Haftalık rapor</a>
       {event.redirected_from != null && (
         <p className="notice" role="status" data-testid="merged-notice">
           Açtığınız kayıt (#{event.redirected_from}) aynı haberin kopyası olduğu için bu olayla (#{event.id}) birleştirildi.
@@ -44,10 +43,8 @@ export default function EventDetail({ id }: { id: number }) {
         {(event.kind ?? 'event') === 'event' && event.topic_label && <span className="badge" data-testid="topic-badge">{event.topic_label}</span>}
         {event.kind === 'document' && <span className="badge">Belge (olay değil)</span>}
         {event.kind === 'indicator' && <span className="badge">Gösterge (olay değil)</span>}
-        <span className="muted">
-          {eventDateLabel(event.event_type, event.kind)}: {fmtEventDate(event.event_date, event.event_date_precision)} · İlk yayın:{' '}
-          {fmtPublished(event.published_at)}
-        </span>
+        <span className="muted">{eventDateLabel(event.event_type, event.kind)}: {fmtEventDate(event.event_date, event.event_date_precision)}</span>
+        <span className="muted">İlk yayın: {fmtPublished(event.published_at)}</span>
         <span className="muted" data-testid="last-ingested">
           {LAST_INGESTED_LABEL}: {fmtLastIngested(event.source_last_ingested_at)}
         </span>
@@ -58,8 +55,11 @@ export default function EventDetail({ id }: { id: number }) {
         ? <p className="muted">Kaynak başlıktan ayrı bir özet vermiyor.</p>
         : <p>{event.summary}</p>}
       <p className="muted">
-        Şirketler: {event.companies.join(', ') || '—'} · Sektörler: {event.sectors.join(', ') || '—'} · Ülkeler:{' '}
-        {event.countries.join(', ') || '—'}
+        <MetaItems>
+          {`Şirketler: ${event.companies.join(', ') || '—'}`}
+          {`Sektörler: ${event.sectors.join(', ') || '—'}`}
+          {`Ülkeler: ${event.countries.join(', ') || '—'}`}
+        </MetaItems>
       </p>
 
       {(event.kind ?? 'event') === 'event' && (
@@ -124,7 +124,11 @@ export default function EventDetail({ id }: { id: number }) {
             {(event.related_suggestions ?? []).map((r) => (
               <li key={r.event_id}>
                 <a href={`#/event/${r.event_id}`}>{r.title}</a>{' '}
-                <span className="muted">({r.source_types.map((t) => SOURCE_TYPE_LABELS[t] ?? t).join(', ')}) — {r.reasons.join('; ')}</span>
+                <span className="muted">({r.source_types.map((t) => SOURCE_TYPE_LABELS[t] ?? t).join(', ')})</span>
+                <details>
+                  <summary>Gerekçe</summary>
+                  <p className="muted">{r.reasons.join('; ')}</p>
+                </details>
               </li>
             ))}
           </ul>
@@ -137,22 +141,29 @@ export default function EventDetail({ id }: { id: number }) {
       <ul className="sources">
         {event.sources.map((s) => (
           <li key={s.id} className={s.contradicts ? 'contradicts' : ''}>
-            <a href={s.url} target="_blank" rel="noreferrer noopener">{s.publisher}</a>{' '}
-            <span className="badge" title={SOURCE_TYPE_HINTS[s.source_type]}>{SOURCE_TYPE_LABELS[s.source_type] ?? s.source_type}</span>
-            {s.contradicts && <span className="badge v-disputed">Çelişiyor</span>}
-            {s.wire_origin && <span className="muted"> · ajans kaynağı: {s.wire_origin}</span>}
+            <div className="meta">
+              <a href={s.url} target="_blank" rel="noreferrer noopener">{s.publisher}</a>{' '}
+              <span className="badge" title={SOURCE_TYPE_HINTS[s.source_type]}>{SOURCE_TYPE_LABELS[s.source_type] ?? s.source_type}</span>
+              {s.contradicts && <span className="badge v-disputed">Çelişiyor</span>}
+              {s.wire_origin && <span className="muted">ajans kaynağı: {s.wire_origin}</span>}
+            </div>
             {s.title && <div className="muted">Başlık: {s.title}</div>}
             {s.claim && <div>Kaynağın iddiası: {s.claim}</div>}
             <div className="muted">
-              Yayın: {fmtPublished(s.published_at)}
-              {s.first_seen_at ? ` · kaynağın ilk görülme zamanı (yayın değil): ${fmtDate(s.first_seen_at)}` : ''}
-              {' '}· Sisteme alınma: {fmtDate(s.ingested_at)}{s.provider ? ` · sağlayıcı: ${s.provider}` : ''}
+              <MetaItems>
+                {`Yayın: ${fmtPublished(s.published_at)}`}
+                {s.first_seen_at && `kaynağın ilk görülme zamanı (yayın değil): ${fmtDate(s.first_seen_at)}`}
+                {`Sisteme alınma: ${fmtDate(s.ingested_at)}`}
+                {s.provider && `sağlayıcı: ${s.provider}`}
+              </MetaItems>
             </div>
           </li>
         ))}
       </ul>
 
       <EventCongressPanel eventId={event.id} />
+      {/* single in-page return link, at the end so it does not sit under the nav link to the same page */}
+      <p><a href="#/">Haftalık rapora dön</a></p>
     </article>
   )
 }

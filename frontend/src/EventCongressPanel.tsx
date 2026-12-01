@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchEventCongressTrades } from './api'
 import { TradeTable } from './CongressTrades'
+import { Loading, MetaItems } from './components'
 import { CONGRESS_NOTICE } from './labels'
 import type { EventCongressTradePage } from './types'
 
@@ -40,17 +41,20 @@ export default function EventCongressPanel({ eventId }: { eventId: number }) {
   return (
     <details data-testid="event-congress" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary><h3 style={{ display: 'inline' }}>İlgili kamu bildirimleri (ABD Kongresi)</h3></summary>
-      <div className="banner" role="note" data-testid="congress-notice">{CONGRESS_NOTICE}</div>
+      <div className="banner banner-warn" role="note" data-testid="congress-notice">{CONGRESS_NOTICE}</div>
       <p className="muted">{EVENT_CONGRESS_NOTE}</p>
       {error ? <p className="error" role="alert">Kongre bildirimleri yüklenemedi: {error}</p>
-        : !page ? <p>Yükleniyor…</p>
+        : !page ? <Loading />
         : page.event_tickers.length === 0 ? <p className="muted">Bu olay için sembol yok; eşleşen bildirim gösterilmez. {page.no_ticker_reason}</p>
         : (
           <>
             <p className="muted">
-              Olayın sembolü: {page.event_tickers.map((t, i) => (
-                <span key={t}>{i > 0 && ', '}<a href={`#/congress?ticker=${encodeURIComponent(t)}`}>{t}</a></span>
-              ))} (Kongre İşlemleri ekranında aç) · Sembol kaynağı: {basisText(page)}
+              <MetaItems>
+                <>Olayın sembolü: {page.event_tickers.map((t, i) => (
+                  <span key={t}>{i > 0 && ', '}<a href={`#/congress?ticker=${encodeURIComponent(t)}`}>{t}</a></span>
+                ))} (Kongre İşlemleri ekranında aç)</>
+                {`Sembol kaynağı: ${basisText(page)}`}
+              </MetaItems>
             </p>
             {page.items.length === 0 ? <p className="muted">Bu sembolle eşleşen kamu bildirimi yok.</p> : (
               <>

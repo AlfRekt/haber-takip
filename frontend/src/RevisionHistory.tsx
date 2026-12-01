@@ -1,3 +1,4 @@
+import { MetaItems } from './components'
 import { fmtDate, fmtDay } from './labels'
 import type { Observation, Revision } from './types'
 
@@ -30,21 +31,21 @@ export default function RevisionHistory({ obs }: { obs: Observation }) {
           </tr>
           <tr>
             <th>Güncel değer</th>
-            <td>{withUnit(obs.current_value, obs.units)} <span className="muted">· son kontrol: {fmtDate(obs.last_checked_at)}</span></td>
+            <td><MetaItems>{withUnit(obs.current_value, obs.units)}<span className="muted">son kontrol: {fmtDate(obs.last_checked_at)}</span></MetaItems></td>
           </tr>
         </tbody>
       </table>
 
       {obs.data_quality === 'unit_changed' && (
-        <p className="warn" role="alert">
+        <p className="banner banner-warn" role="alert">
           Veri kalitesi uyarısı: kaynak birimi bu dönem için değişti; eski ve yeni değerler doğrudan karşılaştırılamaz.
         </p>
       )}
       {obs.last_check_issue === 'unit_missing' && (
-        <p className="warn">Son kontrolde kaynak birim vermedi; mevcut kayıt korundu, birim uydurulmadı.</p>
+        <p className="banner banner-warn">Son kontrolde kaynak birim vermedi; mevcut kayıt korundu, birim uydurulmadı.</p>
       )}
       {obs.last_check_issue === 'invalid_value' && (
-        <p className="warn">Son kontrolde kaynak geçerli bir değer vermedi; mevcut kayıt korundu.</p>
+        <p className="banner banner-warn">Son kontrolde kaynak geçerli bir değer vermedi; mevcut kayıt korundu.</p>
       )}
 
       {revisions.length === 0 ? (
@@ -80,7 +81,7 @@ export default function RevisionHistory({ obs }: { obs: Observation }) {
         edilirse daha önce alınmış raporlar farklı sonuç üretebilir; ilk alınan değer yukarıda korunur.
       </p>
       {obs.source_ref && (
-        <p className="muted">Kaynak: {obs.series_id}, dönem {fmtDay(obs.period)} · resmî API referansı (çağırmak için anahtar gerekir): <code>{obs.source_ref}</code></p>
+        <p className="muted"><MetaItems>{`Kaynak: ${obs.series_id}, dönem ${fmtDay(obs.period)}`}<>resmî API referansı (çağırmak için anahtar gerekir): <code>{obs.source_ref}</code></></MetaItems></p>
       )}
     </section>
   )

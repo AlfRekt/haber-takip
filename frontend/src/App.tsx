@@ -20,8 +20,9 @@ export default function App() {
       <header>
         <h1>Piyasa İstihbarat</h1>
         <p className="muted">Haftalık Piyasa Raporu · Bu uygulama yatırım tavsiyesi vermez.</p>
-        <nav aria-label="Bölümler">
-          <a href="#/">Haftalık rapor</a> · <a href="#/congress">Kongre İşlemleri</a>
+        <nav aria-label="Bölümler" className="inline-list">
+          <a href="#/" aria-current={route.page === 'list' ? 'page' : undefined}>Haftalık rapor</a>{' '}
+          <a href="#/congress" aria-current={route.page === 'congress' ? 'page' : undefined}>Kongre İşlemleri</a>
         </nav>
       </header>
       {route.page === 'event' ? <EventDetail key={route.id} id={route.id} />
