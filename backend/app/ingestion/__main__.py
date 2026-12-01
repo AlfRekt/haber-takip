@@ -18,7 +18,7 @@ from .runner import build_adapters, failures, make_http_factory, run_all, run_du
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Canlı veri kaynaklarından toplama")
-    ap.add_argument("--providers", help="virgülle: sec_edgar,eia,official_rss,finnhub,alpha_vantage,gdelt,gnews,house_fd_index,house_fd_pdf (varsayılan: hepsi)")
+    ap.add_argument("--providers", help="virgülle: sec_edgar,eia,official_rss,finnhub,alpha_vantage,gdelt,gnews,alpaca,house_fd_index,house_fd_pdf (varsayılan: hepsi)")
     ap.add_argument("--days", type=int, default=settings.ingest_lookback_days)
     ap.add_argument("--limit", type=int, help="house_fd_pdf: bu çalıştırmada en çok N PDF (ayar ve kod tavanını aşamaz)")
     mode = ap.add_mutually_exclusive_group()

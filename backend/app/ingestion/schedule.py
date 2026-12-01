@@ -27,6 +27,7 @@ SCHEDULE: dict[str, SourceSchedule] = {
     "official_rss": SourceSchedule(60, 48),
     "finnhub": SourceSchedule(60, 48),
     "gnews": SourceSchedule(360, 36),
+    "alpaca": SourceSchedule(60, 24),  # M9.1: one request/run, 200/min limit; ~15 min delay on Basic
     "alpha_vantage": SourceSchedule(240, None),
     "gdelt": SourceSchedule(60, None),
     "house_fd_index": SourceSchedule(1440, 72),  # index updated ~daily; 72h tolerates a weekend gap

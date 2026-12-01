@@ -50,6 +50,12 @@ PERMISSIONS: dict[str, SourcePermission] = {p.provider: p for p in [
         "ToS: veri veya TÜREV SONUÇLAR Finnhub'ın yazılı onayı olmadan hiçbir 3. tarafla paylaşılamaz; harici AI sağlayıcısına göndermek bunu kapsar. "
         "Yazılı onay yoksa YASAK. Yerel işleme (veri makineden çıkmaz) ve kişisel kullanım serbest.",
         evidence_url="https://finnhub.io/terms-of-service", verified_on="2026-10-15"),
+    SourcePermission(
+        "alpaca", "prohibited",
+        "Alpaca MSA §9(i): veriyi saklayabilen, eğitimde veya kendi amacıyla kullanabilen bir AI aracına vermek yasak; harici AI "
+        "sağlayıcısına gönderim YASAK. Yerel model (veri makineden çıkmaz) ve kişisel, ticari olmayan kullanım serbest (§6(b)).",
+        evidence_url="https://files.alpaca.markets/disclosures/library/Alpaca+-+Market+Data+-+Master+Services+Agreement.pdf",
+        verified_on="2026-12-01"),
 ]}
 
 

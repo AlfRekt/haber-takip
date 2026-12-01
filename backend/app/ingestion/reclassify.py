@@ -37,7 +37,7 @@ class Change:
 
 
 # M7.1: başlığı `classify_title` ile sınıflandırılan sağlayıcılar (official_rss: company_pr/regulator; gnews/finnhub: news_aggregated)
-TITLE_CLASSIFIED_PROVIDERS = {"official_rss", "gnews", "finnhub", "gdelt", "alpha_vantage"}
+TITLE_CLASSIFIED_PROVIDERS = {"official_rss", "gnews", "finnhub", "gdelt", "alpha_vantage", "alpaca"}
 
 
 def _eligible(e: Event) -> bool:

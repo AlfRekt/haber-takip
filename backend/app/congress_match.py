@@ -11,7 +11,7 @@ from .models import Event
 
 TICKER_BASIS = "watchlist_canonical_name"
 STORED_BASIS = "event_tickers"
-STRONG_PROVIDERS = {"sec_edgar", "finnhub", "gnews"}  # company from CIK / symbol query, not a headline alias
+STRONG_PROVIDERS = {"sec_edgar", "finnhub", "gnews", "alpaca"}  # company from CIK / symbol query, not a headline alias
 _BY_NAME = {c.name: c.ticker for c in WATCHLIST.values()}
 
 

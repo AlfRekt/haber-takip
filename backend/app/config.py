@@ -60,6 +60,12 @@ class Settings(BaseSettings):
     # M5.3: PTR PDF download + parsing. Separate flag, default OFF (index flag alone never downloads PDFs).
     house_fd_pdf_enabled: bool = False
     house_fd_pdf_max_per_run: int = 10  # capped in code at house_ptr_pdf.HARD_MAX_PER_RUN
+    # M9.1: Alpaca Market Data News (Basic). Default OFF; keys only from backend env, sent as request headers.
+    alpaca_news_enabled: bool = False
+    alpaca_api_key_id: str | None = None
+    alpaca_api_secret_key: str | None = None
+    alpaca_news_symbols: str = "NVDA,MSFT,AMD,GOOGL,AMZN,AAPL"  # watchlist tickers only
+    alpaca_news_max_items: int = 50  # per run; capped in code at alpaca_news.MAX_ITEMS_CAP
 
 
 settings = Settings()
