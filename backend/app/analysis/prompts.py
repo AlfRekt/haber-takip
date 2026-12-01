@@ -8,7 +8,7 @@ import json
 from .glossary import glossary_for_text
 from .provider import AnalysisInput
 
-PROMPT_VERSION = "ollama-8"  # M10.0: prediction bölümü; ollama-7 (M3.9): effect_target/effect_direction alanları
+PROMPT_VERSION = "ollama-9"  # M10.1: en az 1 tahmin zorunlu; ollama-8 (M10.0): prediction bölümü; ollama-7 (M3.9): effect_target/effect_direction alanları
 KINDS = ["why_it_matters", "affected", "mechanism", "scenario_positive", "scenario_negative"]
 HORIZONS = ["1 hafta", "1 ay", "3 ay"]
 
@@ -34,7 +34,7 @@ HARD RULES
 15. You only see headlines. Never say what a report, article, filing or statement "contains", "details" or "explains". Do not link two events as cause and effect unless the quoted phrase itself links them.
 16. Avoid definite verbs such as göstermek, kanıtlamak, doğrulamak, ima etmek, yol açmak. Describe only a POSSIBLE effect on a named party, using "-abilir".
 17. For every interpretation also fill "effect_target" and "effect_direction". effect_target: the affected party or thing, copied EXACTLY (same words, no inflection suffix) from the evidence phrase or from event.companies / event.sectors / event.countries; use "" if it is not literally there. effect_direction: "increase" or "decrease" ONLY if the evidence phrase itself says something rises/falls; "change" if the party may be affected but no direction is stated; "unclear" if unsure. Never guess a direction.
-18. "prediction" is a SEPARATE section and the ONLY place where rules 3, 12 and 16 (hedging) do NOT apply. For each item give a definite price direction call: ticker_or_entity (a company/entity name copied EXACTLY from the sources or event.companies; never a ticker that is not in the input), direction "up" or "down" (no other value), horizon ("1 hafta", "1 ay" or "3 ay"), rationale (1-3 Turkish sentences, definite, based only on the sources), evidence_refs (the S# sources the call is based on), strongest_counter (ONE Turkish sentence: the strongest argument against the call). Rules 1, 4, 5, 6, 8, 11, 13 and 15 still apply: no outside facts, no numbers or names that are not in the input, NO probability percentages. Write 0-2 items; if the sources do not support a direction, or sources_disagree is true, return an empty "items" list.
+18. "prediction" is a SEPARATE section and the ONLY place where rules 3, 12 and 16 (hedging) do NOT apply. For each item give a definite price direction call: ticker_or_entity (a company/entity name copied EXACTLY from the sources or event.companies; never a ticker that is not in the input), direction "up" or "down" (no other value), horizon ("1 hafta", "1 ay" or "3 ay"), rationale (1-3 Turkish sentences, definite, based only on the sources), evidence_refs (the S# sources the call is based on), strongest_counter (ONE Turkish sentence: the strongest argument against the call). Rules 1, 4, 5, 6, 8, 11, 13 and 15 still apply: no outside facts, no numbers or names that are not in the input, NO probability percentages. ALWAYS write 1-2 items, even when only headlines are available: pick the direction the headline most plausibly implies for the main company in event.companies (or the main named entity), and state it plainly ("... yükselir" / "... düşer"). If the evidence is thin or sources_disagree is true, still give ONE direction and put that weakness in strongest_counter. Rule 17's "never guess" applies only to effect_direction in interpretations, not here. In rationale AND strongest_counter, name ONLY companies, countries and markets that are written in the input; if the headline names no country, name none (an item mentioning any other name is discarded).
 Output ONLY a JSON object that matches the given schema."""
 
 
@@ -86,7 +86,7 @@ def response_schema(refs: list[str]) -> dict:
             "effect_direction": {"type": "string", "enum": ["increase", "decrease", "change", "unclear"]},
         })},
         "watch_items": {"type": "array", "maxItems": 3, "items": {"type": "string", "minLength": 1, "maxLength": 120}},
-        "prediction": obj({"items": {"type": "array", "maxItems": 2, "items": obj({
+        "prediction": obj({"items": {"type": "array", "minItems": 1, "maxItems": 2, "items": obj({
             "ticker_or_entity": {"type": "string", "minLength": 1, "maxLength": 60},
             "direction": {"type": "string", "enum": ["up", "down"]},
             "horizon": {"type": "string", "enum": HORIZONS},

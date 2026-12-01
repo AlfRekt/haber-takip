@@ -186,3 +186,11 @@ def test_response_schema_and_prompt_carry_prediction():
     assert props["direction"]["enum"] == ["up", "down"] and props["horizon"]["enum"] == ["1 hafta", "1 ay", "3 ay"]
     assert props["evidence_refs"]["items"]["enum"] == ["S1", "S2"] and props["evidence_refs"]["minItems"] == 1
     assert '"prediction"' in prompts.SYSTEM and "NO probability" in prompts.SYSTEM
+
+
+def test_m101_prompt_and_schema_require_at_least_one_prediction():
+    """M10.1: canlı denemede (olay #327) model boş liste döndürdü; kurul kararı her analizde yön ister."""
+    sch = prompts.response_schema(["S1"])["properties"]["prediction"]["properties"]["items"]
+    assert sch["minItems"] == 1 and sch["maxItems"] == 2
+    assert "ALWAYS write 1-2 items" in prompts.SYSTEM
+    assert 'return an empty "items" list' not in prompts.SYSTEM and "Write 0-2 items" not in prompts.SYSTEM

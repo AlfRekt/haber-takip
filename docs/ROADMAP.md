@@ -146,7 +146,7 @@
 
 - [x] Finnhub canlı testi M3.3'te yapılamadı (anahtar yoktu) → M3.4'te yapıldı.
 - [x] Yapılandırılmış analiz şeması (olgu / kaynak iddiası / AI yorumu / karşı argüman / bilinmeyen), kaynak takma adları, kesin tahmin reddi.
-  - [x] M10.0 (HABA-72, 2026-12-01): CLAUDE.md §5 güncel kuralıyla kesin yön tahmini. M10.0a (HABA-73) backend `content.prediction` (şema 4); M10.0b (HABA-74) frontend analiz panelinde "4. Tahmin" bölümü (Yükseliş/Düşüş rozeti, ufuk, gerekçe, [S#], en güçlü karşı argüman). Haftalık kartlar ve Kongre ekranı tahmin içermez. Açık: gerçek model (Ollama) tahmin kalitesi ölçülmedi.
+  - [x] M10.0 (HABA-72, 2026-12-01): CLAUDE.md §5 güncel kuralıyla kesin yön tahmini. M10.0a (HABA-73) backend `content.prediction` (şema 4); M10.0b (HABA-74) frontend analiz panelinde "4. Tahmin" bölümü (Yükseliş/Düşüş rozeti, ufuk, gerekçe, [S#], en güçlü karşı argüman). Haftalık kartlar ve Kongre ekranı tahmin içermez. M10.1: `ollama-9` en az 1 tahmin ister (#327 canlı denemesi boş dönmüştü); düzeltme sonrası #327'de tahmin korumalardan geçti. Açık: gerçek model tahmin kalitesi birden çok olayda ölçülmedi.
 - [x] Değiştirilebilir sağlayıcı arayüzü + ağsız mock sağlayıcı; gerçek AI bağlanmadı.
 - [x] Önbellek (`event_analyses`): sürüm, sağlayıcı/model, kaynak kimlikleri, bayat tespiti; otomatik üretim yok.
 - [x] Kaynak denetimi: desteklenmeyen ifade çıkarılır → "bilinmeyen"; bağımsız teyit yoksa düşük güven.
