@@ -130,6 +130,7 @@ _APPOINT_ROLE = _p(r"\b(ceo|cfo|coo|cto|chief|president|chair(man|woman)?|board 
 _RESULT_VERB = _p(r"\b(announces?|reports?|releases?|delivers?|posts?|reported)\b")
 _RESULT_PERIOD = _p(r"\b(financial|quarter(ly)?|fiscal|full[- ]year|annual|first[- ]quarter|second[- ]quarter|third[- ]quarter|fourth[- ]quarter|q[1-4])\b")
 _RESULT_NOUN = _p(r"\b(results|earnings|revenue|profit)\b")
+_COMPLIANCE_PROGRAM = _p(r"\bcompliance (programs?|programmes?)\b")
 
 CONTENT: list[Rule] = [
     Rule("content.financial_results", "earnings", "event", (_RESULT_VERB, _RESULT_PERIOD, _RESULT_NOUN),
@@ -159,13 +160,15 @@ CONTENT: list[Rule] = [
     Rule("content.product_announced", "product_tech", "event", (_PRODUCT_GENERIC_VERB, _PRODUCT_SPECIFIC_NOUN),
          description="'announces' + ÖZGÜL ürün adı"),
     # ---- M7.1: news_aggregated/company_pr sınıflandırılmamış başlıklarından çıkan kurallar ----
+    # M10.6: şirketin kendi "export control compliance program" duyurusu bir kısıtlama OLAYI değildir (risk azaltan iç uyum adımı);
+    # bu başlıklar export_control (olumsuz ton) almaz, sınıflandırılmamış kalır.
     Rule("content.export_control_phrase", "export_control", "event",
-         (_p(r"\bexport (controls?|curbs?|restrictions?|bans?)\b"),), description="özgül ihracat kontrolü ifadesi"),
+         (_p(r"\bexport (controls?|curbs?|restrictions?|bans?)\b"),), none_of=(_COMPLIANCE_PROGRAM,), description="özgül ihracat kontrolü ifadesi"),
     Rule("content.export_control", "export_control", "event",
          (_p(r"\b(china|chinese|beijing|hong kong|asia\w*)\b"),
           _p(r"\b(restrict\w*|curbs?|smuggl\w*|entity list|sanction\w*|bans?|banned|blacklist\w*)\b"),
           _p(r"\b(chips?|semiconductors?|gpus?|servers?|ai|tech|technology)\b")),
-         description="Çin/Asya + kısıtlama/kaçakçılık + çip/teknoloji (3 sinyal)"),
+         none_of=(_COMPLIANCE_PROGRAM,), description="Çin/Asya + kısıtlama/kaçakçılık + çip/teknoloji (3 sinyal)"),
     Rule("content.management_return", "management_change", "event",
          (_p(r"\b(reinstat\w*|resign(s|ed|ation)?|steps? down|stepped down|ousts?|ousted)\b"), _APPOINT_ROLE),
          description="göreve iade/istifa fiili + görev"),
