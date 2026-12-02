@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import CongressTrades from './CongressTrades'
 import EventDetail from './EventDetail'
 import EventList from './EventList'
+import MergeReview from './MergeReview'
 import SourcesPanel from './SourcesPanel'
 import './index.css'
 import { parseRoute } from './route'
@@ -22,11 +23,13 @@ export default function App() {
         <p className="muted">Haftalık Piyasa Raporu · Bu uygulama yatırım tavsiyesi vermez.</p>
         <nav aria-label="Bölümler" className="inline-list">
           <a href="#/" aria-current={route.page === 'list' ? 'page' : undefined}>Haftalık rapor</a>{' '}
-          <a href="#/congress" aria-current={route.page === 'congress' ? 'page' : undefined}>Kongre İşlemleri</a>
+          <a href="#/congress" aria-current={route.page === 'congress' ? 'page' : undefined}>Kongre İşlemleri</a>{' '}
+          <a href="#/merges" aria-current={route.page === 'merges' ? 'page' : undefined}>Birleştirme önerileri</a>
         </nav>
       </header>
       {route.page === 'event' ? <EventDetail key={route.id} id={route.id} />
         : route.page === 'congress' ? <CongressTrades key={route.ticker ?? ''} initialTicker={route.ticker} />
+        : route.page === 'merges' ? <MergeReview />
         : <EventList />}
       <SourcesPanel />
     </main>

@@ -9,9 +9,12 @@ from sqlalchemy.orm import Session, selectinload
 from ..db import get_db
 from ..models import Event, IndicatorObservation, MergeSuggestion
 from ..schemas import RelatedSuggestion
-from ..presentation import event_detail, event_summary
-from ..regroup import MERGED_KIND, resolve_event_id
-from ..schemas import EventDetail, EventSummary, MergeSuggestionOut, ReportHighlight, WeeklyReport
+from ..presentation import event_detail, event_summary, source_out
+from ..regroup import MERGED_KIND, Plan, PlannedMerge, ensure_merge_schema, resolve_event_id
+from ..regroup import apply as regroup_apply
+from ..schemas import (EventDetail, EventSummary, MergeDecisionOut, MergeReviewItem, MergeSuggestionOut, ReportHighlight, ReviewEvent,
+                       WeeklyReport)
+from ..verification import verify
 
 router = APIRouter(prefix="/api")
 
@@ -163,7 +166,8 @@ def get_event(event_id: int, db: Session = Depends(get_db)):
             IndicatorObservation.provider == o.provider, IndicatorObservation.series_id == o.series_id,
             IndicatorObservation.period < o.period).order_by(IndicatorObservation.period.desc()).limit(1))
     related = []
-    for sug in db.scalars(select(MergeSuggestion).where((MergeSuggestion.event_id == e.id) | (MergeSuggestion.other_event_id == e.id))):
+    for sug in db.scalars(select(MergeSuggestion).where(((MergeSuggestion.event_id == e.id) | (MergeSuggestion.other_event_id == e.id))
+                                                        & (MergeSuggestion.status != "rejected"))):  # M10.10: reddedilen gösterilmez
         other_id = sug.other_event_id if sug.event_id == e.id else sug.event_id
         other = db.scalar(select(Event).options(selectinload(Event.sources)).where(Event.id == other_id))
         if other is not None:
@@ -222,5 +226,69 @@ def weekly_report(rf: ReportFilters = Depends(get_report_filters), db: Session =
 
 @router.get("/grouping/suggestions", response_model=list[MergeSuggestionOut])
 def merge_suggestions(db: Session = Depends(get_db)):
-    """Otomatik birleştirilmeyen belirsiz eşleşmeler (insan incelemesi için)."""
+    """Otomatik birleştirilmeyen belirsiz eşleşmeler (insan incelemesi için). M10.10: `status` ile (pending/rejected)."""
     return list(db.scalars(select(MergeSuggestion).order_by(MergeSuggestion.id)))
+
+
+def _reviewable(db: Session, sug: MergeSuggestion) -> tuple[Event, Event] | None:
+    """İki taraf da canlı (kind=event, birleşmiş değil) ve aynı DEMO/canlı sınıfındaysa (daha eski, daha yeni)."""
+    a, b = db.get(Event, sug.event_id), db.get(Event, sug.other_event_id)
+    if a is None or b is None or a.id == b.id or (a.kind or "event") != "event" or (b.kind or "event") != "event":
+        return None
+    if a.is_demo != b.is_demo or not a.sources or not b.sources:
+        return None
+    return (a, b) if a.id < b.id else (b, a)
+
+
+def _review_event(e: Event) -> ReviewEvent:
+    return ReviewEvent(**event_summary(e).model_dump(), sources=[source_out(s) for s in e.sources])
+
+
+@router.get("/grouping/review", response_model=list[MergeReviewItem])
+def merge_review(db: Session = Depends(get_db)):
+    """M10.10: insan onayı bekleyen öneriler (iki taraf da canlı olay). Hiçbir şey yazmaz."""
+    out = []
+    for sug in db.scalars(select(MergeSuggestion).where(MergeSuggestion.status == "pending").order_by(MergeSuggestion.id)):
+        pair = _reviewable(db, sug)
+        if pair is None:
+            continue
+        into, other = pair
+        v = verify(list(into.sources) + list(other.sources))
+        out.append(MergeReviewItem(id=sug.id, reasons=list(sug.reasons or []), created_at=sug.created_at,
+                                   into=_review_event(into), other=_review_event(other),
+                                   merged_verification_status=v.status, merged_verification_reason=v.reason,
+                                   merged_source_count=len(into.sources) + len(other.sources)))
+    return out
+
+
+def _pending(db: Session, suggestion_id: int) -> MergeSuggestion:
+    sug = db.get(MergeSuggestion, suggestion_id)
+    if sug is None:
+        raise HTTPException(404, "Öneri bulunamadı (birleştirilmiş ya da hiç olmamış olabilir).")
+    if sug.status != "pending":
+        raise HTTPException(409, f"Öneri zaten karara bağlanmış: {sug.status}.")
+    return sug
+
+
+@router.post("/grouping/suggestions/{suggestion_id}/merge", response_model=MergeDecisionOut)
+def approve_merge(suggestion_id: int, db: Session = Depends(get_db)):
+    """M10.10: kullanıcı onayıyla iki olayı birleştirir (M7.3 `regroup.apply` ile aynı yol). Hiçbir kayıt silinmez:
+    yeni olayın kaynakları eski olaya taşınır, yeni olay `merged` olur ve `event_merges` yönlendirmesi yazılır."""
+    sug = _pending(db, suggestion_id)
+    pair = _reviewable(db, sug)
+    if pair is None:
+        raise HTTPException(409, "Bu öneri artık birleştirilemez (taraflardan biri olay değil, birleşmiş ya da DEMO/canlı farklı).")
+    into, other = pair
+    reasons = ["Kullanıcı onayıyla birleştirildi (inceleme ekranı)."] + list(sug.reasons or [])
+    ensure_merge_schema(db.get_bind())
+    regroup_apply(db, Plan(merges=[PlannedMerge(from_id=other.id, into_id=into.id, reasons=reasons)]))
+    return MergeDecisionOut(suggestion_id=suggestion_id, decision="merged", into_event_id=into.id, from_event_id=other.id)
+
+
+@router.post("/grouping/suggestions/{suggestion_id}/reject", response_model=MergeDecisionOut)
+def reject_merge(suggestion_id: int, db: Session = Depends(get_db)):
+    """M10.10: öneriyi reddeder; kayıt silinmez (aynı çift gruplamada yeniden önerilmez), olaylar ayrı kalır."""
+    sug = _pending(db, suggestion_id)
+    sug.status, sug.decided_at = "rejected", datetime.now(UTC).replace(tzinfo=None)
+    db.commit()
+    return MergeDecisionOut(suggestion_id=suggestion_id, decision="rejected")

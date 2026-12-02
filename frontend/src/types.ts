@@ -79,6 +79,29 @@ export interface EventDetail extends EventSummary {
   redirected_from?: number | null // M7.3: istenen kayıt bu olayla birleştirildi
 }
 
+// M10.10: birleştirme incelemesi. `into` korunacak (daha eski) olay, `other` içine taşınacak olay.
+export interface ReviewEvent extends EventSummary {
+  sources: Source[]
+}
+
+export interface MergeReviewItem {
+  id: number
+  reasons: string[]
+  created_at: string
+  into: ReviewEvent
+  other: ReviewEvent
+  merged_verification_status: VerificationStatus
+  merged_verification_reason: string
+  merged_source_count: number
+}
+
+export interface MergeDecision {
+  suggestion_id: number
+  decision: 'merged' | 'rejected'
+  into_event_id: number | null
+  from_event_id: number | null
+}
+
 export interface WeeklyReport {
   is_demo: boolean
   generated_at: string

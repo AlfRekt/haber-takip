@@ -39,6 +39,10 @@ _NEW_COLUMNS = {
         ("classification_note", "VARCHAR(400)"),
         ("tickers", "JSON NOT NULL DEFAULT '[]'"),  # M5.6
     ],
+    "merge_suggestions": [  # M10.10: insan onayı / reddi
+        ("status", "VARCHAR(20) NOT NULL DEFAULT 'pending'"),
+        ("decided_at", "DATETIME"),
+    ],
     "congress_filings": [  # M5.3
         ("content_sha256", "VARCHAR(64)"),
         ("parser_version", "VARCHAR(20)"),

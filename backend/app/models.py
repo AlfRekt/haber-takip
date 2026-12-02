@@ -93,6 +93,10 @@ class MergeSuggestion(Base):
     other_event_id: Mapped[int] = mapped_column(ForeignKey("events.id"), index=True)  # olası eşleşme
     reasons: Mapped[list] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime)
+    # M10.10: insan kararı. "pending" | "rejected" (onaylanan öneri birleştirmeyle çözülür ve silinir; birleştirme event_merges'te
+    # kayıtlıdır). Reddedilen öneri SİLİNMEZ: çift kayıtlı kaldığı için gruplama aynı öneriyi yeniden eklemez.
+    status: Mapped[str] = mapped_column(String(20), default="pending", server_default="pending")
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
 class RawRecord(Base):

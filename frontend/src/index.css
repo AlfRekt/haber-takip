@@ -264,3 +264,9 @@ th, td { text-align: left; padding: var(--space-1) var(--space-2); border-bottom
 .sources-panel li { margin-bottom: var(--space-2); }
 .revisions th { width: 11em; }
 code { word-break: break-all; font-size: 0.85em; }
+
+/* M10.10: merge review — two events side by side, stacked on narrow screens */
+.merge-list { list-style: none; padding: 0; display: grid; gap: var(--space-5); }
+.merge-item { border-top: var(--rule-hair) solid var(--color-rule); padding-top: var(--space-3); }
+.merge-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-3); }
+.merge-side h3 { margin: var(--space-1) 0; }

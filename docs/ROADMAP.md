@@ -20,7 +20,7 @@
 > - İddia düzeyinde (claim-level) doğrulama.
 >
 > **Ürün**
-> - Belirsiz eşleşmeler için insan onaylı birleştirme arayüzü.
+> - Birleştirme önerilerinin incelenmesi (85 bekleyen; `#/merges` ekranında kullanıcı kararı).
 > - EIA göstergeleri için olaya terfi kuralı (beklenti verisi gerekir); revizyon bildirimi.
 
 ## M0 — Depoyu inceleme ve mimari
@@ -45,7 +45,7 @@
 - [x] Kısa haftalık yönetici özeti (şablon metin; AI üretimi M3'e kalıyor). Filtreli görünümde filtreye göre üretilir.
 - [x] Aynı olaya ait haberleri gruplama: `grouping.py` (kural motoru) + `grouping_service.py` (idempotent uygulama). Henüz canlı akışa bağlı değil; M4'te adapter çıktısı bu modüle verilecek.
 - [x] Tarih aralığı, şirket ve önem seviyesi filtreleri (+ kategori, + başlık araması); birlikte çalışır, API ve arayüzde tutarlı.
-- [ ] Belirsiz eşleşmeleri insan onayıyla birleştirme arayüzü (şimdilik yalnızca `GET /api/grouping/suggestions`).
+- [x] Belirsiz eşleşmeleri insan onayıyla birleştirme arayüzü — M10.10: `#/merges`, onay/ret API'si.
 
 ## M2.5 — Canlı veri kaynakları (kod tamamlandı; SEC EDGAR ve EIA `WCESTUS1` canlı doğrulandı — 2026-10-12)
 
@@ -257,6 +257,7 @@
 - [x] M10.7 (2026-12-02): yerel varsayılan sağlayıcı Ollama (`.env`, git dışı); yapay zekâ bandı özet kullanımını söyler.
 - [x] M10.8 (2026-12-02): iş ortağı/ekosistem basın bültenleri `partner_pr` belgesi; gerçek DB'ye uygulandı (7 event→document, ikinci apply 0).
 - [x] M10.9 (2026-12-02): olay tarihinin dayanağı API'de (`event_date_basis`); haber olaylarında yayın zamanı olay tarihi gibi gösterilmez.
+- [x] M10.10 (2026-12-02): birleştirme önerileri için insan onayı ekranı (`#/merges`); reddedilen öneri yeniden önerilmez; birleştirme M7.3 yoluyla, kayıt silinmez.
 
 ## Sonraki dönem (genel)
 

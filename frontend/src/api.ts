@@ -1,4 +1,4 @@
-import type { CongressReviewItem, CongressTradePage, EventCongressTradePage, EventAnalysis, EventDetail, ProviderInfo, SourceStatus, WeeklyReport } from './types'
+import type { CongressReviewItem, CongressTradePage, EventCongressTradePage, EventAnalysis, EventDetail, MergeDecision, MergeReviewItem, ProviderInfo, SourceStatus, WeeklyReport } from './types'
 
 export interface Filters {
   dateFrom: string
@@ -70,6 +70,15 @@ function asAnalysis(body: unknown): EventAnalysis {
   const b = body as Partial<EventAnalysis> | null
   if (!b || !b.meta || !b.content || !Array.isArray(b.sources)) throw new Error('Analiz yanıtı beklenen biçimde değil.')
   return b as EventAnalysis
+}
+
+// M10.10: birleştirme incelemesi. Liste hiçbir şey yazmaz; karar yalnız kullanıcı düğmeye basınca gönderilir.
+export const fetchMergeReview = () => get<MergeReviewItem[]>('/api/grouping/review')
+
+export async function decideMerge(id: number, decision: 'merge' | 'reject'): Promise<MergeDecision> {
+  const res = await fetch(`/api/grouping/suggestions/${id}/${decision}`, { method: 'POST' })
+  if (!res.ok) throw new Error(await errorDetail(res))
+  return res.json() as Promise<MergeDecision>
 }
 
 // Kayıtlı analiz; yoksa null (404). Sağlayıcı ÇAĞRILMAZ.

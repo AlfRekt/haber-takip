@@ -154,6 +154,32 @@ class MergeSuggestionOut(BaseModel):
     other_event_id: int
     reasons: list[str]
     created_at: datetime
+    status: str = "pending"  # M10.10
+
+
+class ReviewEvent(EventSummary):
+    """M10.10: birleştirme incelemesinde bir taraf: olay özeti + kaynakları (karar için gereken her şey)."""
+    sources: list[SourceOut]
+
+
+class MergeReviewItem(BaseModel):
+    """M10.10: bekleyen bir birleştirme önerisi. `into` = korunacak (daha eski) olay, `other` = içine taşınacak olay."""
+    id: int
+    reasons: list[str]
+    created_at: datetime
+    into: ReviewEvent
+    other: ReviewEvent
+    # Birleşirse ne olur (aynı `verify` kuralıyla, yazmadan hesaplanır). Aynı ajans/kopya haberler bağımsız teyit sayılmaz.
+    merged_verification_status: str
+    merged_verification_reason: str
+    merged_source_count: int
+
+
+class MergeDecisionOut(BaseModel):
+    suggestion_id: int
+    decision: str  # merged | rejected
+    into_event_id: int | None = None
+    from_event_id: int | None = None
 
 
 class RunOut(BaseModel):
