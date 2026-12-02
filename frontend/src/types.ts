@@ -14,6 +14,8 @@ export interface EventSummary {
   event_date: string
   // 'date': kaynakta yalnızca tarih var (saat gösterme)
   event_date_precision?: 'date' | 'datetime'
+  // M10.9: what event_date is based on (publication/first_seen = the source gave no separate event date)
+  event_date_basis?: 'event' | 'publication' | 'first_seen' | 'period'
   // null: hiçbir kaynak gerçek yayın zamanı vermiyor
   published_at: string | null
   // M4: bağlı kaynakların en yeni `ingested_at` değeri ("Kaynağın son alınma zamanı"); yayın/olay tarihi DEĞİL; yoksa null (tahmin edilmez)

@@ -79,6 +79,10 @@ class EventSummary(BaseModel):
     event_date: datetime
     # "date": kaynakta yalnızca tarih var (saat gösterme); "datetime": zaman damgası var
     event_date_precision: str = "datetime"
+    # M10.9: `event_date` neye dayanıyor? "event" = kaynak ayrı bir olay tarihi verdi (ör. SEC 8-K rapor tarihi);
+    # "publication" = kaynakta olay tarihi yok, bir kaynağın yayın zamanı kullanıldı; "first_seen" = yayın zamanı da yok,
+    # ilk görülme/alınma zamanı kullanıldı; "period" = gösterge veri dönemi. Saklanan veriden türetilir (şema değişmedi).
+    event_date_basis: str = "event"
     # En erken GERÇEK yayın zamanı; hiçbir kaynak yayın zamanı vermiyorsa None (alınma zamanı yayın sayılmaz)
     published_at: datetime | None = None
     # M4: olaya bağlı kaynakların `ingested_at` değerlerinin EN YENİSİ ("Kaynağın son alınma zamanı"). Yayın tarihi DEĞİLDİR, olay tarihi DEĞİLDİR;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchEvent } from './api'
 import { DemoBadge, DemoBanner, ImportanceScore, Loading, MetaItems, ToneBadge, VerificationBadge } from './components'
-import { CATEGORY_LABELS, SOURCE_TYPE_HINTS, SOURCE_TYPE_LABELS,eventDateLabel, fmtDate, fmtEventDate, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL, summaryRepeatsTitle } from './labels'
+import { CATEGORY_LABELS, SOURCE_TYPE_HINTS, SOURCE_TYPE_LABELS, eventDateLabel, eventDateMissing, EVENT_DATE_MISSING, EVENT_DATE_MISSING_HINT, fmtDate, fmtEventDate, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL, summaryRepeatsTitle } from './labels'
 import AnalysisPanel from './AnalysisPanel'
 import EventCongressPanel from './EventCongressPanel'
 import RevisionHistory from './RevisionHistory'
@@ -44,7 +44,12 @@ export default function EventDetail({ id }: { id: number }) {
         {(event.kind ?? 'event') === 'event' && event.topic_label && <span className="badge" data-testid="topic-badge">{event.topic_label}</span>}
         {event.kind === 'document' && <span className="badge">Belge (olay değil)</span>}
         {event.kind === 'indicator' && <span className="badge">Gösterge (olay değil)</span>}
-        <span className="muted">{eventDateLabel(event.event_type, event.kind)}: {fmtEventDate(event.event_date, event.event_date_precision)}</span>
+        <span className="muted" data-testid="event-date">
+          {eventDateLabel(event.event_type, event.kind)}:{' '}
+          {eventDateMissing(event.event_date_basis, event.kind)
+            ? <span title={EVENT_DATE_MISSING_HINT}>{EVENT_DATE_MISSING}</span>
+            : fmtEventDate(event.event_date, event.event_date_precision)}
+        </span>
         <span className="muted">İlk yayın: {fmtPublished(event.published_at)}</span>
         <span className="muted" data-testid="last-ingested">
           {LAST_INGESTED_LABEL}: {fmtLastIngested(event.source_last_ingested_at)}

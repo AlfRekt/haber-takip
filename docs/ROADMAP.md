@@ -21,7 +21,6 @@
 >
 > **Ürün**
 > - Belirsiz eşleşmeler için insan onaylı birleştirme arayüzü.
-> - Haber olaylarında `event_date`'in yayın/ilk görülme tarihi olduğunun API ve arayüzde işaretlenmesi.
 > - EIA göstergeleri için olaya terfi kuralı (beklenti verisi gerekir); revizyon bildirimi.
 
 ## M0 — Depoyu inceleme ve mimari
@@ -76,7 +75,7 @@
 - [x] P1-9 Alpha Vantage/GDELT şirket eşleştirmesi muhafazakâr; belirsizse olaya bağlanmaz.
 - [ ] Açık: EIA göstergeleri için olaya terfi kuralı (beklenti/konsensüs verisi gerekir) — bilinçli olarak yok.
 - [ ] Açık: doğrulama hâlâ olay düzeyinde; iddia düzeyinde (claim-level) doğrulama M3+.
-- [ ] Açık: haber olaylarında `event_date` yayın/ilk görülme tarihine düşüyor ve bu API'de ayrıca işaretlenmiyor.
+- [x] ~~Açık: haber olaylarında `event_date` yayın/ilk görülme tarihine düşüyor ve bu API'de ayrıca işaretlenmiyor.~~ M10.9: API `event_date_basis`; arayüz "Olay tarihi: kaynakta yok".
 
 ## M2.7 — EIA veri revizyonları ve geçmiş değer takibi (tamamlandı, 2026-10-13)
 
@@ -257,6 +256,7 @@
 - [x] M10.6 (2026-12-02): şirket uyum programı duyuruları export_control sayılmaz; gerçek DB'ye uygulandı (3 kayıt, ikinci apply 0).
 - [x] M10.7 (2026-12-02): yerel varsayılan sağlayıcı Ollama (`.env`, git dışı); yapay zekâ bandı özet kullanımını söyler.
 - [x] M10.8 (2026-12-02): iş ortağı/ekosistem basın bültenleri `partner_pr` belgesi; gerçek DB'ye uygulandı (7 event→document, ikinci apply 0).
+- [x] M10.9 (2026-12-02): olay tarihinin dayanağı API'de (`event_date_basis`); haber olaylarında yayın zamanı olay tarihi gibi gösterilmez.
 
 ## Sonraki dönem (genel)
 

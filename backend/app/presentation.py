@@ -33,6 +33,18 @@ def source_out(s: SourceArticle) -> SourceOut:
     )
 
 
+def event_date_basis(e: Event) -> str:
+    """M10.9: olay tarihinin dayanağı. Haber adaptörleri olay tarihi vermez (`event_date=None`); grup motoru o zaman yayın
+    zamanını kullanır (grouping_service: `a.event_date or a.published_at`). Bu yüzden olay tarihi bir kaynağın saklanan
+    zamanına EŞİTSE dayanak o zamandır; değilse kaynak ayrı bir olay tarihi vermiştir (ör. SEC 8-K rapor tarihi)."""
+    if (e.kind or "event") == "indicator":
+        return "period"
+    same = [s for s in e.sources if s.published_at == e.event_date]
+    if not same:
+        return "event"
+    return "publication" if any(not s.published_at_estimated for s in same) else "first_seen"
+
+
 def _revision_count(e: Event) -> int:
     o = e.observation
     return max(0, len(o.revisions) - 1) if o is not None else 0
@@ -50,6 +62,7 @@ def event_summary(e: Event) -> EventSummary:
     return EventSummary(
         id=e.id, title=e.title, summary=summary, category=e.category, event_type=e.event_type,
         event_date=e.event_date, event_date_precision="date" if is_date_only(e.event_date) else "datetime",
+        event_date_basis=event_date_basis(e),
         published_at=min(real) if real else None,
         source_last_ingested_at=max(ingested) if ingested else None,  # YALNIZCA SourceArticle.ingested_at; yayın/olay tarihinden türetilmez
         companies=e.companies or [], sectors=e.sectors or [], countries=e.countries or [],

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { EMPTY_FILTERS, fetchWeeklyReport, filtersToQuery, validateFilters, type Filters } from './api'
 import { DemoBadge, DemoBanner, ImportanceScore, Loading, MetaItems, ToneBadge, VerificationBadge } from './components'
-import { IMPORTANCE_HIGH_MIN, IMPORTANCE_MEDIUM_MIN, TONE_LABELS, eventTone, importanceLevel, CATEGORY_LABELS, KIND_LABELS, LEVEL_LABELS, VERIFICATION_LABELS, eventDateLabel, fmtEventDate, fmtIsoDay, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL, shiftIsoDay, summaryRepeatsTitle } from './labels'
+import { IMPORTANCE_HIGH_MIN, IMPORTANCE_MEDIUM_MIN, TONE_LABELS, eventTone, importanceLevel, CATEGORY_LABELS, KIND_LABELS, LEVEL_LABELS, VERIFICATION_LABELS, eventDateLabel, eventDateMissing, EVENT_DATE_MISSING, EVENT_DATE_MISSING_HINT, fmtEventDate, fmtIsoDay, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL, shiftIsoDay, summaryRepeatsTitle } from './labels'
 import type { WeeklyReport } from './types'
 
 interface Result {
@@ -59,7 +59,7 @@ export default function EventList() {
           : 'Tüm tarihler'}
       </strong>{' '}
       <span className="muted">
-        (olay tarihi, UTC{report.period_default ? '; varsayılan: bugün dahil son 7 gün' : ''})
+        (olay tarihi; kaynakta yoksa yayın zamanı, UTC{report.period_default ? '; varsayılan: bugün dahil son 7 gün' : ''})
       </span>{' '}
       <button type="button" disabled={!start || !end} onClick={() => shiftWeek(-7)}>Önceki hafta</button>
       <button type="button" disabled={!start || !end || report.period_default || end >= today} onClick={() => shiftWeek(7)}>
@@ -214,7 +214,9 @@ export default function EventList() {
                 {!summaryRepeatsTitle(e.title, e.summary) && <p>{e.summary}</p>}
                 {/* whitespace between dt and dd keeps "Label: value" in textContent; grid layout ignores it */}
                 <dl className="meta-list">
-                  <div><dt>{eventDateLabel(e.event_type, e.kind)}:</dt> <dd>{fmtEventDate(e.event_date, e.event_date_precision)}</dd></div>
+                  <div data-testid="event-date"><dt>{eventDateLabel(e.event_type, e.kind)}:</dt> <dd>{eventDateMissing(e.event_date_basis, e.kind)
+                    ? <span className="muted" title={EVENT_DATE_MISSING_HINT}>{EVENT_DATE_MISSING}</span>
+                    : fmtEventDate(e.event_date, e.event_date_precision)}</dd></div>
                   <div><dt>Yayın:</dt> <dd>{fmtPublished(e.published_at)}</dd></div>
                   <div><dt>Kaynak sayısı:</dt> <dd>{e.source_count}</dd></div>
                   <div data-testid="last-ingested"><dt>{LAST_INGESTED_LABEL}:</dt> <dd>{fmtLastIngested(e.source_last_ingested_at)}</dd></div>

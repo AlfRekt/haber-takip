@@ -53,6 +53,14 @@ export const fmtLastIngested = (iso?: string | null) => (iso ? fmtDate(iso) : '�
 export const eventDateLabel = (eventType: string, kind?: string) =>
   kind === 'indicator' || eventType === 'energy_data' ? 'Veri dönemi' : kind === 'document' ? 'Belge tarihi' : 'Olay tarihi'
 
+// M10.9: news sources give no separate event date; the stored date is the publication (or first-seen) time.
+// Show that honestly instead of presenting the publication time as the event date (CLAUDE.md: keep event and publication dates apart).
+export const EVENT_DATE_MISSING = 'kaynakta yok'
+export const EVENT_DATE_MISSING_HINT =
+  'Kaynaklar ayrı bir olay tarihi vermiyor. Sıralama ve dönem filtresi yayın zamanını (yoksa ilk görülme zamanını) kullanır.'
+export const eventDateMissing = (basis?: string, kind?: string) =>
+  (kind ?? 'event') === 'event' && (basis === 'publication' || basis === 'first_seen')
+
 export const KIND_LABELS: Record<string, string> = {
   event: 'Olaylar',
   document: 'Resmî belgeler (10-K, 10-Q vb.)',
