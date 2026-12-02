@@ -54,3 +54,15 @@ describe('Yayıncı özeti (M10.3)', () => {
     expect(screen.queryByTestId('source-excerpt')).toBeNull()
   })
 })
+
+describe('Yapay zekâ bandı (M10.6b)', () => {
+  it('özet modele verildiyse yerel model bandı bunu söyler', async () => {
+    setup(analysis('DEMO özet.', true))
+    expect(await screen.findByTestId('analysis-real-banner')).toHaveTextContent('bazı kaynaklarda yayıncının kısa özeti modele verildi')
+  })
+
+  it('özet yoksa "yalnızca başlık, yayıncı, tür ve tarih" metni', async () => {
+    setup(analysis(null, false))
+    expect(await screen.findByTestId('analysis-real-banner')).toHaveTextContent('yalnızca başlık, yayıncı, tür ve tarih modele verildi')
+  })
+})

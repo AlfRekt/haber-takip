@@ -185,7 +185,9 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
             Bu analiz bir yapay zekâ sağlayıcısı ({meta.provider}/{meta.model}) tarafından üretildi; yorumlar kesin değildir ve hata içerebilir.
             {meta.external
               ? ' Sağlayıcıya yalnızca kaynakların başlık, bağlantı, yayıncı, tür ve tarih bilgisi gönderildi (haber gövdesi gönderilmedi).'
-              : ' Yerel model: veri bu bilgisayardan çıkmadı (haber gövdesi zaten yok; yalnızca başlık, yayıncı, tür ve tarih modele verildi).'}{' '}
+              : meta.excerpt_available
+                ? ' Yerel model: veri bu bilgisayardan çıkmadı (haber gövdesi yok; başlık, yayıncı, tür, tarih ve bazı kaynaklarda yayıncının kısa özeti modele verildi).'
+                : ' Yerel model: veri bu bilgisayardan çıkmadı (haber gövdesi zaten yok; yalnızca başlık, yayıncı, tür ve tarih modele verildi).'}{' '}
             <b>Model çıktısı doğrulanmış gerçek değildir:</b> "olgu" satırları bile modelin yalnızca başlık/üst veriden çıkardığı ifadelerdir;
             yorumlar, senaryolar ve karşı argümanlar tahmindir. Yatırım tavsiyesi değildir.
           </div>
