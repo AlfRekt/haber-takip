@@ -7,6 +7,14 @@ from app.main import create_app
 from app.seed import seed_demo
 
 
+@pytest.fixture(autouse=True)
+def _default_provider_is_mock(monkeypatch):
+    """M10.8: testler yerel `backend/.env`'den bağımsızdır. Bu bilgisayarda ANALYSIS_PROVIDER=ollama (M10.7) olsa da testlerin
+    varsayılanı `.env.example` ile aynı (mock). Başka varsayılan isteyen test bunu kendi monkeypatch'iyle değiştirir."""
+    from app.config import settings
+    monkeypatch.setattr(settings, "analysis_provider", "mock")
+
+
 @pytest.fixture()
 def session_factory(tmp_path):
     # File DB with a normal pool, like production (app.db.make_engine). A shared in-memory StaticPool

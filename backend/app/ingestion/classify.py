@@ -62,6 +62,7 @@ TOPIC_LABELS = {
     "us_china_tech": "ABD-Çin ticaret ve teknoloji gerilimi",
     "commentary": "Yorum ve analiz yazısı",
     "roundup": "Haftalık özet / derleme yazısı",
+    "partner_pr": "İş ortağı / ekosistem duyurusu",
     "unclassified": "Sınıflandırılmamış",
 }
 _TYPE_TO_TOPIC = {
@@ -80,6 +81,7 @@ _TYPE_TO_TOPIC = {
     "export_control": "us_china_tech",
     "commentary": "commentary",
     "roundup": "roundup",
+    "partner_pr": "partner_pr",
 }
 
 
@@ -291,6 +293,33 @@ ROUNDUP: list[Rule] = [
          description="'roundup/recap/digest' başta veya ':' öncesinde"),
 ]
 
+# ---------------- M10.8: iş ortağı / ekosistem basın bültenleri (yalnız news_aggregated) ----------------
+# Başka bir şirketin duyurusu; izlenen şirket yalnız PLATFORM, pazar yeri, rozet ya da "X-powered" olarak geçer
+# ("AnywhereNow Launches Tendfor 3.21 for Microsoft Teams"). İzlenen şirket için olay değildir.
+# Kapsam DIŞI: başlık izlenen şirketle başlıyorsa (özne odur), gerçek ortaklık ("Collaboration with NVIDIA" — ürün adı yok),
+# rakip haberi ("to Compete with Microsoft Office" — Office listede yok).
+_WATCHED = r"(?:microsoft|nvidia|apple|amazon|aws|google|alphabet|amd|alibaba)"
+_ECO_PRODUCT = r"(?:teams|azure|dynamics(?:\s+365)?|marketplace|365|(?:dragon\s+)?copilot|fabric|omniverse|dgx|jetson|cuda|app\s+store|vertex(?:\s+ai)?)"
+_WATCHED_SUBJECT = _p(rf"^\s*(?:the\s+)?{_WATCHED}\b")
+# Olay sözcüğü varsa ekosistem duyurusu değildir: izlenen şirketin platformundaki ihlal/kesinti/dava İLGİLİ haberdir
+# (kuru çalıştırmada "Hackers Breach US Air Force Cloud Platform Powered by …" yanlış yakalanmıştı).
+_INCIDENT = _p(r"\b(?:hack\w*|breach\w*|outages?|vulnerab\w*|exploit\w*|attacks?|flaws?|leak\w*|lawsuits?|sues?|sued|ban(?:s|ned)?|fines?|fined|probe|recall\w*)\b")
+ECOSYSTEM: list[Rule] = [
+    Rule("ecosystem.platform", "partner_pr", "document",
+         (_p(rf"\b(?:for|on|with|into|via|using|in)\s+(?:the\s+)?{_WATCHED}\s+{_ECO_PRODUCT}\b"),), none_of=(_WATCHED_SUBJECT, _INCIDENT),
+         description="'for/on/with <izlenen şirket> <platform>' (ör. 'for Microsoft Teams', 'on Microsoft Marketplace')"),
+    Rule("ecosystem.powered", "partner_pr", "document",
+         (_p(rf"\b{_WATCHED}[-\s]powered\b|\bpowered by {_WATCHED}\b"),), none_of=(_WATCHED_SUBJECT, _INCIDENT),
+         description="'<izlenen şirket>-powered' / 'powered by <izlenen şirket>'"),
+    Rule("ecosystem.badge", "partner_pr", "document",
+         (_p(r"\b(?:earns?|achieves?|receives?|awarded|attains?)\b"), _p(rf"\b{_WATCHED}\b"),
+          _p(r"\b(?:designation|certification|competency|specialization|partner of the year|expert msp)\b")), none_of=(_WATCHED_SUBJECT, _INCIDENT),
+         description="iş ortağı rozeti/sertifikası (fiil + izlenen şirket + designation/certification)"),
+    Rule("ecosystem.deploys", "partner_pr", "document",
+         (_p(rf"\b(?:deploys?|adopts?|selects?|implements?|migrates? to|rolls? out)\s+(?:the\s+)?{_WATCHED}\s+{_ECO_PRODUCT}\b"),),
+         none_of=(_WATCHED_SUBJECT, _INCIDENT), description="müşteri '<izlenen şirket> <platform>' kullanmaya başladı"),
+]
+
 _QUOTES = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"'})
 
 
@@ -317,6 +346,11 @@ def classify_source(title: str, publisher: str | None, source_type: str | None) 
         if _matches(rule, t):
             return Classification("roundup", "document", rule.id,
                                   f"haftalık özet/derleme yazısı ({rule.description}); olay listesine girmez")
+    for rule in ECOSYSTEM:
+        if _matches(rule, t):
+            return Classification("partner_pr", "document", rule.id,
+                                  f"iş ortağı/ekosistem duyurusu ({rule.description}); izlenen şirket yalnız platform/iş ortağı olarak "
+                                  "geçiyor; olay listesine girmez")
     pub = (publisher or "").strip()
     if pub.casefold().replace(" ", "") in OPINION_PUBLISHERS:
         return Classification("commentary", "document", "commentary.publisher",

@@ -150,6 +150,7 @@
   - [x] M10.5 (2026-12-02): önem filtresi eşikleri renk ölçeğiyle aynı (yuvarlanmış puan; Yüksek ≥55, Orta 40–54, Düşük <40). Eski filtre ≥70 gerçek veride hep boştu.
   - [x] M10.6 (2026-12-02): şirket uyum programı duyuruları export_control sayılmaz; gerçek DB'ye uygulandı (3 kayıt, ikinci apply 0).
   - [x] M10.7 (2026-12-02): yerel varsayılan sağlayıcı Ollama (`.env`, git dışı); yapay zekâ bandı özet kullanımını söyler.
+  - [x] M10.8 (2026-12-02): iş ortağı/ekosistem basın bültenleri `partner_pr` belgesi; gerçek DB'ye uygulandı (7 event→document, ikinci apply 0).
 - [x] Değiştirilebilir sağlayıcı arayüzü + ağsız mock sağlayıcı; gerçek AI bağlanmadı.
 - [x] Önbellek (`event_analyses`): sürüm, sağlayıcı/model, kaynak kimlikleri, bayat tespiti; otomatik üretim yok.
 - [x] Kaynak denetimi: desteklenmeyen ifade çıkarılır → "bilinmeyen"; bağımsız teyit yoksa düşük güven.
