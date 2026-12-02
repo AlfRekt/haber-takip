@@ -1,5 +1,29 @@
 # Yol Haritası
 
+> **Güncel açık maddeler (2026-12-02 temizliği).** Aşağıdaki bölümler tarihsel kayıttır; işaretler gerçek duruma göre güncellendi,
+> geçmiş notlar silinmedi. `[~]` = kısmen / başka yolla karşılandı / sonraki sürümlerle geçersizleşti.
+>
+> **Kullanıcı kararı / eylemi bekleyen**
+> - Ollama uygulama ayarında model konumu `D:\OllamaModels` (uygulama açılışta `C:\Users\Alf\.ollama\models` kullanıyor; şimdilik sunucu elle başlatılıyor).
+> - Senate PTR: kurulun kaydedeceği HTML dosyaları / resmî e-posta yanıtı (M6.1 buna bağlı).
+> - Git geçmişi: `5f0562e` ölçüm dosyaları #327'nin Alpaca başlığını içeriyor (silmek geçmişi yeniden yazar).
+> - Alpaca zamanlanmış toplama (`ALPACA_NEWS_ENABLED=false`, kurul kararıyla kapalı); Finnhub/GNews düzenli çalıştırma; composer bayrağı (`ANALYSIS_COMPOSE_ENABLED`, kapalı).
+>
+> **Veri kaynakları**
+> - Bağımsız editoryal (özgün muhabirlik) haber kaynağı hâlâ yok; GNews, Finnhub ve Alpaca toplayıcıdır (`news_aggregated`).
+> - EIA kalan seriler; GDELT başarılı yanıt (429); AMD/Google şartları; Alphabet/Amazon IR.
+> - Zamanlanmış toplama (`--due`) için eşzamanlı çalıştırma kilidi ve `official_rss` alt akış uyarıları.
+>
+> **Analiz / AI**
+> - Bağımsız insan incelemesi ve altın küme ölçümü (şimdiye kadarki ölçümler tek değerlendiricili: Claude).
+> - Tahmin kalitesi 8B model + başlık/kısa özetle sınırlı; Alpaca dışı kaynaklarda özet yok.
+> - İddia düzeyinde (claim-level) doğrulama.
+>
+> **Ürün**
+> - Belirsiz eşleşmeler için insan onaylı birleştirme arayüzü.
+> - Haber olaylarında `event_date`'in yayın/ilk görülme tarihi olduğunun API ve arayüzde işaretlenmesi.
+> - EIA göstergeleri için olaya terfi kuralı (beklenti verisi gerekir); revizyon bildirimi.
+
 ## M0 — Depoyu inceleme ve mimari
 
 - [x] Mevcut repo, çalışma ortamı ve Git durumunu incele (depo boştu, Git yok).
@@ -36,8 +60,8 @@
 - [x] SEC EDGAR gerçek `SEC_USER_AGENT` ile canlı çalıştırıldı (NVDA, 3 bildirim): ham kayıt → normalize → olay → arayüz, tekrar çalıştırmada kopya yok (2026-10-12).
 - [x] EIA gerçek anahtarla canlı çalıştırıldı (2026-10-12): rota `petroleum/stoc/wstk` ve seri `WCESTUS1` doğrulandı, 3 gösterge kaydedildi, yeniden çalıştırmada kopya yok. Diğer seriler (`WGTSTUS1`, `WDISTUS1`, doğal gaz) henüz doğrulanmadı.
 - [ ] EIA'da kalan seriler: her biri için önce facet listesinde varlık kontrolü, sonra tek istek.
-- [ ] Alpha Vantage NEWS_SENTIMENT'in ücretsiz anahtarla erişilebilirliğini doğrula.
-- [ ] GDELT başarılı `ArtList` yanıtı al ve alan adlarını doğrula (429 gözlendi).
+- [x] Alpha Vantage NEWS_SENTIMENT'in ücretsiz anahtarla erişilebilirliğini doğrula. (M3.0: denendi, premium kapılı — çalışmıyor.)
+- [ ] GDELT başarılı `ArtList` yanıtı al ve alan adlarını doğrula (429 gözlendi; M3.1'de tek istek yine 429, tekrar denenmedi).
 
 ## M2.6 — Kod incelemesi düzeltmeleri (tamamlandı, 2026-10-12)
 
@@ -91,15 +115,15 @@
 - [x] Kural tabanlı konu sınıflandırması (9 kategori, rutin kurallar önce, belirsiz → sınıflandırılmamış + gerekçe), puan ≠ kategori, rutin duyurular olay listesinden çıktı.
 - [x] Kaynak aileleri/bağımsızlık kuralları; şirket duyurusu ↔ haber yalnızca **ilişkilendirme önerisi**; arayüzde öneri bölümü.
 - [x] Canlı kayıtlar yeniden sınıflandırıldı (`reclassify`, kuru çalıştırma varsayılan, yedekli, kayıt silinmedi).
-- [ ] **Açık: Finnhub anahtarı kullanıcıda; canlı doğrulama yapılmadı.** Bağımsız haber çalışana kadar AI analizi ve otomatik haftalık rapor BAŞLATILMAZ.
+- [x] ~~Açık: Finnhub anahtarı kullanıcıda; canlı doğrulama yapılmadı.~~ M3.4'te canlı doğrulandı (HTTP 200). AI analizi sonradan yerel modelle başlatıldı (M3.5, M10); otomatik AI üretimi hâlâ yok.
 - [ ] Açık (M3.2 anındaki durum): NewsAPI / GNews / NYT değerlendirilmemişti. **Sonra:** GNews M4'te (2026-11-17) isteğe bağlı toplayıcı olarak eklendi (varsayılan kapalı, `news_aggregated`, bağımsız teyit sayılmaz); NewsAPI.org ve NYT M4-1c'de (2026-11-27) yalnızca belge olarak incelendi (NYT şartları okunamadı), entegre edilmedi. Sınıflandırma yalnızca İngilizce başlık; öneri onay/ret arayüzü yok.
 
 ## M3.9 — Kapalı kalıplı etki cümlesi ve Ollama-7 (2026-11-17)
 
 - [x] `effect_target`/`effect_direction`/`composed` alanları, şema 3, istem `ollama-7`; composer `ANALYSIS_COMPOSE_ENABLED` bayrağı arkasında, **varsayılan kapalı** (kapalıyken model metni aynen saklanır; cache anahtarı yalnızca açıkken ayrışır).
 - [x] Ollama-7 yerel değerlendirmesi çalıştırıldı (32 model çağrısı); ham çıktılar ve composer kapalı yeniden denetim görünümü `docs/eval/v3_ollama7*/` (etiket/metrik yok).
-- [ ] **Açık:** Ollama-7 çıktılarının etiketlenmesi ve E5/E6 ölçümü (henüz performans metriği yok).
-- [ ] **Açık:** Ollama-6 → Ollama-7 çıkarma artışının (ana: nihai yorum 34→23, çıkarılan 41→54) nedeninin ayrıştırılması; tek koşuyla kesin sonuç çıkarılamaz.
+- [~] **Açık:** Ollama-7 çıktılarının etiketlenmesi ve E5/E6 ölçümü (henüz performans metriği yok). Geçersizleşti: istem `ollama-12`'ye ilerledi; güncel ölçüm M10.2–M10.4 (`docs/eval/m102`, yerel `m103/m104`).
+- [~] **Açık:** Ollama-6 → Ollama-7 çıkarma artışının (ana: nihai yorum 34→23, çıkarılan 41→54) nedeninin ayrıştırılması; tek koşuyla kesin sonuç çıkarılamaz. Geçersizleşti (istem sürümü ilerledi).
 - [ ] **Açık:** Composer'ın açılma kararı (deneysel; alıntıda hedefin geçmesi etki ilişkisini kanıtlamaz). Etiketleme sonrası yeniden karar.
 - [x] Tam backend paketi yeniden çalıştırıldı (2026-11-17, o tarihteki kapsam: 737 geçti, 7 seçilmedi — güncel sayı için M4 sağlamlaştırma bölümüne bakın; hedefli `test_analysis.py` koşusunda görülen TestClient/Windows asyncio self-pipe takılması tam pakette görülmedi).
 
@@ -131,7 +155,7 @@
 - [x] `OllamaProvider`: yalnızca 127.0.0.1, JSON-şema çıktısı, yeniden deneme yok, hata sınıfları, başarısız analiz önbelleğe yazılmaz.
 - [x] Olgular koddan (modelden değil); sayı/özel isim/çekincesiz yargı korumaları; Mock/DEMO korundu; sağlayıcı seçici + yüklenme/hata/model etiketi.
 - [x] Testler: 484 backend + 58 frontend (ağsız) ve ayrı gerçek yerel model testi (`-m local_model`).
-- [ ] **Doğrulanmadı:** Windows yeniden başlatma sonrası Ollama otomatik başlatma (tepsi uygulaması bir kez sunucuyu başlatamadı).
+- [ ] **Doğrulanmadı:** Windows yeniden başlatma sonrası Ollama otomatik başlatma (tepsi uygulaması bir kez sunucuyu başlatamadı). 2026-12-01/02: uygulama açılışta model klasörü olarak `C:\Users\Alf\.ollama\models` (boş) kullanıyor; kalıcı çözüm uygulama ayarı (kullanıcı).
 - [ ] Açık: istem/model kalite ölçümü (altın küme), ikinci model karşılaştırması (VRAM payı dar), bağlam artırma, Türkçe çeviri hataları, analizlerin haftalık rapora bağlanması, bağımsız haber kaynağı.
 
 ## M3.4 — Finnhub canlı doğrulama ve gerçek AI hazırlığı (2026-10-15)
@@ -139,24 +163,19 @@
 - [x] Finnhub tek kontrollü canlı istek: HTTP 200, şema doküman ile uyumlu, ücretsiz erişim ve kota başlığı doğrulandı; `related` güvenilmez, `url` Finnhub yönlendirmesi → adaptör sıkılaştırıldı.
 - [x] Finnhub ToS: türev sonuç dahil 3. taraf paylaşımı yazılı onaysız yasak → harici AI için `prohibited`.
 - [x] Kaynak izin kaydı (`permissions.py`: kanıt+tarih, ikinci kilit); `.env` onay bayrakları kaldırıldı; sağlayıcı hata/kota/maskeleme; DEMO ↔ gerçek etiketi; `docs/AI_PROVIDERS.md` (minimum değişiklik, karşılaştırma, kontrol listesi).
-- [ ] **Karar sizde:** AI yolu (yerel / harici ücretli), Finnhub'ı düzenli çalıştırma, hangi kaynakların `verified` yapılacağı.
+- [~] **Karar sizde:** AI yolu (yerel / harici ücretli), Finnhub'ı düzenli çalıştırma, hangi kaynakların `verified` yapılacağı. AI yolu kararlaştırıldı: yerel Ollama (M3.5; M10.7'de varsayılan). Diğer ikisi açık.
 - [ ] Açık: gerçek sağlayıcı kodu (bilinçli yok), Finnhub 429'un canlıda gözlenmesi, `finnhub.io` yönlendirmesinin hedefi, bağımsız haber kaynağı.
 
 ## M3.3 — Finnhub canlı testi ve AI analiz altyapısı (2026-10-15)
 
 - [x] Finnhub canlı testi M3.3'te yapılamadı (anahtar yoktu) → M3.4'te yapıldı.
-- [x] Yapılandırılmış analiz şeması (olgu / kaynak iddiası / AI yorumu / karşı argüman / bilinmeyen), kaynak takma adları, kesin tahmin reddi.
-  - [x] M10.0 (HABA-72, 2026-12-01): CLAUDE.md §5 güncel kuralıyla kesin yön tahmini. M10.0a (HABA-73) backend `content.prediction` (şema 4); M10.0b (HABA-74) frontend analiz panelinde "4. Tahmin" bölümü (Yükseliş/Düşüş rozeti, ufuk, gerekçe, [S#], en güçlü karşı argüman). Haftalık kartlar ve Kongre ekranı tahmin içermez. M10.1: `ollama-9` en az 1 tahmin ister (#327 canlı denemesi boş dönmüştü); düzeltme sonrası #327'de tahmin korumalardan geçti. M10.2: tahmin ayrı çağrıda (`ollama-10`); 10 olayda çekinceli gerekçe 10/10 → 2/10, korumadan geçen 7/10 → 8/10 (`docs/eval/m102/`). M10.3: Alpaca kısa yayıncı özeti yalnız yerel modele (`ollama-11`); 11 Alpaca olayında korumadan geçen 5/11 → 10/11. M10.4: tahmin kalite denetimi (çelişki / İngilizce yer adı / kalıp liste; kusurlu tahmin gösterilmez); korumadan geçen genel 5/10, Alpaca 7/11. Kurul kararı: kusurlu tahmin gizlenir. Açık: diğer kaynaklarda özet yok; 8B model kaliteyi sınırlıyor.
-  - [x] M10.5 (2026-12-02): önem filtresi eşikleri renk ölçeğiyle aynı (yuvarlanmış puan; Yüksek ≥55, Orta 40–54, Düşük <40). Eski filtre ≥70 gerçek veride hep boştu.
-  - [x] M10.6 (2026-12-02): şirket uyum programı duyuruları export_control sayılmaz; gerçek DB'ye uygulandı (3 kayıt, ikinci apply 0).
-  - [x] M10.7 (2026-12-02): yerel varsayılan sağlayıcı Ollama (`.env`, git dışı); yapay zekâ bandı özet kullanımını söyler.
-  - [x] M10.8 (2026-12-02): iş ortağı/ekosistem basın bültenleri `partner_pr` belgesi; gerçek DB'ye uygulandı (7 event→document, ikinci apply 0).
+- [x] Yapılandırılmış analiz şeması (olgu / kaynak iddiası / AI yorumu / karşı argüman / bilinmeyen), kaynak takma adları, kesin tahmin reddi (M10.0'da kurul kararıyla değişti: kesin yön tahmini yalnız ayrı "Tahmin" bölümünde).
 - [x] Değiştirilebilir sağlayıcı arayüzü + ağsız mock sağlayıcı; gerçek AI bağlanmadı.
 - [x] Önbellek (`event_analyses`): sürüm, sağlayıcı/model, kaynak kimlikleri, bayat tespiti; otomatik üretim yok.
 - [x] Kaynak denetimi: desteklenmeyen ifade çıkarılır → "bilinmeyen"; bağımsız teyit yoksa düşük güven.
 - [x] AI veri politikası (Finnhub/Alpha Vantage varsayılan hariç).
 - [x] Arayüz: DEMO etiketli analiz paneli, her ifadede kaynak bağlantısı.
-- [ ] Açık: gerçek AI sağlayıcısı (seçim + girdi/saklama politikası), iddia düzeyinde doğrulama, analizlerin haftalık rapora bağlanması, bağımsız canlı haber kaynağı.
+- [~] Açık: gerçek AI sağlayıcısı (seçim + girdi/saklama politikası), iddia düzeyinde doğrulama, analizlerin haftalık rapora bağlanması, bağımsız canlı haber kaynağı. Sağlayıcı seçildi (yerel Ollama, izin kaydı `permissions.py`); haftalık kartlara tahmin/analiz bilinçli olarak bağlanmadı (M10.0 kurul kararı); diğerleri açık.
 
 ## M3 — Detaylı Olay Analizi (uygulanmış altyapı tamamlandı; kalite değerlendirmesi M3.8/M3.9'da açık)
 
@@ -204,23 +223,42 @@
 ## M7 — Haftalık rapor sunum kalitesi
 
 - [x] M7.0 (HABA-38/39, 2026-11-29): `GET /api/report/weekly` varsayılanı bugün dahil son 7 gün (olay tarihi, UTC; `period=all` tüm tarihler, açık tarihler ezer); `demo` verilmezse canlı kayıt varsa yalnız canlı (`demo=true|false|all` açık seçenekler); başlıkla aynı özet gizlenir (metin üretilmez); kural tabanlı yapılandırılmış özet (en fazla 5 öne çıkan olay, kategori ve doğrulama sayımları). Arayüzde hafta gezinmesi ve "Tüm tarihler". `/api/events` değişmedi.
-- [ ] M7.1: sınıflandırma iyileştirmesi — piyasa araştırması bültenleri (ör. "Market to Reach $X by 2030") belge türüne; haber başlıkları için ek iki-sinyalli kurallar; önce dry-run raporu, DB yedeği, sonra `--apply`.
+- [x] M7.1: sınıflandırma iyileştirmesi — piyasa araştırması bültenleri (ör. "Market to Reach $X by 2030") belge türüne; haber başlıkları için ek iki-sinyalli kurallar; önce dry-run raporu, DB yedeği, sonra `--apply`.
   - [x] Aşama A (HABA-41, 2026-11-29): kurallar + testler + kuru çalıştırma (`docs/review/M7.1_dry_run.md`; 134 → 115 sınıflandırılmamış, 19 değişiklik).
   - [x] Aşama B: CEO onayı → DB yedeği → `python -m app.ingestion.reclassify --apply` (2026-11-29, 19 kayıt; bkz. PROJECT_STATUS).
-- [ ] M7.2: yorum/analiz yazıları olay sayılmasın — yeni tür `commentary` (kind=document), yalnız `news_aggregated` kaynaklar; özgül başlık kalıpları, `why/how` için iki sinyal, yayıncı sinyali (yalnız `SeekingAlpha`).
+- [x] M7.2: yorum/analiz yazıları olay sayılmasın — yeni tür `commentary` (kind=document), yalnız `news_aggregated` kaynaklar; özgül başlık kalıpları, `why/how` için iki sinyal, yayıncı sinyali (yalnız `SeekingAlpha`).
   - [x] Aşama A (HABA-43, 2026-11-29): kod + testler + kuru çalıştırma (`docs/review/M7.2_dry_run.md`; 12 event→document, 1 şüpheli).
   - [x] Aşama B (HABA-44, 2026-11-29): `heres_why` iki sinyal (#76 düzeltmesi); gerçek DB'ye uygulandı (11 event→document, ikinci apply 0; rapor 98 → 87).
-  - [ ] Aşama B: kurul onayı → DB yedeği → `reclassify --apply`.
-- [ ] M7.3: aynı haberin ayrı olaylara bölünmesi — mevcut olayları bugünkü kurallarla yeniden gruplama (`python -m app.tools.regroup_events`).
+- [x] M7.3: aynı haberin ayrı olaylara bölünmesi — mevcut olayları bugünkü kurallarla yeniden gruplama (`python -m app.tools.regroup_events`).
   - [x] Aşama A (HABA-46, 2026-11-30): ölçüm + araç + "aynı haber kopyası" istisnası (kurul kararı; `grouping.decide`, gelen yol dahil) + testler + kuru çalıştırma (`docs/review/M7.3_dry_run.md`; 4 küme / 11 olay, doğrulama yükselmiyor).
   - [x] Aşama B (HABA-47, 2026-11-30): kurul onayı → DB yedeği → `--apply` gerçek DB'ye uygulandı (4 küme / 7 birleştirme, ikinci apply 0, kaynak 212 = 212, doğrulama yükselmedi).
   - [x] Arayüz (M7.6, 2026-11-30): eski olay bağlantısı açıldığında `redirected_from` için "birleştirildi" notu; adres hedef olaya çevrilir.
-- [ ] M7.4: haftalık özet/derleme yazıları olay sayılmasın — yeni tür `roundup` (kind=document), yalnız `news_aggregated`, yalnız özgül başlık kalıpları; eşleştirmede kıvrık tırnak düzeltmesi.
+- [x] M7.4: haftalık özet/derleme yazıları olay sayılmasın — yeni tür `roundup` (kind=document), yalnız `news_aggregated`, yalnız özgül başlık kalıpları; eşleştirmede kıvrık tırnak düzeltmesi.
   - [x] Aşama A (HABA-49, 2026-11-30): kod + testler + kuru çalıştırma (`docs/review/M7.4_dry_run.md`; 4 event→document, şüpheli yok).
   - [x] Aşama B (HABA-50, 2026-11-30): kurul onayı → DB yedeği → `reclassify --apply` (4 event→roundup, ikinci apply 0).
 - [x] M7.5: M7.2 yorum kurallarının açık kalan durumları — 6 yeni özgül `commentary` kalıbı (`hype2`, `poised`, `listicle`, `dollar_invested`, `not_x_this_is`, iki sinyalli `stock_question`) + önleyici düzeltmeler (BNPL, ay adı "May").
   - [x] Aşama A (HABA-52, 2026-11-30): kod + testler + kuru çalıştırma (`docs/review/M7.5_dry_run.md`; tam olarak beklenen 8 event→document, önleyici düzeltmeler 0 kayıt).
   - [x] Aşama B (HABA-53, 2026-11-30): `stock_question` ikinci sinyalinden `buy` çıkarıldı (M&A sorusu yorum değil) → kurul onayı → DB yedeği → `reclassify --apply` (8 event→commentary, ikinci apply 0).
+
+## M8 — Arayüz yeniden tasarımı (Almanac teması, Frontend Developer + Hallmark)
+
+- [x] M8.0: tasarım denetimi; kurul Almanac temasını seçti.
+- [x] M8.1–M8.2 (`63bcc6a`): Almanac token'ları (açık/koyu), Floor tabanı, bant türleri, olgu/iddia/yorum sicilleri.
+- [x] M8.3 (`23c761d`): haftalık rapor düzeni, filtreler açık.
+- [x] M8.4 (`f11d8d4`): Kongre tablosu düzeni (1120 px, yapışkan üye sütunu, tarih grup başlığı).
+- [x] M8.5 (`d419c59`): son temizlik (meta öğeleri, durumlar, kontrol boyutları, uyarılar).
+- [x] M8.6 (`0aef6b5`): olay türü tonu (yeşil/kırmızı), önem renk ölçeği, degradeler.
+- [x] M8.7 (`fd4e828`): oval küçük öğeler ve açılır listeler, özet/başlık karışımı, "Yüksek" açık mavi.
+
+## M10 — Kesin yön tahmini ve analiz kalitesi (CLAUDE.md §5 güncel kuralı)
+
+- [x] M10.0 (HABA-72, 2026-12-01): CLAUDE.md §5 güncel kuralıyla kesin yön tahmini. M10.0a (HABA-73) backend `content.prediction` (şema 4); M10.0b (HABA-74) frontend analiz panelinde "4. Tahmin" bölümü (Yükseliş/Düşüş rozeti, ufuk, gerekçe, [S#], en güçlü karşı argüman). Haftalık kartlar ve Kongre ekranı tahmin içermez. M10.1: `ollama-9` en az 1 tahmin ister (#327 canlı denemesi boş dönmüştü); düzeltme sonrası #327'de tahmin korumalardan geçti. M10.2: tahmin ayrı çağrıda (`ollama-10`); 10 olayda çekinceli gerekçe 10/10 → 2/10, korumadan geçen 7/10 → 8/10 (`docs/eval/m102/`). M10.3: Alpaca kısa yayıncı özeti yalnız yerel modele (`ollama-11`); 11 Alpaca olayında korumadan geçen 5/11 → 10/11. M10.4: tahmin kalite denetimi (çelişki / İngilizce yer adı / kalıp liste; kusurlu tahmin gösterilmez); korumadan geçen genel 5/10, Alpaca 7/11. Kurul kararı: kusurlu tahmin gizlenir. Açık: diğer kaynaklarda özet yok; 8B model kaliteyi sınırlıyor.
+- [x] M10.5 (2026-12-02): önem filtresi eşikleri renk ölçeğiyle aynı (yuvarlanmış puan; Yüksek ≥55, Orta 40–54, Düşük <40). Eski filtre ≥70 gerçek veride hep boştu.
+- [x] M10.6 (2026-12-02): şirket uyum programı duyuruları export_control sayılmaz; gerçek DB'ye uygulandı (3 kayıt, ikinci apply 0).
+- [x] M10.7 (2026-12-02): yerel varsayılan sağlayıcı Ollama (`.env`, git dışı); yapay zekâ bandı özet kullanımını söyler.
+- [x] M10.8 (2026-12-02): iş ortağı/ekosistem basın bültenleri `partner_pr` belgesi; gerçek DB'ye uygulandı (7 event→document, ikinci apply 0).
+
+## Sonraki dönem (genel)
 
 - [ ] Raporların alaka düzeyini kullanım geri bildirimleriyle iyileştir.
 - [ ] Gereksiz veya tekrarlanan haberleri azalt.
