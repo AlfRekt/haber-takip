@@ -156,6 +156,7 @@ export default function MergeReview() {
   useEffect(reload, [reload])
 
   const note = (msg: string) => setDone((d) => [...d, msg])
+  const last = done.length > 0 ? done[done.length - 1] : null
   const toggle = (id: number) => setSelected((sel) => {
     const next = new Set(sel)
     if (next.has(id)) next.delete(id)
@@ -228,8 +229,13 @@ export default function MergeReview() {
             })}
           </>
         )}
+      {/* The latest result is also shown in the sticky bar at the bottom, where the user clicked (the top list can be off-screen). */}
+      {selected.size === 0 && last && (
+        <p className="merge-batch" data-testid="merge-last" aria-hidden="true">{last}</p>
+      )}
       {selected.size > 0 && (
         <div className="merge-batch" role="region" aria-label="Seçili öneriler">
+          {last && <p className="muted" aria-hidden="true">Son işlem: {last}</p>}
           {confirmBatch ? (
             <div role="group" aria-label="Toplu reddi onayla">
               <p>

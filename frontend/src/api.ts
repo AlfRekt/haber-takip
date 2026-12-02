@@ -35,8 +35,23 @@ export function validateFilters(f: Filters): string | null {
   return null
 }
 
+// "Failed to fetch" means the backend could not be reached (not running / restarted). Say that plainly; nothing was written.
+export const UNREACHABLE = 'Sunucuya ulaşılamadı (arka uç çalışmıyor olabilir). Hiçbir şey değişmedi; sunucu açıkken yeniden deneyin.'
+async function call(path: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await (init ? fetch(path, init) : fetch(path))
+  } catch {
+    throw new Error(UNREACHABLE)
+  }
+}
+
+// Through the Vite dev proxy a stopped backend answers 502/503/504 instead of a network error.
+function statusMessage(status: number): string {
+  return [502, 503, 504].includes(status) ? UNREACHABLE : `API hatası ${status}`
+}
+
 async function get<T>(path: string): Promise<T> {
-  const res = await fetch(path)
+  const res = await call(path)
   if (!res.ok) {
     let detail = ''
     try {
@@ -45,7 +60,7 @@ async function get<T>(path: string): Promise<T> {
     } catch {
       /* gövde JSON değil */
     }
-    throw new Error(detail || `API hatası ${res.status}`)
+    throw new Error(detail || statusMessage(res.status))
   }
   return res.json() as Promise<T>
 }
@@ -62,7 +77,7 @@ async function errorDetail(res: Response): Promise<string> {
   } catch {
     /* gövde JSON değil */
   }
-  return `API hatası ${res.status}`
+  return statusMessage(res.status)
 }
 
 // Beklenmeyen yanıt biçimi arayüzü çökertmesin: şema temel alanları yoksa hata.
@@ -76,7 +91,7 @@ function asAnalysis(body: unknown): EventAnalysis {
 export const fetchMergeReview = () => get<MergeReviewItem[]>('/api/grouping/review')
 
 export async function decideMerge(id: number, decision: 'merge' | 'reject' | 'reopen'): Promise<MergeDecision> {
-  const res = await fetch(`/api/grouping/suggestions/${id}/${decision}`, { method: 'POST' })
+  const res = await call(`/api/grouping/suggestions/${id}/${decision}`, { method: 'POST' })
   if (!res.ok) throw new Error(await errorDetail(res))
   return res.json() as Promise<MergeDecision>
 }
@@ -85,7 +100,7 @@ export async function decideMerge(id: number, decision: 'merge' | 'reject' | 're
 export const fetchRejectedMerges = () => get<MergeReviewItem[]>('/api/grouping/rejected')
 
 export async function rejectMerges(ids: number[]): Promise<MergeDecision[]> {
-  const res = await fetch('/api/grouping/suggestions/reject-batch', {
+  const res = await call('/api/grouping/suggestions/reject-batch', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }),
   })
   if (!res.ok) throw new Error(await errorDetail(res))
@@ -94,7 +109,7 @@ export async function rejectMerges(ids: number[]): Promise<MergeDecision[]> {
 
 // Kayıtlı analiz; yoksa null (404). Sağlayıcı ÇAĞRILMAZ.
 export async function fetchAnalysis(id: number, provider: string): Promise<EventAnalysis | null> {
-  const res = await fetch(`/api/events/${id}/analysis?provider=${encodeURIComponent(provider)}`)
+  const res = await call(`/api/events/${id}/analysis?provider=${encodeURIComponent(provider)}`)
   if (res.status === 404) return null
   if (!res.ok) throw new Error(await errorDetail(res))
   return asAnalysis(await res.json())
@@ -102,14 +117,14 @@ export async function fetchAnalysis(id: number, provider: string): Promise<Event
 
 // Kullanıcı eylemiyle üretir (aynı girdi için önbellekten döner). Sayfa açılışında otomatik çağrılmaz.
 export async function createAnalysis(id: number, provider: string): Promise<EventAnalysis> {
-  const res = await fetch(`/api/events/${id}/analysis?provider=${encodeURIComponent(provider)}`, { method: 'POST' })
+  const res = await call(`/api/events/${id}/analysis?provider=${encodeURIComponent(provider)}`, { method: 'POST' })
   if (!res.ok) throw new Error(await errorDetail(res))
   return asAnalysis(await res.json())
 }
 
 // Kullanılabilir analiz sağlayıcıları (mock/DEMO ve yerel model). Analiz ÜRETMEZ.
 export async function fetchProviders(): Promise<ProviderInfo[]> {
-  const res = await fetch('/api/analysis/providers')
+  const res = await call('/api/analysis/providers')
   if (!res.ok) throw new Error(await errorDetail(res))
   const body = await res.json()
   return Array.isArray(body) ? (body as ProviderInfo[]).filter((p) => p && typeof p.name === 'string') : []

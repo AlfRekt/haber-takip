@@ -93,6 +93,32 @@ describe('Birleştirme önerileri (M10.10/M10.11)', () => {
     expect(url).toBe('/api/grouping/suggestions/reject-batch')
     expect(JSON.parse((init as RequestInit).body as string)).toEqual({ ids: [5, 7] })
     expect(screen.getAllByTestId('merge-item')).toHaveLength(1)
+    // result also visible at the bottom, where the user clicked
+    expect(screen.getByTestId('merge-last')).toHaveTextContent('2 öneri reddedildi')
+  })
+
+  it('sunucuya ulaşılamazsa anlaşılır hata verir ve öneriler listede kalır', async () => {
+    setup(ITEMS)
+    const boxes = await screen.findAllByRole('checkbox')
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    fireEvent.click(boxes[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Seçilileri reddet…' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Evet, 1 öneriyi reddet' }))
+    await waitFor(() => expect(screen.getByTestId('merge-done')).toHaveTextContent('Sunucuya ulaşılamadı'))
+    expect(screen.getByTestId('merge-done')).not.toHaveTextContent('Failed to fetch')
+    expect(screen.getAllByTestId('merge-item')).toHaveLength(3)
+    expect(boxes[0]).toBeChecked()
+  })
+
+  it('arka uç durmuşsa (vekil 502 döner) aynı anlaşılır hata', async () => {
+    setup(ITEMS)
+    const boxes = await screen.findAllByRole('checkbox')
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 502, json: async () => { throw new Error('not json') } }))
+    fireEvent.click(boxes[1])
+    fireEvent.click(screen.getByRole('button', { name: 'Seçilileri reddet…' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Evet, 1 öneriyi reddet' }))
+    await waitFor(() => expect(screen.getByTestId('merge-done')).toHaveTextContent('Sunucuya ulaşılamadı'))
+    expect(screen.getAllByTestId('merge-item')).toHaveLength(3)
   })
 
   it('kümede toplu seçim düğmesi yoktur; küme yalnız bağlamdır', async () => {
