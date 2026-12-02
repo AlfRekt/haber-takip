@@ -75,10 +75,21 @@ function asAnalysis(body: unknown): EventAnalysis {
 // M10.10: birleştirme incelemesi. Liste hiçbir şey yazmaz; karar yalnız kullanıcı düğmeye basınca gönderilir.
 export const fetchMergeReview = () => get<MergeReviewItem[]>('/api/grouping/review')
 
-export async function decideMerge(id: number, decision: 'merge' | 'reject'): Promise<MergeDecision> {
+export async function decideMerge(id: number, decision: 'merge' | 'reject' | 'reopen'): Promise<MergeDecision> {
   const res = await fetch(`/api/grouping/suggestions/${id}/${decision}`, { method: 'POST' })
   if (!res.ok) throw new Error(await errorDetail(res))
   return res.json() as Promise<MergeDecision>
+}
+
+// M10.11: rejected (undoable) suggestions, and batch reject of EXPLICITLY selected ids only (all or nothing on the server).
+export const fetchRejectedMerges = () => get<MergeReviewItem[]>('/api/grouping/rejected')
+
+export async function rejectMerges(ids: number[]): Promise<MergeDecision[]> {
+  const res = await fetch('/api/grouping/suggestions/reject-batch', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }),
+  })
+  if (!res.ok) throw new Error(await errorDetail(res))
+  return res.json() as Promise<MergeDecision[]>
 }
 
 // Kayıtlı analiz; yoksa null (404). Sağlayıcı ÇAĞRILMAZ.

@@ -12,8 +12,9 @@ from ..schemas import RelatedSuggestion
 from ..presentation import event_detail, event_summary, source_out
 from ..regroup import MERGED_KIND, Plan, PlannedMerge, ensure_merge_schema, resolve_event_id
 from ..regroup import apply as regroup_apply
-from ..schemas import (EventDetail, EventSummary, MergeDecisionOut, MergeReviewItem, MergeSuggestionOut, ReportHighlight, ReviewEvent,
-                       WeeklyReport)
+from ..grouping import title_similarity
+from ..schemas import (BatchRejectIn, EventDetail, EventSummary, MergeDecisionOut, MergeReviewItem, MergeSuggestionOut, ReportHighlight,
+                       ReviewEvent, WeeklyReport)
 from ..verification import verify
 
 router = APIRouter(prefix="/api")
@@ -244,11 +245,10 @@ def _review_event(e: Event) -> ReviewEvent:
     return ReviewEvent(**event_summary(e).model_dump(), sources=[source_out(s) for s in e.sources])
 
 
-@router.get("/grouping/review", response_model=list[MergeReviewItem])
-def merge_review(db: Session = Depends(get_db)):
-    """M10.10: insan onayı bekleyen öneriler (iki taraf da canlı olay). Hiçbir şey yazmaz."""
+def _review_items(db: Session, status: str) -> list[MergeReviewItem]:
+    """M10.10/M10.11: verilen durumdaki birleştirilebilir öneriler + kümeler. Hiçbir şey yazmaz."""
     out = []
-    for sug in db.scalars(select(MergeSuggestion).where(MergeSuggestion.status == "pending").order_by(MergeSuggestion.id)):
+    for sug in db.scalars(select(MergeSuggestion).where(MergeSuggestion.status == status).order_by(MergeSuggestion.id)):
         pair = _reviewable(db, sug)
         if pair is None:
             continue
@@ -257,8 +257,74 @@ def merge_review(db: Session = Depends(get_db)):
         out.append(MergeReviewItem(id=sug.id, reasons=list(sug.reasons or []), created_at=sug.created_at,
                                    into=_review_event(into), other=_review_event(other),
                                    merged_verification_status=v.status, merged_verification_reason=v.reason,
-                                   merged_source_count=len(into.sources) + len(other.sources)))
+                                   merged_source_count=len(into.sources) + len(other.sources),
+                                   current_title_similarity=round(title_similarity(into.title, other.title), 2), status=sug.status))
+    # Kümeler: listedeki çiftlerin bağlantılı bileşenleri (union-find). Anahtar = bileşendeki en küçük olay kimliği.
+    parent: dict[int, int] = {}
+
+    def find(x: int) -> int:
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for it in out:
+        ra, rb = find(it.into.id), find(it.other.id)
+        if ra != rb:
+            parent[max(ra, rb)] = min(ra, rb)
+    members: dict[int, set[int]] = {}
+    for it in out:
+        for e in (it.into.id, it.other.id):
+            members.setdefault(find(e), set()).add(e)
+    for it in out:
+        root = find(it.into.id)
+        it.cluster, it.cluster_event_ids = root, sorted(members[root])
+    out.sort(key=lambda it: (it.cluster, it.id))
     return out
+
+
+@router.get("/grouping/review", response_model=list[MergeReviewItem])
+def merge_review(db: Session = Depends(get_db)):
+    """M10.10: insan onayı bekleyen öneriler (iki taraf da canlı olay), kümelere göre sıralı. Hiçbir şey yazmaz."""
+    return _review_items(db, "pending")
+
+
+@router.get("/grouping/rejected", response_model=list[MergeReviewItem])
+def merge_rejected(db: Session = Depends(get_db)):
+    """M10.11: reddedilmiş (geri alınabilir) öneriler. Hiçbir şey yazmaz."""
+    return _review_items(db, "rejected")
+
+
+MAX_BATCH = 200
+
+
+@router.post("/grouping/suggestions/reject-batch", response_model=list[MergeDecisionOut])
+def reject_batch(body: BatchRejectIn, db: Session = Depends(get_db)):
+    """M10.11: kullanıcının TEK TEK seçtiği önerileri reddeder. Eşik/ölçüt yoktur. Hepsi ya da hiçbiri: listede bulunmayan
+    ya da zaten karara bağlanmış bir kimlik varsa hiçbir şey yazılmaz (409/404). Ret geri alınabilir (`/reopen`)."""
+    ids = list(dict.fromkeys(body.ids))
+    if not ids or len(ids) > MAX_BATCH:
+        raise HTTPException(422, f"1 ile {MAX_BATCH} arasında öneri seçilmeli.")
+    sugs = [_pending(db, i) for i in ids]  # biri bile uygun değilse istisna; henüz hiçbir şey değişmedi
+    now = datetime.now(UTC).replace(tzinfo=None)
+    for s in sugs:
+        s.status, s.decided_at = "rejected", now
+    db.commit()
+    return [MergeDecisionOut(suggestion_id=s.id, decision="rejected") for s in sugs]
+
+
+@router.post("/grouping/suggestions/{suggestion_id}/reopen", response_model=MergeDecisionOut)
+def reopen_suggestion(suggestion_id: int, db: Session = Depends(get_db)):
+    """M10.11: reddi geri alır (öneri yeniden incelemeye döner). Birleştirme bu yolla geri alınmaz."""
+    sug = db.get(MergeSuggestion, suggestion_id)
+    if sug is None:
+        raise HTTPException(404, "Öneri bulunamadı.")
+    if sug.status != "rejected":
+        raise HTTPException(409, f"Yalnız reddedilmiş öneri geri alınabilir (durum: {sug.status}).")
+    sug.status, sug.decided_at = "pending", None
+    db.commit()
+    return MergeDecisionOut(suggestion_id=suggestion_id, decision="reopened")
 
 
 def _pending(db: Session, suggestion_id: int) -> MergeSuggestion:

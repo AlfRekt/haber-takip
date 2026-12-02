@@ -258,6 +258,7 @@
 - [x] M10.8 (2026-12-02): iş ortağı/ekosistem basın bültenleri `partner_pr` belgesi; gerçek DB'ye uygulandı (7 event→document, ikinci apply 0).
 - [x] M10.9 (2026-12-02): olay tarihinin dayanağı API'de (`event_date_basis`); haber olaylarında yayın zamanı olay tarihi gibi gösterilmez.
 - [x] M10.10 (2026-12-02): birleştirme önerileri için insan onayı ekranı (`#/merges`); reddedilen öneri yeniden önerilmez; birleştirme M7.3 yoluyla, kayıt silinmez.
+- [x] M10.11 (2026-12-02): güvenli toplu ret — kümeler (yalnız bağlam), güncel benzerlik (yalnız bilgi), yalnız elle seçilenlerin reddi + onay, reddi geri alma; eşik ve küme düzeyinde seçim bilinçli olarak yok.
 
 ## Sonraki dönem (genel)
 

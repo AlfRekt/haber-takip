@@ -270,3 +270,12 @@ code { word-break: break-all; font-size: 0.85em; }
 .merge-item { border-top: var(--rule-hair) solid var(--color-rule); padding-top: var(--space-3); }
 .merge-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-3); }
 .merge-side h3 { margin: var(--space-1) 0; }
+
+/* M10.11: clusters, manual selection bar, rejected list */
+.merge-cluster { border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-3) var(--space-4); margin: var(--space-4) 0; }
+.merge-cluster > h3 { margin: 0 0 var(--space-2); }
+.merge-cluster-events { padding-left: var(--space-4); margin: 0 0 var(--space-3); }
+.merge-select { display: inline-flex; gap: var(--space-2); align-items: center; margin-bottom: var(--space-2); }
+.merge-select input { min-height: auto; }
+.merge-batch { position: sticky; bottom: 0; background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-accent); border-radius: var(--radius-card); padding: var(--space-3); margin: var(--space-4) 0; }
+.merge-rejected { margin-top: var(--space-5); }

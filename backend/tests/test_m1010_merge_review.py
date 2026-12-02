@@ -118,3 +118,65 @@ def test_status_column_is_added_to_old_databases(tmp_path):
     assert {"status", "decided_at"} <= {col["name"] for col in inspect(eng).get_columns("merge_suggestions")}
     with eng.connect() as c:
         assert c.execute(text("SELECT status FROM merge_suggestions WHERE id=1")).scalar() == "pending"
+
+
+# ---------------------------------------------------------------- M10.11: kümeler, güncel benzerlik, seçili toplu ret, geri alma
+def mk_cluster(db):
+    """İki küme: {a,b,c} (a-b, b-c) ve {d,e} (d-e). Kurgusal DEMO başlıkları."""
+    ev = {k: mk_event(db, k, f"DEMO {t}", f"P{k}", "news_aggregated") for k, t in
+          [("a", "Acme boss faces Congress grilling"), ("b", "Acme boss to testify before Senate committee"),
+           ("c", "Acme CEO scheduled to testify"), ("d", "Beta unveils robot"), ("e", "Beta unveils robot")]}
+    sugs = []
+    for x, y in [("b", "a"), ("c", "b"), ("e", "d")]:
+        s = MergeSuggestion(event_id=ev[x].id, other_event_id=ev[y].id, reasons=["Başlık benzerliği düşük (0.05)."], created_at=T)
+        db.add(s)
+        sugs.append(s)
+    db.commit()
+    return {k: e.id for k, e in ev.items()}, [s.id for s in sugs]
+
+
+def test_review_groups_pairs_into_clusters_and_recomputes_similarity(api, session_factory):
+    with session_factory() as db:
+        ev, (s_ab, s_bc, s_de) = mk_cluster(db)
+    items = {i["id"]: i for i in api.get("/api/grouping/review").json() if i["id"] in (s_ab, s_bc, s_de)}
+    assert items[s_ab]["cluster"] == items[s_bc]["cluster"] == ev["a"]
+    assert items[s_ab]["cluster_event_ids"] == sorted([ev["a"], ev["b"], ev["c"]])
+    assert items[s_de]["cluster"] == ev["d"] and items[s_de]["cluster_event_ids"] == [ev["d"], ev["e"]]
+    assert items[s_de]["current_title_similarity"] == 1.0  # aynı başlık; kayıtlı gerekçedeki 0.05 değil
+    assert items[s_de]["reasons"] == ["Başlık benzerliği düşük (0.05)."]  # kayıtlı gerekçe olduğu gibi
+
+
+def test_batch_reject_only_given_ids_and_all_or_nothing(api, session_factory):
+    with session_factory() as db:
+        _, (s_ab, s_bc, s_de) = mk_cluster(db)
+    assert api.post("/api/grouping/suggestions/reject-batch", json={"ids": []}).status_code == 422
+    assert api.post("/api/grouping/suggestions/reject-batch", json={"ids": list(range(1, 300))}).status_code == 422
+    # bilinmeyen kimlik varsa hiçbir şey yazılmaz
+    assert api.post("/api/grouping/suggestions/reject-batch", json={"ids": [s_ab, 999999]}).status_code == 404
+    with session_factory() as db:
+        assert db.get(MergeSuggestion, s_ab).status == "pending"
+    r = api.post("/api/grouping/suggestions/reject-batch", json={"ids": [s_ab, s_ab, s_de]})
+    assert r.status_code == 200 and [d["suggestion_id"] for d in r.json()] == [s_ab, s_de]
+    with session_factory() as db:
+        assert [db.get(MergeSuggestion, i).status for i in (s_ab, s_bc, s_de)] == ["rejected", "pending", "rejected"]
+    # zaten reddedilmiş bir kimlik varsa yine hiçbir şey yazılmaz
+    assert api.post("/api/grouping/suggestions/reject-batch", json={"ids": [s_bc, s_ab]}).status_code == 409
+    with session_factory() as db:
+        assert db.get(MergeSuggestion, s_bc).status == "pending"
+
+
+def test_rejected_list_and_reopen(api, session_factory):
+    with session_factory() as db:
+        _, (s_ab, s_bc, _) = mk_cluster(db)
+    api.post(f"/api/grouping/suggestions/{s_ab}/reject")
+    rejected = [i["id"] for i in api.get("/api/grouping/rejected").json()]
+    assert s_ab in rejected and s_bc not in rejected
+    assert s_ab not in [i["id"] for i in api.get("/api/grouping/review").json()]
+    r = api.post(f"/api/grouping/suggestions/{s_ab}/reopen")
+    assert r.status_code == 200 and r.json()["decision"] == "reopened"
+    with session_factory() as db:
+        sug = db.get(MergeSuggestion, s_ab)
+        assert sug.status == "pending" and sug.decided_at is None
+    assert s_ab in [i["id"] for i in api.get("/api/grouping/review").json()]
+    assert api.post(f"/api/grouping/suggestions/{s_bc}/reopen").status_code == 409  # bekleyen öneri geri alınamaz
+    assert api.post("/api/grouping/suggestions/999999/reopen").status_code == 404

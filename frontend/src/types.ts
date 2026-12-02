@@ -93,11 +93,16 @@ export interface MergeReviewItem {
   merged_verification_status: VerificationStatus
   merged_verification_reason: string
   merged_source_count: number
+  // M10.11: recomputed with current titles (information only, never preselects); connected component of linked events
+  current_title_similarity?: number
+  status?: 'pending' | 'rejected'
+  cluster?: number
+  cluster_event_ids?: number[]
 }
 
 export interface MergeDecision {
   suggestion_id: number
-  decision: 'merged' | 'rejected'
+  decision: 'merged' | 'rejected' | 'reopened'
   into_event_id: number | null
   from_event_id: number | null
 }

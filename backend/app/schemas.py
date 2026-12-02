@@ -173,11 +173,23 @@ class MergeReviewItem(BaseModel):
     merged_verification_status: str
     merged_verification_reason: str
     merged_source_count: int
+    # M10.11: kayıtlı gerekçedeki benzerlik öneri anındaki eski kurallarla hesaplandı (birebir aynı başlıklarda 0.05 görüldü);
+    # bu değer GÜNCEL başlıklarla yeniden hesaplanır. Yalnız bilgidir: hiçbir öneriyi otomatik seçmez/reddetmez.
+    current_title_similarity: float = 0.0
+    status: str = "pending"
+    # Birbirine öneriyle bağlı olaylar kümesi (aynı liste içindeki çiftlerden bağlantılı bileşen; anahtar = en küçük olay kimliği).
+    cluster: int = 0
+    cluster_event_ids: list[int] = []
+
+
+class BatchRejectIn(BaseModel):
+    """M10.11: YALNIZ kullanıcının tek tek seçtiği öneri kimlikleri; ölçüt/eşik kabul edilmez."""
+    ids: list[int]
 
 
 class MergeDecisionOut(BaseModel):
     suggestion_id: int
-    decision: str  # merged | rejected
+    decision: str  # merged | rejected | reopened
     into_event_id: int | None = None
     from_event_id: int | None = None
 
