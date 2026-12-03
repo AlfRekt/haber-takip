@@ -149,6 +149,11 @@ EIA aynı seri ve dönem için sonradan farklı değer (veya birim) döndürebil
 - **Tek istek** (`query=nvidia sourcelang:english`, `mode=ArtList`, `format=JSON`, `maxrecords=5`, `timespan=6h`, yeniden deneme yok): **HTTP 429**, 13,2 sn sürdü, `Retry-After` yok, gövde düz metin: *"Please limit requests to one every 5 seconds or contact … for larger queries. All high-traffic users should switch to our ngrams dataset"*. Bu, **oturumdaki ilk isteğiydi** (önceki istek ≥ 1 gün öncesi) → limit, istek aralığından değil **IP/trafik düzeyinden** kaynaklanıyor görünüyor 🟡. Aynı turda tekrar denenmedi.
 - **Sonuç:** gerçek makale **alınamadı**; JSON şeması, makale URL'si, başlık ve tarih alanları **doğrulanamadı**. Test fixture'ları canlı veri olarak sunulmadı. GDELT bu ortamdan şu an **kullanılamaz** kabul edilir; adaptör (429'u `rate_limited` raporlar, düz metin/bozuk JSON'u başarı saymaz, tekrar denemez) hazır ve varsayılan **kapalı** kalır. Toplu/yüksek hacimli kullanım için GDELT'in kendi önerisi (ngrams / BigQuery) başka bir mimaridir; kapsam dışı.
 
+### GDELT — 4. canlı deneme (M10.17, 2026-12-03)
+- **Tek istek**, adaptörün kendisiyle (`GdeltAdapter.fetch`; izleme listesi sorgusu, `maxrecords=5`, son 24 saat), yeniden deneme yok, DB'ye yazma yok: **HTTP 429**, 12,0 sn. Bu, ~2 aydır GDELT'e giden ilk istekti.
+- M3.1'de tek kelimelik sorgu da aynı sonucu vermişti; yani neden sorgunun uzunluğu değil, IP/trafik düzeyinde bir sınır görünüyor 🟡 (GDELT bunu açıklamıyor).
+- **Sonuç:** dört denemenin dördü 429. GDELT bu ortamdan **kullanılamaz**; adaptör varsayılan **kapalı** kalır, yeniden denenmeyecek. Alternatif (GDELT'in kendi önerisi: ngrams veri seti / BigQuery) farklı bir mimari ve kapsam dışı.
+
 ## M3.1 — Şirket IR / basın akışları (2026-10-13)
 
 **Kaynak türü:** hepsi `company_pr` = **şirketin KENDİ açıklaması**. Bağımsız editoryal haber **değildir**; aynı açıklamanın başka yerde kopyalanması bağımsız teyit sayılmaz; doğrulama durumu `single_source`, gerekçe "Şirketin KENDİ açıklaması … bağımsız editoryal teyit yok". Şirket, başlıktaki kelimeden değil **akışın sahibinden** gelir (başlıkta "Apple" geçmesi şirketi değiştirmez; izleme listesi takma adları kasıtlı ayırt edicidir: "apple inc", "amazon.com", "advanced micro devices", "alphabet inc").

@@ -11,7 +11,7 @@
 >
 > **Veri kaynakları**
 > - Bağımsız editoryal (özgün muhabirlik) haber kaynağı hâlâ yok; GNews, Finnhub ve Alpaca toplayıcıdır (`news_aggregated`).
-> - ~~EIA kalan seriler~~ (M10.14); ~~AMD/Google şartları~~ (M10.15); GDELT başarılı yanıt (429). Alphabet: resmî akış yok; Amazon: kurul kararıyla eklenmedi (Conditions of Use robotları lisans dışında bırakıyor) (M10.16).
+> - ~~EIA kalan seriler~~ (M10.14); ~~AMD/Google şartları~~ (M10.15); ~~GDELT~~ (M10.17: 4. deneme de 429, kapalı kalır). Alphabet: resmî akış yok; Amazon: kurul kararıyla eklenmedi (Conditions of Use robotları lisans dışında bırakıyor) (M10.16).
 > - ~~`official_rss` alt akış uyarıları~~ (M10.13) ve eşzamanlı çalıştırma kilidi (M10.12) yapıldı.
 >
 > **Analiz / AI**
@@ -264,6 +264,7 @@
 - [x] M10.14 (2026-12-03): EIA benzin, distilat ve doğal gaz depolama serileri canlı doğrulandı, varsayılan toplamada.
 - [x] M10.15 (2026-12-03): AMD ve Google kullanım şartları okundu; mevcut kişisel kullanım çelişmiyor, ürünleştirme için AMD yazılı izni gerekir.
 - [x] M10.16 (2026-12-03): Alphabet/Amazon akış araştırması — Alphabet akışı yok; Amazon akışı var ama kurul kararıyla eklenmedi.
+- [x] M10.17 (2026-12-03): GDELT yeniden denendi, yine HTTP 429; kapalı kalır, yeniden denenmeyecek.
 
 ## Sonraki dönem (genel)
 
