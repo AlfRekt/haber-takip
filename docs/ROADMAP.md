@@ -11,7 +11,7 @@
 >
 > **Veri kaynakları**
 > - Bağımsız editoryal (özgün muhabirlik) haber kaynağı hâlâ yok; GNews, Finnhub ve Alpaca toplayıcıdır (`news_aggregated`).
-> - EIA kalan seriler; GDELT başarılı yanıt (429); AMD/Google şartları; Alphabet/Amazon IR.
+> - ~~EIA kalan seriler~~ (M10.14); GDELT başarılı yanıt (429); AMD/Google şartları; Alphabet/Amazon IR.
 > - ~~`official_rss` alt akış uyarıları~~ (M10.13) ve eşzamanlı çalıştırma kilidi (M10.12) yapıldı.
 >
 > **Analiz / AI**
@@ -261,6 +261,7 @@
 - [x] M10.11 (2026-12-02): güvenli toplu ret — kümeler (yalnız bağlam), güncel benzerlik (yalnız bilgi), yalnız elle seçilenlerin reddi + onay, reddi geri alma; eşik ve küme düzeyinde seçim bilinçli olarak yok.
 - [x] M10.12 (2026-12-03): toplama kilidi — aynı anda tek toplama; ikinci çalıştırma yazmadan çıkış 3; 3 saatten eski takılı kilit devralınır.
 - [x] M10.13 (2026-12-03): akış düzeyinde durum (ok/hata/boş) `ingestion_runs.units`'te; kaynak panelinde sorunlu akış uyarıları ve üst üste sorun sayısı.
+- [x] M10.14 (2026-12-03): EIA benzin, distilat ve doğal gaz depolama serileri canlı doğrulandı, varsayılan toplamada.
 
 ## Sonraki dönem (genel)
 

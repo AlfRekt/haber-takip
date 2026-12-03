@@ -14,6 +14,10 @@ from app.models import (Event, IndicatorObservation, IndicatorRevision, Ingestio
 
 from .helpers import NOW, client, eia_body, json_resp
 
+from app.ingestion.eia import ALL_SERIES as _ALL_EIA_SERIES
+
+CRUDE_ONLY = [s for s in _ALL_EIA_SERIES if s.series_id == "WCESTUS1"]  # M10.14: these fixtures answer crude rows only
+
 T0, T1, T2, T3 = NOW, NOW + timedelta(hours=6), NOW + timedelta(days=1), NOW + timedelta(days=2)
 P_NEW, P_MID, P_OLD = datetime(2026, 10, 2), datetime(2026, 9, 25), datetime(2026, 9, 18)
 
@@ -35,7 +39,7 @@ def run(db, body, t, days=30):
         return json_resp(body)
 
     http, _ = client(handler, secrets=("K",), max_retries=0)
-    adapter = EiaAdapter("K", http, now=lambda: t, rows=3)
+    adapter = EiaAdapter("K", http, series=CRUDE_ONLY, now=lambda: t, rows=3)
     (rep,) = run_all(db, [adapter], days=days, force=True, now_fn=lambda: t)
     return rep
 
@@ -232,7 +236,7 @@ def test_api_key_in_echoed_request_never_reaches_new_tables_or_messages(live_db,
     body["request"] = {"command": "/v2/x", "params": {"api_key": "K-ECHO-SECRET"}}
     http, _ = client(lambda req: json_resp(body), secrets=("K-ECHO-SECRET",), max_retries=0)
     with caplog.at_level(logging.DEBUG):
-        run_all(live_db, [EiaAdapter("K-ECHO-SECRET", http, rows=3, now=lambda: T0)], days=30, force=True, now_fn=lambda: T0)
+        run_all(live_db, [EiaAdapter("K-ECHO-SECRET", http, series=CRUDE_ONLY, rows=3, now=lambda: T0)], days=30, force=True, now_fn=lambda: T0)
     blob = " ".join(str(v) for o in live_db.scalars(select(IndicatorObservation)) for v in
                     (o.value_text, o.units, o.description, o.source_ref, o.data_quality, o.last_check_issue))
     blob += " ".join(str(v) for r in live_db.scalars(select(IndicatorRevision)) for v in (r.value_text, r.units, r.difference_text))
@@ -247,7 +251,7 @@ def test_error_text_with_key_does_not_leak_through_observation_path(live_db, cap
 
     http, _ = client(handler, secrets=("K-LEAK",), max_retries=0)
     with caplog.at_level(logging.DEBUG):
-        (rep,) = run_all(live_db, [EiaAdapter("K-LEAK", http, rows=3, now=lambda: T0)], days=30, force=True, now_fn=lambda: T0)
+        (rep,) = run_all(live_db, [EiaAdapter("K-LEAK", http, series=CRUDE_ONLY, rows=3, now=lambda: T0)], days=30, force=True, now_fn=lambda: T0)
     assert "K-LEAK" not in rep.message and "K-LEAK" not in caplog.text
 
 

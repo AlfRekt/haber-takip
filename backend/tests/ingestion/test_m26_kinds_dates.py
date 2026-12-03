@@ -14,6 +14,10 @@ from app.models import Event, RawRecord
 
 from .helpers import GDELT_BODY, NOW, client, eia_body, json_resp, sec_handler, sec_handler_for
 
+from app.ingestion.eia import ALL_SERIES as _ALL_EIA_SERIES
+
+CRUDE_ONLY = [s for s in _ALL_EIA_SERIES if s.series_id == "WCESTUS1"]  # M10.14: these fixtures answer crude rows only
+
 
 def sec(handler=sec_handler, tickers=("NVDA", "XOM")):
     http, _ = client(handler, max_retries=0)
@@ -160,6 +164,6 @@ def test_unnormalized_raw_records_keep_reason_note(db):
 
 def test_indicators_with_equal_scores_are_listed_newest_period_first(db, api):
     http, _ = client(lambda req: json_resp(eia_body(req.url.params["facets[series][]"])), secrets=("K",))
-    run_all(db, [EiaAdapter("K", http, now=lambda: NOW)], days=90, now_fn=lambda: NOW)
+    run_all(db, [EiaAdapter("K", http, series=CRUDE_ONLY, now=lambda: NOW)], days=90, now_fn=lambda: NOW)
     dates = [e["event_date"] for e in api.get("/api/events?demo=false&kind=indicator").json()]
     assert len(dates) == 3 and dates == sorted(dates, reverse=True)

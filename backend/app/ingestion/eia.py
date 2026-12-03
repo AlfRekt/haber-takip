@@ -52,15 +52,21 @@ ALL_SERIES = [
     Series("crude_stocks", "petroleum/stoc/wstk", "WCESTUS1", "weekly",
            "ABD ham petrol stokları (SPR hariç)", "MBBL = bin varil", "https://www.eia.gov/petroleum/supply/weekly/",
            verified=True, official_name="U.S. Ending Stocks excluding SPR of Crude Oil (Thousand Barrels)"),
-    # --- aşağıdakiler henüz canlı doğrulanmadı: varsayılan olarak ÇEKİLMEZ ---
+    # M10.14 (2026-12-03): the three below were verified live (series facet list + 3 data rows each; weekly,
+    # YYYY-MM-DD, units MBBL / BCF). Official names are copied from the API's series-description.
     Series("gasoline_stocks", "petroleum/stoc/wstk", "WGTSTUS1", "weekly",
-           "ABD motor benzini stokları", "MBBL", "https://www.eia.gov/petroleum/supply/weekly/"),
+           "ABD toplam benzin stokları", "MBBL = bin varil", "https://www.eia.gov/petroleum/supply/weekly/",
+           verified=True, official_name="U.S. Ending Stocks of Total Gasoline (Thousand Barrels)"),
     Series("distillate_stocks", "petroleum/stoc/wstk", "WDISTUS1", "weekly",
-           "ABD distilat yakıt stokları", "MBBL", "https://www.eia.gov/petroleum/supply/weekly/"),
+           "ABD distilat yakıt stokları", "MBBL = bin varil", "https://www.eia.gov/petroleum/supply/weekly/",
+           verified=True, official_name="U.S. Ending Stocks of Distillate Fuel Oil (Thousand Barrels)"),
     Series("natgas_storage", "natural-gas/stor/wkly", "NW2_EPG0_SWO_R48_BCF", "weekly",
-           "ABD (Alt 48) doğal gaz depolama", "Bcf", "https://ir.eia.gov/ngs/ngs.html"),
+           "ABD (Alt 48) doğal gaz depolama", "BCF = milyar fit küp", "https://ir.eia.gov/ngs/ngs.html",
+           verified=True, official_name="Weekly Lower 48 States Natural Gas Working Underground Storage (Billion Cubic Feet)"),
 ]
 SERIES = [s for s in ALL_SERIES if s.verified]
+# Unit codes as EIA returns them (read from live responses); explanation only, values are never converted.
+UNIT_EXPLAINED = {"MBBL": "bin varil", "BCF": "milyar fit küp"}
 FETCH_ROWS = 6  # son 6 dönem; ilk N tanesi pencereye göre emisyon, kalanı değişim hesabı için
 EXPECTED_DATE_FORMAT = "YYYY-MM-DD"
 
@@ -202,8 +208,8 @@ class EiaAdapter(SourceAdapter):
         name = p.get("description") or spec.official_name or spec.series_id
         claim = f"Kaynak seri: {spec.series_id} — {name}. {p['period']} dönemi değeri: {p.get('value')} "
         claim += f"{units}." if units else "(birim kaynak yanıtında belirtilmemiş)."
-        if units == "MBBL":
-            claim += " (MBBL = bin varil; kaynak birimi korundu, birim dönüşümü yapılmadı.)"
+        if units in UNIT_EXPLAINED:
+            claim += f" ({units} = {UNIT_EXPLAINED[units]}; kaynak birimi korundu, birim dönüşümü yapılmadı.)"
         prev = _dec(p.get("prev_value"))
         if prev is not None and units and p.get("prev_units") == units:
             diff = value - prev

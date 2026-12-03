@@ -12,6 +12,10 @@ from app.ingestion.watchlist import match_companies
 
 from .helpers import NOW, client, eia_body, json_resp
 
+from app.ingestion.eia import ALL_SERIES as _ALL_EIA_SERIES
+
+CRUDE_ONLY = [s for s in _ALL_EIA_SERIES if s.series_id == "WCESTUS1"]  # M10.14: these fixtures answer crude rows only
+
 WIDE = Window(since=NOW - timedelta(days=90), until=NOW)
 ROWS = [
     {"period": "2026-09-18", "value": "100", "units": "MBBL"},
@@ -22,7 +26,7 @@ ROWS = [
 
 def eia_for(rows):
     http, _ = client(lambda req: json_resp(eia_body(req.url.params["facets[series][]"], rows)), secrets=("K",))
-    return EiaAdapter("K", http, now=lambda: NOW)
+    return EiaAdapter("K", http, series=CRUDE_ONLY, now=lambda: NOW)
 
 
 def claims(rows):
@@ -159,19 +163,21 @@ def test_match_companies_helper_word_boundaries():
 
 
 # ---------------- EIA canlı doğrulama sonrası sertleştirme ----------------
-def test_default_series_are_only_the_live_verified_one():
+def test_default_series_are_only_live_verified_ones():
     from app.ingestion.eia import ALL_SERIES, SERIES
 
-    assert [s.series_id for s in SERIES] == ["WCESTUS1"]
-    assert all(s.verified for s in SERIES) and not any(s.verified for s in ALL_SERIES if s.series_id != "WCESTUS1")
-    a = eia_for(ROWS)
-    assert [s.series_id for s in a.series] == ["WCESTUS1"]
+    # M10.14: gasoline, distillate and natural gas storage verified live on 2026-12-03 (crude since 2026-10-12).
+    ids = ["WCESTUS1", "WGTSTUS1", "WDISTUS1", "NW2_EPG0_SWO_R48_BCF"]
+    assert [s.series_id for s in SERIES] == ids
+    assert SERIES == [s for s in ALL_SERIES if s.verified]
+    assert all(s.official_name for s in SERIES)  # copied from the API's series-description, never invented
+    assert [s.series_id for s in EiaAdapter("K", None).series] == ids
 
 
 def test_request_asks_for_at_most_configured_rows_and_one_series():
     seen = []
     http, _ = client(lambda req: (seen.append(dict(req.url.params)), json_resp(eia_body(rows=ROWS)))[1], secrets=("K",))
-    EiaAdapter("K", http, now=lambda: NOW, rows=3).fetch(WIDE)
+    EiaAdapter("K", http, series=CRUDE_ONLY, now=lambda: NOW, rows=3).fetch(WIDE)
     assert len(seen) == 1 and seen[0]["length"] == "3" and seen[0]["facets[series][]"] == "WCESTUS1"
     assert seen[0]["frequency"] == "weekly" and seen[0]["data[0]"] == "value"
 
@@ -210,7 +216,7 @@ def test_api_echoed_request_with_key_never_reaches_raw_records_or_candidates():
     body = eia_body(rows=ROWS)
     body["request"] = {"command": "/v2/x", "params": {"api_key": "K-SECRET-ECHO", "facets": {"series": ["WCESTUS1"]}}}
     http, _ = client(lambda req: json_resp(body), secrets=("K-SECRET-ECHO",))
-    a = EiaAdapter("K-SECRET-ECHO", http, now=lambda: NOW)
+    a = EiaAdapter("K-SECRET-ECHO", http, series=CRUDE_ONLY, now=lambda: NOW)
     raws = a.fetch(WIDE)
     assert raws and all("K-SECRET-ECHO" not in str(r.payload) for r in raws)
     assert all("K-SECRET-ECHO" not in repr(a.normalize(r)) for r in raws)
@@ -220,7 +226,7 @@ def test_provider_warnings_key_is_captured_masked_and_not_a_failure():
     body = eia_body(rows=ROWS)
     body["warnings"] = [{"warning": "incomplete return", "description": "see api_key=K-SECRET-NOTE for more"}]
     http, _ = client(lambda req: json_resp(body), secrets=("K-SECRET-NOTE",))
-    a = EiaAdapter("K-SECRET-NOTE", http, now=lambda: NOW)
+    a = EiaAdapter("K-SECRET-NOTE", http, series=CRUDE_ONLY, now=lambda: NOW)
     a.fetch(WIDE)
     assert a.provider_notes and "K-SECRET-NOTE" not in a.provider_notes[0] and a.failed == 0
 
@@ -229,7 +235,7 @@ def test_unexpected_date_format_or_frequency_is_a_failure_not_silent_misparse():
     body = eia_body(rows=ROWS)
     body["response"]["dateFormat"] = "YYYY-MM"
     http, _ = client(lambda req: json_resp(body), secrets=("K",))
-    a = EiaAdapter("K", http, now=lambda: NOW)
+    a = EiaAdapter("K", http, series=CRUDE_ONLY, now=lambda: NOW)
     assert a.fetch(WIDE) == [] and a.failed == a.attempted == 1 and "dateFormat=YYYY-MM" in a.warnings[0]
 
 
@@ -240,7 +246,7 @@ def test_runner_surfaces_provider_note_on_ok_run(session_factory):
     body["warnings"] = ["bilgi notu"]
     http, _ = client(lambda req: json_resp(body), secrets=("K",))
     with session_factory() as db:
-        (r,) = run_all(db, [EiaAdapter("K", http, now=lambda: NOW)], days=90, now_fn=lambda: NOW)
+        (r,) = run_all(db, [EiaAdapter("K", http, series=CRUDE_ONLY, now=lambda: NOW)], days=90, now_fn=lambda: NOW)
     assert r.status == "ok" and r.new_events == 3 and "Sağlayıcı notu" in r.message
 
 
@@ -249,11 +255,23 @@ def test_boilerplate_row_cap_warning_is_ignored_for_small_responses_but_real_not
     body = eia_body(rows=ROWS)
     body["warnings"] = boiler
     http, _ = client(lambda req: json_resp(body), secrets=("K",))
-    a = EiaAdapter("K", http, now=lambda: NOW)
+    a = EiaAdapter("K", http, series=CRUDE_ONLY, now=lambda: NOW)
     a.fetch(WIDE)
     assert a.provider_notes == []  # 3 satır < 5000: uyarı geçersiz (canlıda her yanıtta görüldü)
 
     body["warnings"] = boiler + [{"warning": "başka not", "description": "ayrıntı"}]
-    a2 = EiaAdapter("K", client(lambda req: json_resp(body), secrets=("K",))[0], now=lambda: NOW)
+    a2 = EiaAdapter("K", client(lambda req: json_resp(body), secrets=("K",))[0], series=CRUDE_ONLY, now=lambda: NOW)
     a2.fetch(WIDE)
     assert len(a2.provider_notes) == 1 and "başka not: ayrıntı" in a2.provider_notes[0]
+
+
+def test_natural_gas_unit_is_explained_but_not_converted():
+    # M10.14: BCF is explained like MBBL; the value stays as the source text.
+    from app.ingestion.base import RawRecord
+    from app.ingestion.eia import ALL_SERIES, EiaAdapter
+    ng = next(s for s in ALL_SERIES if s.series_id == "NW2_EPG0_SWO_R48_BCF")
+    a = EiaAdapter("K", None, series=[ng], now=lambda: NOW)
+    c = a.normalize(RawRecord("eia", "NW2_EPG0_SWO_R48_BCF:2026-11-20", NOW, {
+        "series_key": ng.key, "series_id": ng.series_id, "period": "2026-11-20", "value": "3858", "units": "BCF",
+        "prev_value": "3882", "prev_units": "BCF", "prev_period": "2026-11-13", "description": ng.official_name}))
+    assert "3858 BCF" in c.claim and "BCF = milyar fit küp" in c.claim and "= -24 BCF" in c.claim

@@ -56,7 +56,15 @@ _Son güncelleme: 2026-11-27 (M4.1: kaynak ritmi ve bayatlık eşikleri; M4-1c: 
 Gözlenen değerler (MBBL = bin varil): 2026-10-02 → 424 134; 2026-09-25 → 427 320; 2026-09-18 → 426 398.
 
 - **Seri seçimi:** `WCESTUS1` (SPR hariç ABD ticari ham petrol stoku) piyasa yorumlarında en çok izlenen haftalık stok serisidir. `WCRSTUS1` (SPR dahil) ve `WTTSTUS1` (ham + ürünler toplamı) da listede var; SPR politika kaynaklı oynadığı için `WCESTUS1` tercih edildi. Gerekçe ürün kararıdır, API'den çıkarım değildir.
-- **Doğrulanmayanlar:** `WGTSTUS1`, `WDISTUS1` (rota listesinde bu turda kontrol edilmedi) ve `natural-gas/stor/wkly` / `NW2_EPG0_SWO_R48_BCF` **doğrulanmadı**; kodda `verified=False` işaretli, **varsayılan olarak çekilmez**.
+- ~~Doğrulanmayanlar~~ — **M10.14 (2026-12-03) canlı doğrulandı**, kodda `verified=True`, varsayılan olarak çekilir:
+
+  | Seri | Rota | API'deki resmî ad (`series-description`) | Birim | Son 3 dönem (canlı) |
+  |---|---|---|---|---|
+  | `WGTSTUS1` | `petroleum/stoc/wstk` | U.S. Ending Stocks of Total Gasoline (Thousand Barrels) | `MBBL` | 2026-11-20 → 217 682; 11-13 → 215 949; 11-06 → 210 757 |
+  | `WDISTUS1` | `petroleum/stoc/wstk` | U.S. Ending Stocks of Distillate Fuel Oil (Thousand Barrels) | `MBBL` | 2026-11-20 → 105 616; 11-13 → 104 901; 11-06 → 103 330 |
+  | `NW2_EPG0_SWO_R48_BCF` | `natural-gas/stor/wkly` | Weekly Lower 48 States Natural Gas Working Underground Storage (Billion Cubic Feet) | `BCF` | 2026-11-20 → 3 858; 11-13 → 3 882; 11-06 → 3 862 |
+
+  Kontroller: `wstk` seri listesinde iki kimlik VAR; `natural-gas/stor/wkly` rota meta verisi HTTP 200 (frekans yalnız `weekly`, `YYYY-MM-DD`; facet'ler duoarea/product/process/series; veri kolonu `value`); her seri için `length=3` veri isteği HTTP 200 (toplam satır: 1925 / 2304 / 882). Doğal gaz bilgi sayfası `https://ir.eia.gov/ngs/ngs.html` açılıyor ("Weekly Natural Gas Storage Report - EIA"; imzalı bir adrese yönlendirir, giriş adresi bağlantı olarak kullanılır). Toplam 5 API isteği + adaptör üzerinden yazmasız 4 istek. Benzin serisinin Türkçe adı "motor benzini"nden "toplam benzin"e düzeltildi (resmî ad "Total Gasoline"). `BCF = milyar fit küp` açıklaması da `MBBL` gibi kayda yazılır; değer dönüştürülmez.
 - **Toplam gerçek EIA isteği:** 6 (3 keşif + 2 işleme + 1 ağ testi), hepsi 200.
 
 ### Veri modeli (uygulamada)
