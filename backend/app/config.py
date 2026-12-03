@@ -10,6 +10,8 @@ class Settings(BaseSettings):
 
     # --- M2.5 canlı veri kaynakları (anahtarlar YALNIZCA backend ortamından okunur) ---
     ingest_lookback_days: int = 14
+    # M10.12: one collection at a time (scheduled --due vs manual run). Relative to the backend working directory.
+    ingest_lock_path: str = "./ingest.lock"
     http_timeout_seconds: float = 15.0
     # SEC EDGAR: anahtar yok ama tanımlayıcı User-Agent ZORUNLU ("Ad Soyad iletisim@ornek.com")
     sec_user_agent: str | None = None

@@ -3,6 +3,9 @@
 --due (M4.3, zamanlayıcı için): yalnızca aralığı dolmuş kaynakları çalıştırır; herhangi bir kaynak
 hata verirse çıkış kodu 1, aksi halde 0.
 
+M10.12: aynı anda yalnız bir toplama çalışır (kilit dosyası `ingest.lock`). Başka bir toplama sürerken
+çalıştırılırsa hiçbir şey yazmadan çıkış kodu 3 döner.
+
 Kasıtlı olarak HTTP endpoint'i yoktur: tarayıcıdan tetiklenen toplama, kota/limit aşımına yol açabilir.
 """
 import argparse
@@ -13,6 +16,7 @@ from ..db import SessionLocal, engine, ensure_columns
 from ..indicators import backfill_from_raw
 from ..models import Base
 from .house_ptr_pdf import apply_pdf_limit
+from .lock import LOCKED_EXIT_CODE, IngestLock, IngestLocked
 from .runner import build_adapters, failures, make_http_factory, run_all, run_due
 
 
@@ -27,6 +31,21 @@ def main() -> int:
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
+    lock = IngestLock(settings.ingest_lock_path)
+    try:
+        lock.acquire()
+    except IngestLocked as e:
+        print(f"KİLİTLİ: {e}")
+        return LOCKED_EXIT_CODE
+    if lock.replaced_stale:
+        logging.warning("Eski (takılı kalmış) toplama kilidi devralındı.")
+    try:
+        return _run(args)
+    finally:
+        lock.release()
+
+
+def _run(args) -> int:
     Base.metadata.create_all(engine)
     ensure_columns(engine)
     with SessionLocal() as _db:

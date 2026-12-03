@@ -67,7 +67,8 @@ cd backend
 
    Windows Görev Zamanlayıcı için `scripts/collect-due.cmd` kullanın: kök `.venv` Python'unu bulur, `backend`'e geçer,
    `--due` çalıştırır ve çıktıyı zaman damgasıyla `backend/ingest.log` dosyasına ekler (Git'e girmez). Çıkış kodu
-   toplamanınkiyle aynıdır. Önce elle bir kez deneyin:
+   toplamanınkiyle aynıdır. Aynı anda yalnız bir toplama çalışır (`backend/ingest.lock`); başka bir toplama sürerken
+   başlatılan çalıştırma hiçbir şey yazmadan çıkış kodu 3 ile biter. Önce elle bir kez deneyin:
 
 ```powershell
 .\scripts\collect-due.cmd

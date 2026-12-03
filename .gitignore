@@ -1,6 +1,7 @@
 .env
 *.db
 *.log
+backend/ingest.lock
 __pycache__/
 .venv/
 node_modules/

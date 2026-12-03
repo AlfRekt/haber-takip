@@ -12,7 +12,7 @@
 > **Veri kaynakları**
 > - Bağımsız editoryal (özgün muhabirlik) haber kaynağı hâlâ yok; GNews, Finnhub ve Alpaca toplayıcıdır (`news_aggregated`).
 > - EIA kalan seriler; GDELT başarılı yanıt (429); AMD/Google şartları; Alphabet/Amazon IR.
-> - Zamanlanmış toplama (`--due`) için eşzamanlı çalıştırma kilidi ve `official_rss` alt akış uyarıları.
+> - `official_rss` alt akış uyarıları. (Eşzamanlı çalıştırma kilidi: M10.12'de yapıldı.)
 >
 > **Analiz / AI**
 > - Bağımsız insan incelemesi ve altın küme ölçümü (şimdiye kadarki ölçümler tek değerlendiricili: Claude).
@@ -20,7 +20,7 @@
 > - İddia düzeyinde (claim-level) doğrulama.
 >
 > **Ürün**
-> - Birleştirme önerilerinin incelenmesi (85 bekleyen; `#/merges` ekranında kullanıcı kararı).
+> - Birleştirme önerilerinin incelenmesi (~100 bekleyen; `#/merges` ekranında kullanıcı kararı).
 > - EIA göstergeleri için olaya terfi kuralı (beklenti verisi gerekir); revizyon bildirimi.
 
 ## M0 — Depoyu inceleme ve mimari
@@ -259,6 +259,7 @@
 - [x] M10.9 (2026-12-02): olay tarihinin dayanağı API'de (`event_date_basis`); haber olaylarında yayın zamanı olay tarihi gibi gösterilmez.
 - [x] M10.10 (2026-12-02): birleştirme önerileri için insan onayı ekranı (`#/merges`); reddedilen öneri yeniden önerilmez; birleştirme M7.3 yoluyla, kayıt silinmez.
 - [x] M10.11 (2026-12-02): güvenli toplu ret — kümeler (yalnız bağlam), güncel benzerlik (yalnız bilgi), yalnız elle seçilenlerin reddi + onay, reddi geri alma; eşik ve küme düzeyinde seçim bilinçli olarak yok.
+- [x] M10.12 (2026-12-03): toplama kilidi — aynı anda tek toplama; ikinci çalıştırma yazmadan çıkış 3; 3 saatten eski takılı kilit devralınır.
 
 ## Sonraki dönem (genel)
 
