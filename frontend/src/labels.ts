@@ -165,3 +165,14 @@ export function unitWarning(u: UnitStatus): string | null {
   const lastOk = u.last_ok_at ? `son başarılı okuma ${fmtDate(u.last_ok_at)}` : 'kayıtlı geçmişte başarılı okuma yok'
   return `Uyarı: "${u.key}" akışı${streak} ${what}; ${lastOk}.${u.message && u.status !== 'empty' ? ` Ayrıntı: ${u.message}` : ''}`
 }
+
+/** M10.19: iddia düzeyi metin kontrolü etiketi (yalnız atıf yapılan kaynağın başlığı/kısa özeti). Gösterilmeyecekse null. */
+export function textCheckLabel(kind?: string): { text: string; warn: boolean } | null {
+  switch (kind) {
+    case 'consistent': return { text: 'Metin: uyumsuzluk yok', warn: false }
+    case 'names_missing': return { text: 'Metin: ad kaynakta yok', warn: true }
+    case 'numbers_missing': return { text: 'Metin: sayı kaynakta yok', warn: true }
+    case 'no_text': return { text: 'Metin: kontrol edilemedi', warn: false }
+    default: return null
+  }
+}

@@ -12,6 +12,10 @@ export interface ClaimVerification {
   cited: number
   independent_sources: number
   scope: string
+  /** M10.19: atıf yapılan kaynağın saklanan metnine karşı sayı/ad kontrolü */
+  text_check?: 'consistent' | 'names_missing' | 'numbers_missing' | 'no_text' | 'not_run'
+  missing?: string[]
+  text_basis?: string
 }
 
 export interface EventSummary {

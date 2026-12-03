@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { createAnalysis, fetchAnalysis, fetchProviders } from './api'
 import { MetaItems, VerificationBadge } from './components'
 import {
-  DIRECTION_ARROWS, DIRECTION_LABELS, INTERP_TAG, LEGACY_PREDICTION_NOTE, PREDICTION_TAG, SOURCE_TYPE_HINTS, SOURCE_TYPE_LABELS, fmtDate,
+  DIRECTION_ARROWS, DIRECTION_LABELS, INTERP_TAG, LEGACY_PREDICTION_NOTE, PREDICTION_TAG, SOURCE_TYPE_HINTS, SOURCE_TYPE_LABELS, fmtDate, textCheckLabel,
 } from './labels'
 import type { AnalysisSourceRef, ClaimVerification, EventAnalysis, InterpretationKind, ProviderInfo } from './types'
 
@@ -55,9 +55,11 @@ function Ungrounded({ terms }: { terms?: string[] }) {
 /** M10.18: ifade düzeyinde doğrulama — yalnız bu ifadenin atıf yaptığı kaynaklar sayılır. */
 function ClaimStatus({ v }: { v?: ClaimVerification | null }) {
   if (!v) return null
+  const tc = textCheckLabel(v.text_check)
   return (
     <span className="claim-status" data-testid="claim-status">
       <VerificationBadge status={v.status} />
+      {tc && <span className={tc.warn ? 'badge v-disputed' : 'badge'} data-testid="claim-text-check">{tc.text}</span>}
       <small className="muted"> {v.reason}</small>
     </span>
   )

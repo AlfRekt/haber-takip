@@ -17,7 +17,7 @@
 > **Analiz / AI**
 > - Bağımsız insan incelemesi ve altın küme ölçümü (şimdiye kadarki ölçümler tek değerlendiricili: Claude).
 > - Tahmin kalitesi 8B model + başlık/kısa özetle sınırlı; Alpaca dışı kaynaklarda özet yok.
-> - İddia düzeyinde doğrulama: ilk dilim yapıldı (M10.18, atıf yapılan kaynaklara göre durum). Kalan: kaynağın ifadeyi gerçekten destekleyip desteklemediğinin metinle kontrolü.
+> - İddia düzeyinde doğrulama: M10.18 (atıf yapılan kaynaklara göre durum) ve M10.19 (atıf yapılan kaynağın başlık/özetine karşı sayı-ad kontrolü) yapıldı. Kalan: anlam düzeyinde destek kontrolü (tam metin veya izinli daha uzun özet gerekir).
 >
 > **Ürün**
 > - ~~Birleştirme önerilerinin incelenmesi~~ (2026-12-03: kurul ve CEO tüm önerileri karara bağladı; yalnız sahipsiz S64 ve S73 bekliyor).
@@ -74,7 +74,7 @@
 - [x] P1-8 Log/kayıt temizliği: beklenmeyen istisna metinleri ve anahtarlı URL'ler loga/DB'ye girmez.
 - [x] P1-9 Alpha Vantage/GDELT şirket eşleştirmesi muhafazakâr; belirsizse olaya bağlanmaz.
 - [ ] Açık: EIA göstergeleri için olaya terfi kuralı (beklenti/konsensüs verisi gerekir) — bilinçli olarak yok.
-- [~] İddia düzeyinde doğrulama: M10.18'de analiz ifadeleri için ilk dilim (atıf yapılan kaynaklara göre durum); metin düzeyi destek kontrolü açık.
+- [~] İddia düzeyinde doğrulama: M10.18 (atıf yapılan kaynaklara göre durum) + M10.19 (sayı/ad metin kontrolü); anlam düzeyinde destek kontrolü açık.
 - [x] ~~Açık: haber olaylarında `event_date` yayın/ilk görülme tarihine düşüyor ve bu API'de ayrıca işaretlenmiyor.~~ M10.9: API `event_date_basis`; arayüz "Olay tarihi: kaynakta yok".
 
 ## M2.7 — EIA veri revizyonları ve geçmiş değer takibi (tamamlandı, 2026-10-13)
@@ -266,6 +266,7 @@
 - [x] M10.16 (2026-12-03): Alphabet/Amazon akış araştırması — Alphabet akışı yok; Amazon akışı var ama kurul kararıyla eklenmedi.
 - [x] M10.17 (2026-12-03): GDELT yeniden denendi, yine HTTP 429; kapalı kalır, yeniden denenmeyecek.
 - [x] M10.18 (2026-12-03): iddia düzeyi doğrulama, ilk dilim — her olgu ve kaynak iddiası yalnız atıf yaptığı kaynaklardan kendi doğrulama durumunu alıyor.
+- [x] M10.19 (2026-12-03): iddia düzeyi metin kontrolü — ifadedeki sayı/adlar yalnız atıf yapılan kaynağın başlık/özetinde aranıyor; olmayan sayı ifadeyi doğrulanmamış yapar.
 
 ## Sonraki dönem (genel)
 

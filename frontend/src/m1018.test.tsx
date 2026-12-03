@@ -24,9 +24,9 @@ const analysis = (withStatus: boolean): EventAnalysis => ({
   ],
   content: {
     facts: [{ text: 'İki kaynak kuralı bildirdi.', source_refs: ['S1', 'S2'],
-      ...(withStatus ? { verification: { status: 'corroborated', reason: reason1, cited: 2, independent_sources: 2, scope: 'claim' } } : {}) }],
+      ...(withStatus ? { verification: { status: 'corroborated', reason: reason1, cited: 2, independent_sources: 2, scope: 'claim', text_check: 'consistent', missing: [], text_basis: 'title' } } : {}) }],
     source_claims: [{ text: 'Kural yarın yürürlüğe giriyor.', attributed_to: 'AP', source_refs: ['S2'], verified: false,
-      ...(withStatus ? { verification: { status: 'single_source', reason: reason2, cited: 1, independent_sources: 1, scope: 'claim' } } : {}) }],
+      ...(withStatus ? { verification: { status: 'unverified', reason: reason2, cited: 1, independent_sources: 1, scope: 'claim', text_check: 'numbers_missing', missing: ['45'], text_basis: 'title' } } : {}) }],
     interpretations: [], counterarguments: [], unknowns: [], watch_items: [],
   },
   disclaimer: 'Bu analiz yatırım tavsiyesi değildir.',
@@ -55,9 +55,12 @@ describe('iddia düzeyi doğrulama (M10.18)', () => {
     expect(within(facts).getByText('Bağımsız kaynaklarla teyit edildi')).toBeInTheDocument()
     expect(facts).toHaveTextContent(reason1)
     const claims = screen.getByTestId('analysis-claims')
-    expect(within(claims).getByText('Tek kaynak')).toBeInTheDocument()
+    expect(within(claims).getByText('Doğrulanmadı')).toBeInTheDocument()
+    // M10.19: metin kontrolü rozeti — atıf yapılan kaynakta olmayan sayı uyarı olarak görünür
+    expect(within(claims).getByTestId('claim-text-check')).toHaveTextContent('Metin: sayı kaynakta yok')
+    expect(within(facts).getByTestId('claim-text-check')).toHaveTextContent('Metin: uyumsuzluk yok')
     expect(claims).toHaveTextContent(reason2)
-    expect(claims).not.toHaveTextContent('doğrulanmadı')  // eski sabit rozet yerine ifade düzeyi durum
+    expect(claims).not.toHaveTextContent('doğrulanmadı')  // eski küçük harfli sabit rozet yok; ifade düzeyi durum var
     expect(screen.getAllByTestId('claim-status')).toHaveLength(2)
   })
 
@@ -66,5 +69,6 @@ describe('iddia düzeyi doğrulama (M10.18)', () => {
     const claims = await screen.findByTestId('analysis-claims')
     expect(claims).toHaveTextContent('doğrulanmadı')
     expect(screen.queryByTestId('claim-status')).toBeNull()
+    expect(screen.queryByTestId('claim-text-check')).toBeNull()
   })
 })

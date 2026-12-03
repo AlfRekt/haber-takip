@@ -105,6 +105,6 @@ def test_api_returns_verification_per_statement(api, session_factory):
         eid = _event(db)
     body = api.post(f"/api/events/{eid}/analysis").json()
     v = body["content"]["facts"][0]["verification"]
-    assert set(v) == {"status", "reason", "cited", "independent_sources", "scope"}
+    assert {"status", "reason", "cited", "independent_sources", "scope"} <= set(v)
     assert body["content"]["source_claims"][0]["verification"]["status"] in {
         "confirmed_by_primary_source", "corroborated", "single_source", "disputed", "unverified"}

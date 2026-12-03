@@ -45,6 +45,10 @@ class ClaimVerification(BaseModel):
     cited: int
     independent_sources: int
     scope: str
+    # M10.19: yalnız atıf yapılan kaynağın saklanan metnine (başlık/kısa özet) karşı sayı ve ad kontrolü
+    text_check: Literal["consistent", "names_missing", "numbers_missing", "no_text", "not_run"] = "not_run"
+    missing: list[str] = []
+    text_basis: str = ""
 
 
 class _Cited(BaseModel):

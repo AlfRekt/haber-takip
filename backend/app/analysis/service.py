@@ -19,7 +19,7 @@ from ..ingestion.classify import TOPIC_LABELS, topic_for
 from ..config import settings
 from ..models import Event, EventAnalysisRow, RawRecord
 from ..verification import verify
-from ..claim_verification import claim_status, resolve_sources
+from ..claim_verification import claim_status, resolve_sources, source_texts
 from .errors import (InvalidProviderOutput, ProviderAuthFailed, ProviderError, ProviderModelNotFound, ProviderQuotaExceeded,
                      ProviderUnavailable, redact)
 from .concepts import fold, process_concepts_in, ungrounded_concepts
@@ -367,9 +367,11 @@ def _ground_prediction(pred: Prediction | None, valid_refs: set[str], corpus: Co
 def _with_claim_status(a: EventAnalysis, event: Event) -> EventAnalysis:
     """M10.18: her olgu ve kaynak iddiasına, yalnız atıf yaptığı kaynaklardan hesaplanan doğrulama durumu ekler (okuma anında)."""
     by_ref = resolve_sources(a.sources, event.sources)
+    texts = source_texts(a.sources, by_ref)
+    names = tuple(n for n in (*(event.companies or []), *(event.sectors or []), *(event.countries or [])) if n)
     contra = any(s.contradicts for s in event.sources)
     for item in [*a.content.facts, *a.content.source_claims]:
-        c = claim_status(item.source_refs, by_ref, contra)
+        c = claim_status(item.source_refs, by_ref, contra, item.text, texts, names)
         item.verification = ClaimVerification(**dataclasses.asdict(c))
     return a
 
