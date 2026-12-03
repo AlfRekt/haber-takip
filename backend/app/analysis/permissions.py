@@ -36,7 +36,8 @@ class SourcePermission:
 PERMISSIONS: dict[str, SourcePermission] = {p.provider: p for p in [
     SourcePermission("sec_edgar", "unverified", "SEC bilgisi kamu bilgisi olarak belgelendi (DATA_SOURCES.md) ama kanıt URL'si/tarihi bu kayıtta tutulmuyor"),
     SourcePermission("eia", "unverified", "EIA verisi kamu verisi olarak belgelendi; kanıt URL'si/tarihi bu kayıtta tutulmuyor"),
-    SourcePermission("official_rss", "unverified", "SEC/Fed kamu bilgisi; şirket akışlarında (NVIDIA/Apple genel bot yasağı, AMD/Google şartları okunamadı) otomasyon/AI izni YOK"),
+    # M10.15 (2026-12-03): AMD and Google terms read (DATA_SOURCES.md, "M10.15"). Neither grants AI use, so this stays unverified.
+    SourcePermission("official_rss", "unverified", "SEC/Fed kamu bilgisi; şirket akışlarında otomasyon/AI izni YOK: NVIDIA/Apple genel bot yasağı; AMD yalnız kişisel/bilgi amaçlı kullanım, ticari/kamusal amaçla iletme yasak; Google otomatik erişimi robots.txt'ye bağlıyor, AI kullanımı için izin yok"),
     SourcePermission("gdelt", "unverified", "Atıfla serbest kullanım belgelendi ama canlı veri alınamadı; AI kullanımı ayrıca doğrulanmadı"),
     SourcePermission("alpha_vantage", "unverified", "Ücretsiz anahtar kişisel/ticari olmayan; AI/türev kullanım için açık madde yok"),
     # M4: GNews (toplayıcı, `news_aggregated`; bağımsız teyit sayılmaz). Şartlar (gnews.io/legal/terms-of-service, 2026-10-18
