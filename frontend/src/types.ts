@@ -5,6 +5,15 @@ export type VerificationStatus =
   | 'disputed'
   | 'unverified'
 
+/** M10.18: bir ifadenin YALNIZ atıf yaptığı kaynaklardan hesaplanan durum (okuma anında; eski yanıtlarda yok). */
+export interface ClaimVerification {
+  status: VerificationStatus
+  reason: string
+  cited: number
+  independent_sources: number
+  scope: string
+}
+
 export interface EventSummary {
   id: number
   title: string
@@ -260,8 +269,8 @@ export interface EventAnalysis {
   meta: AnalysisMeta
   sources: AnalysisSourceRef[]
   content: {
-    facts: { text: string; source_refs: string[] }[]
-    source_claims: { text: string; attributed_to: string; source_refs: string[]; verified: boolean }[]
+    facts: { text: string; source_refs: string[]; verification?: ClaimVerification | null }[]
+    source_claims: { text: string; attributed_to: string; source_refs: string[]; verified: boolean; verification?: ClaimVerification | null }[]
     interpretations: { kind: InterpretationKind; text: string; basis_refs: string[]; confidence: 'low' | 'medium'; ungrounded_terms?: string[]; evidence?: string; evidence_ref?: string; speculative?: boolean; generic?: boolean }[]
     counterarguments: { text: string; source_refs: string[]; ungrounded_terms?: string[]; basis?: string }[]
     unknowns: { question: string; reason: string; origin?: string }[]

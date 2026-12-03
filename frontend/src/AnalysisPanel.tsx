@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { createAnalysis, fetchAnalysis, fetchProviders } from './api'
-import { MetaItems } from './components'
+import { MetaItems, VerificationBadge } from './components'
 import {
   DIRECTION_ARROWS, DIRECTION_LABELS, INTERP_TAG, LEGACY_PREDICTION_NOTE, PREDICTION_TAG, SOURCE_TYPE_HINTS, SOURCE_TYPE_LABELS, fmtDate,
 } from './labels'
-import type { AnalysisSourceRef, EventAnalysis, InterpretationKind, ProviderInfo } from './types'
+import type { AnalysisSourceRef, ClaimVerification, EventAnalysis, InterpretationKind, ProviderInfo } from './types'
 
 const KIND_LABELS: Record<InterpretationKind, string> = {
   why_it_matters: 'Neden önemli?',
@@ -48,6 +48,17 @@ function Ungrounded({ terms }: { terms?: string[] }) {
   return (
     <span className="badge" data-testid="ungrounded-terms" title="Bu isimler kaynak başlıklarında/üst verisinde geçmiyor; modelin kendi bilgisinden gelmiş olabilir ve doğrulanmamıştır">
       kaynakta geçmeyen terimler: {terms.join(', ')}
+    </span>
+  )
+}
+
+/** M10.18: ifade düzeyinde doğrulama — yalnız bu ifadenin atıf yaptığı kaynaklar sayılır. */
+function ClaimStatus({ v }: { v?: ClaimVerification | null }) {
+  if (!v) return null
+  return (
+    <span className="claim-status" data-testid="claim-status">
+      <VerificationBadge status={v.status} />
+      <small className="muted"> {v.reason}</small>
     </span>
   )
 }
@@ -228,18 +239,18 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
       <div className="reg reg-fact">
         <h4>1. Ne oldu? <span className="tag">Kaynaktan okunan olgu</span></h4>
         <ul data-testid="analysis-facts">
-          {c.facts.map((f, i) => <li key={i}>{f.text} <Cites refs={f.source_refs} sources={sources} /></li>)}
+          {c.facts.map((f, i) => <li key={i}>{f.text} <Cites refs={f.source_refs} sources={sources} /> <ClaimStatus v={f.verification} /></li>)}
           {c.facts.length === 0 && <li className="muted">Kaynakla desteklenen olgu yok.</li>}
         </ul>
       </div>
 
       <div className="reg reg-claim">
-        <h4>2. Kaynakların iddiaları <span className="tag">Doğrulanmadı</span></h4>
+        <h4>2. Kaynakların iddiaları <span className="tag">Kaynağın iddiası</span></h4>
         <ul data-testid="analysis-claims">
           {c.source_claims.map((s, i) => (
             <li key={i}>
               <b>{s.attributed_to}</b> iddiası: {s.text} <Cites refs={s.source_refs} sources={sources} />{' '}
-              <span className="badge">{s.verified ? 'doğrulandı' : 'doğrulanmadı'}</span>
+              {s.verification ? <ClaimStatus v={s.verification} /> : <span className="badge">{s.verified ? 'doğrulandı' : 'doğrulanmadı'}</span>}
             </li>
           ))}
           {c.source_claims.length === 0 && <li className="muted">Kaynak iddiası yok.</li>}

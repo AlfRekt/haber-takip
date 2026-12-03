@@ -37,9 +37,20 @@ class SourceRef(BaseModel):
     excerpt: str | None = None
 
 
+class ClaimVerification(BaseModel):
+    """M10.18: bu ifadenin YALNIZ atıf yaptığı kaynaklardan, olayla aynı kurallarla hesaplanan durum. Saklanmaz; okuma anında
+    olayın güncel kaynaklarından üretilir (`claim_verification`)."""
+    status: Literal["confirmed_by_primary_source", "corroborated", "single_source", "disputed", "unverified"]
+    reason: str
+    cited: int
+    independent_sources: int
+    scope: str
+
+
 class _Cited(BaseModel):
     text: str = Field(min_length=1, max_length=600)
     source_refs: list[str] = []
+    verification: ClaimVerification | None = None  # M10.18; modelden gelmez, kayıtta tutulmaz
 
 
 class Fact(_Cited):

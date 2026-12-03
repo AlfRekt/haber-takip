@@ -17,10 +17,10 @@
 > **Analiz / AI**
 > - Bağımsız insan incelemesi ve altın küme ölçümü (şimdiye kadarki ölçümler tek değerlendiricili: Claude).
 > - Tahmin kalitesi 8B model + başlık/kısa özetle sınırlı; Alpaca dışı kaynaklarda özet yok.
-> - İddia düzeyinde (claim-level) doğrulama.
+> - İddia düzeyinde doğrulama: ilk dilim yapıldı (M10.18, atıf yapılan kaynaklara göre durum). Kalan: kaynağın ifadeyi gerçekten destekleyip desteklemediğinin metinle kontrolü.
 >
 > **Ürün**
-> - Birleştirme önerilerinin incelenmesi (~100 bekleyen; `#/merges`). 2026-12-03 kurul: kararlar CEO'nun takdirine bırakıldı.
+> - ~~Birleştirme önerilerinin incelenmesi~~ (2026-12-03: kurul ve CEO tüm önerileri karara bağladı; yalnız sahipsiz S64 ve S73 bekliyor).
 > - EIA göstergeleri için olaya terfi kuralı (beklenti verisi gerekir); revizyon bildirimi.
 
 ## M0 — Depoyu inceleme ve mimari
@@ -74,7 +74,7 @@
 - [x] P1-8 Log/kayıt temizliği: beklenmeyen istisna metinleri ve anahtarlı URL'ler loga/DB'ye girmez.
 - [x] P1-9 Alpha Vantage/GDELT şirket eşleştirmesi muhafazakâr; belirsizse olaya bağlanmaz.
 - [ ] Açık: EIA göstergeleri için olaya terfi kuralı (beklenti/konsensüs verisi gerekir) — bilinçli olarak yok.
-- [ ] Açık: doğrulama hâlâ olay düzeyinde; iddia düzeyinde (claim-level) doğrulama M3+.
+- [~] İddia düzeyinde doğrulama: M10.18'de analiz ifadeleri için ilk dilim (atıf yapılan kaynaklara göre durum); metin düzeyi destek kontrolü açık.
 - [x] ~~Açık: haber olaylarında `event_date` yayın/ilk görülme tarihine düşüyor ve bu API'de ayrıca işaretlenmiyor.~~ M10.9: API `event_date_basis`; arayüz "Olay tarihi: kaynakta yok".
 
 ## M2.7 — EIA veri revizyonları ve geçmiş değer takibi (tamamlandı, 2026-10-13)
@@ -265,6 +265,7 @@
 - [x] M10.15 (2026-12-03): AMD ve Google kullanım şartları okundu; mevcut kişisel kullanım çelişmiyor, ürünleştirme için AMD yazılı izni gerekir.
 - [x] M10.16 (2026-12-03): Alphabet/Amazon akış araştırması — Alphabet akışı yok; Amazon akışı var ama kurul kararıyla eklenmedi.
 - [x] M10.17 (2026-12-03): GDELT yeniden denendi, yine HTTP 429; kapalı kalır, yeniden denenmeyecek.
+- [x] M10.18 (2026-12-03): iddia düzeyi doğrulama, ilk dilim — her olgu ve kaynak iddiası yalnız atıf yaptığı kaynaklardan kendi doğrulama durumunu alıyor.
 
 ## Sonraki dönem (genel)
 

@@ -19,6 +19,7 @@ from ..ingestion.classify import TOPIC_LABELS, topic_for
 from ..config import settings
 from ..models import Event, EventAnalysisRow, RawRecord
 from ..verification import verify
+from ..claim_verification import claim_status, resolve_sources
 from .errors import (InvalidProviderOutput, ProviderAuthFailed, ProviderError, ProviderModelNotFound, ProviderQuotaExceeded,
                      ProviderUnavailable, redact)
 from .concepts import fold, process_concepts_in, ungrounded_concepts
@@ -30,7 +31,7 @@ from .permissions import exclusion_reason, local_excerpt_key
 from .predcheck import prediction_problem
 from .provider import AnalysisInput, AnalysisProvider
 from .compose import compose_effect
-from .schema import (NO_PREDICTION, SCHEMA_VERSION, AnalysisContent, AnalysisMeta, Counterargument, EventAnalysis, Fact,
+from .schema import (NO_PREDICTION, SCHEMA_VERSION, AnalysisContent, ClaimVerification, AnalysisMeta, Counterargument, EventAnalysis, Fact,
                      Interpretation, Prediction, SourceClaim, SourceRef, SupportLevel, Unknown)
 
 
@@ -363,7 +364,22 @@ def _ground_prediction(pred: Prediction | None, valid_refs: set[str], corpus: Co
     return Prediction(items=items, unknown="" if items else ((pred.unknown if pred and not pred.items else "") or NO_PREDICTION))
 
 
-def _to_analysis(row: EventAnalysisRow, cached: bool, stale: bool) -> EventAnalysis:
+def _with_claim_status(a: EventAnalysis, event: Event) -> EventAnalysis:
+    """M10.18: her olgu ve kaynak iddiasına, yalnız atıf yaptığı kaynaklardan hesaplanan doğrulama durumu ekler (okuma anında)."""
+    by_ref = resolve_sources(a.sources, event.sources)
+    contra = any(s.contradicts for s in event.sources)
+    for item in [*a.content.facts, *a.content.source_claims]:
+        c = claim_status(item.source_refs, by_ref, contra)
+        item.verification = ClaimVerification(**dataclasses.asdict(c))
+    return a
+
+
+def _to_analysis(row: EventAnalysisRow, cached: bool, stale: bool, event: Event | None = None) -> EventAnalysis:
+    a = _build_analysis(row, cached, stale)
+    return _with_claim_status(a, event) if event is not None else a
+
+
+def _build_analysis(row: EventAnalysisRow, cached: bool, stale: bool) -> EventAnalysis:
     p = row.payload
     meta = AnalysisMeta(
         analysis_id=row.id, event_id=row.event_id, provider=row.provider, model=row.model, is_demo=row.is_demo,
@@ -421,7 +437,7 @@ def latest(db: Session, event_id: int, provider: AnalysisProvider) -> EventAnaly
     if row is None:
         return None
     data = prepare(e, provider.external)[0]
-    return _to_analysis(row, cached=True, stale=row.input_hash != input_hash(data, provider))
+    return _to_analysis(row, cached=True, stale=row.input_hash != input_hash(data, provider), event=e)
 
 
 def generate(db: Session, event_id: int, provider: AnalysisProvider, now: datetime | None = None) -> EventAnalysis:
@@ -432,7 +448,7 @@ def generate(db: Session, event_id: int, provider: AnalysisProvider, now: dateti
     h = input_hash(data, provider)
     row = db.scalar(select(EventAnalysisRow).where(EventAnalysisRow.event_id == event_id, EventAnalysisRow.input_hash == h))
     if row is not None:  # önbellek isabeti: sağlayıcı çağrılmaz
-        return _to_analysis(row, cached=True, stale=False)
+        return _to_analysis(row, cached=True, stale=False, event=e)
     t0 = time.monotonic()
     draft = _call_provider(provider, data)
     duration = round(time.monotonic() - t0, 2)
@@ -449,4 +465,4 @@ def generate(db: Session, event_id: int, provider: AnalysisProvider, now: dateti
     )
     db.add(row)
     db.commit()
-    return _to_analysis(row, cached=False, stale=False)
+    return _to_analysis(row, cached=False, stale=False, event=e)
