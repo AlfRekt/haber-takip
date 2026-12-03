@@ -4,8 +4,8 @@
 > geçmiş notlar silinmedi. `[~]` = kısmen / başka yolla karşılandı / sonraki sürümlerle geçersizleşti.
 >
 > **Kullanıcı kararı / eylemi bekleyen**
-> - Ollama uygulama ayarında model konumu `D:\OllamaModels` (uygulama açılışta `C:\Users\Alf\.ollama\models` kullanıyor; şimdilik sunucu elle başlatılıyor).
-> - Senate PTR: kurulun kaydedeceği HTML dosyaları / resmî e-posta yanıtı (M6.1 buna bağlı).
+> - ~~Ollama model konumu~~ — 2026-12-03: kullanıcı `OLLAMA_MODELS=D:\OllamaModels` ayarladı; uygulamanın kendi `serve` süreci `qwen3:8b` modelini görüyor (elle başlatma gerekmiyor).
+> - Senate PTR: kurulun kaydedeceği HTML dosyaları / resmî e-posta yanıtı (M6.1 buna bağlı). 2026-12-03: yanıt henüz gelmedi.
 > - Git geçmişi: `5f0562e` ölçüm dosyaları #327'nin Alpaca başlığını içeriyor (silmek geçmişi yeniden yazar).
 > - Alpaca zamanlanmış toplama (`ALPACA_NEWS_ENABLED=false`, kurul kararıyla kapalı); Finnhub/GNews düzenli çalıştırma; composer bayrağı (`ANALYSIS_COMPOSE_ENABLED`, kapalı).
 >
@@ -20,7 +20,7 @@
 > - İddia düzeyinde (claim-level) doğrulama.
 >
 > **Ürün**
-> - Birleştirme önerilerinin incelenmesi (~100 bekleyen; `#/merges` ekranında kullanıcı kararı).
+> - Birleştirme önerilerinin incelenmesi (~100 bekleyen; `#/merges`). 2026-12-03 kurul: kararlar CEO'nun takdirine bırakıldı.
 > - EIA göstergeleri için olaya terfi kuralı (beklenti verisi gerekir); revizyon bildirimi.
 
 ## M0 — Depoyu inceleme ve mimari
