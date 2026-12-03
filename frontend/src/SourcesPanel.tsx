@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchSources } from './api'
 import { MetaItems } from './components'
-import { fmtDate } from './labels'
+import { fmtDate, unitWarning } from './labels'
 import type { SourceStatus } from './types'
 
 const STATUS_LABELS: Record<string, string> = {
@@ -31,6 +31,8 @@ function freshnessWarning(s: SourceStatus): string | null {
   }
 }
 
+const problemUnits = (s: SourceStatus) => (s.units ?? []).filter((u) => u.status !== 'ok')
+
 export default function SourcesPanel() {
   const [sources, setSources] = useState<SourceStatus[] | null>(null)
 
@@ -42,9 +44,11 @@ export default function SourcesPanel() {
 
   if (!sources) return null
   const warnings = sources.filter((s) => freshnessWarning(s)).length
+  const feedProblems = sources.reduce((n, s) => n + problemUnits(s).length, 0)
   return (
     <details className="sources-panel">
-      <summary>Veri kaynakları ve durumları{warnings > 0 && <span className="source-warning"> Uyarı: {warnings} kaynakta güncellik uyarısı</span>}</summary>
+      <summary>Veri kaynakları ve durumları{warnings > 0 && <span className="source-warning"> Uyarı: {warnings} kaynakta güncellik uyarısı</span>}
+        {feedProblems > 0 && <span className="source-warning"> Uyarı: {feedProblems} akışta sorun</span>}</summary>
       <ul>
         {sources.map((s) => (
           <li key={s.name}>
@@ -62,6 +66,14 @@ export default function SourcesPanel() {
               )}
             </MetaItems>
             {freshnessWarning(s) && <div className="banner banner-warn source-warning" role="status">{freshnessWarning(s)}</div>}
+            {s.units && s.units.length > 0 && (
+              <p className="muted" data-testid="unit-summary">
+                Akışlar: {s.units.length - problemUnits(s).length}/{s.units.length} sorunsuz (son toplama denemesine göre)
+              </p>
+            )}
+            {problemUnits(s).map((u) => (
+              <div key={u.key} className="banner banner-warn source-warning" role="status" data-testid="unit-warning">{unitWarning(u)}</div>
+            ))}
           </li>
         ))}
       </ul>

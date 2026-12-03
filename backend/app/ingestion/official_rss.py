@@ -180,7 +180,9 @@ class OfficialRssAdapter(SourceAdapter):
             client = self.clients.get(feed.client)
             if client is None:
                 self.failed += 1
-                self.warnings.append(f"{feed.key}: gerekli istemci/kimlik yok (SEC akışı için SEC_USER_AGENT)")
+                msg = "gerekli istemci/kimlik yok (SEC akışı için SEC_USER_AGENT)"
+                self.warnings.append(f"{feed.key}: {msg}")
+                self.unit_results.append({"key": feed.key, "status": "error", "items": 0, "message": msg})
                 continue
             try:
                 self._respect_crawl_delay(feed)
@@ -193,7 +195,17 @@ class OfficialRssAdapter(SourceAdapter):
             except ProviderError as exc:  # bir akışın hatası diğerlerini durdurmaz
                 self.failed += 1
                 self.warnings.append(f"{feed.key}: {exc}")
+                self.unit_results.append({"key": feed.key, "status": "error", "items": 0, "message": str(exc)[:200]})
                 continue
+            if not items:
+                # M10.13: HTTP OK but nothing parsed. Usually a format/URL change, so it counts as a failed unit
+                # (the run becomes "partial") instead of passing silently.
+                self.failed += 1
+                msg = "akış boş döndü (hiç kayıt okunamadı; biçim veya adres değişmiş olabilir)"
+                self.warnings.append(f"{feed.key}: {msg}")
+                self.unit_results.append({"key": feed.key, "status": "empty", "items": 0, "message": msg})
+                continue
+            self.unit_results.append({"key": feed.key, "status": "ok", "items": len(items), "message": ""})
             dated = [(parse_date(i["pub_date"]), i) for i in items]
             # En yeni önce; tarihi olmayanlar sona. (Akış sırasına güvenilmez.)
             dated.sort(key=lambda p: p[0] or datetime.min, reverse=True)

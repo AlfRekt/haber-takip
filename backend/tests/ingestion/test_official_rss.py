@@ -38,6 +38,10 @@ SEC1 = item()
 SEC2 = item(title="SEC Seeks Final Judgment", link="https://www.sec.gov/newsroom/press-releases/2026-2", pub="Tue, 06 Oct 2026 16:30:24 -0400")
 FED1 = item(title="Federal Reserve issues FOMC statement", link="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261008a.htm",
             pub="Wed, 07 Oct 2026 14:00:00 GMT")
+# M10.13: an empty feed now counts as a problem, so the default fixture gives every feed one item.
+FEDE1 = item(title="Federal Reserve Board announces termination of enforcement action",
+             link="https://www.federalreserve.gov/newsevents/pressreleases/enforcement20260901a.htm",
+             pub="Tue, 01 Sep 2026 14:00:00 GMT")
 
 
 def handler_for(mapping):
@@ -56,7 +60,7 @@ SEC_URL, FEDM_URL, FEDE_URL = (f.url for f in REG_FEEDS)
 
 
 def adapter(mapping=None, max_items=10, with_sec=True, enabled=True):
-    mapping = mapping if mapping is not None else {SEC_URL: rss(SEC1 + SEC2), FEDM_URL: rss(FED1), FEDE_URL: rss("")}
+    mapping = mapping if mapping is not None else {SEC_URL: rss(SEC1 + SEC2), FEDM_URL: rss(FED1), FEDE_URL: rss(FEDE1)}
     h = handler_for(mapping)
     clients = {"generic": client(h, max_retries=0)[0]}
     if with_sec:

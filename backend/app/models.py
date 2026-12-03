@@ -129,6 +129,8 @@ class IngestionRun(Base):
     duplicates: Mapped[int] = mapped_column(default=0)
     skipped: Mapped[int] = mapped_column(default=0)
     message: Mapped[str] = mapped_column(String(500), default="")
+    # M10.13: per-unit result of multi-feed sources (official_rss): [{key, status: ok|error|empty, items, message}]
+    units: Mapped[list | None] = mapped_column(JSON, nullable=True, default=None)
 
 
 class IndicatorObservation(Base):

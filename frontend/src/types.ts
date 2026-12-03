@@ -142,6 +142,16 @@ export interface SourceRun {
   message: string
 }
 
+// M10.13: one feed of a multi-feed source (official_rss), from its latest collection attempt.
+export interface UnitStatus {
+  key: string
+  status: 'ok' | 'error' | 'empty' | string
+  items: number // items read in the latest attempt (not new records)
+  message: string
+  consecutive_problems: number // latest attempts in a row with error/empty (0 = healthy now)
+  last_ok_at: string | null // collection time, not publication time; null = not in recorded history
+}
+
 export interface SourceStatus {
   name: string
   display_name: string
@@ -156,6 +166,7 @@ export interface SourceStatus {
   last_success_at: string | null
   last_error_at: string | null
   last_error_message: string | null
+  units?: UnitStatus[] | null
 }
 
 export interface Revision {

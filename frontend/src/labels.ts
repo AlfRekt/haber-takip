@@ -1,4 +1,4 @@
-import type { PredictionDirection, VerificationStatus } from './types'
+import type { PredictionDirection, UnitStatus, VerificationStatus } from './types'
 
 export const VERIFICATION_LABELS: Record<VerificationStatus, string> = {
   confirmed_by_primary_source: 'Resmî belge/veri mevcut',
@@ -156,3 +156,12 @@ export const shiftIsoDay = (d: string, n: number) => {
 // Takvim günü (YYYY-MM-DD): saat dilimi kaydırması ve sahte saat olmadan.
 export const fmtIsoDay = (d?: string | null) =>
   d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('tr-TR', { dateStyle: 'medium', timeZone: 'UTC' }) : '—'
+
+// M10.13: per-feed warning. "empty" = the feed answered but nothing could be read (format/address may have changed).
+export function unitWarning(u: UnitStatus): string | null {
+  if (u.status === 'ok') return null
+  const what = u.status === 'empty' ? 'boş döndü (hiç kayıt okunamadı)' : 'okunamadı'
+  const streak = u.consecutive_problems > 1 ? ` ${u.consecutive_problems} çalıştırmadır üst üste` : ' son çalıştırmada'
+  const lastOk = u.last_ok_at ? `son başarılı okuma ${fmtDate(u.last_ok_at)}` : 'kayıtlı geçmişte başarılı okuma yok'
+  return `Uyarı: "${u.key}" akışı${streak} ${what}; ${lastOk}.${u.message && u.status !== 'empty' ? ` Ayrıntı: ${u.message}` : ''}`
+}

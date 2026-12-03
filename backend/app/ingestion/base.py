@@ -48,11 +48,14 @@ class SourceAdapter(ABC):
         # M2.7: revizyon takibi yapan adaptörler (ör. EIA) çekilen TÜM geçerli seri/dönem satırlarını burada sunar
         # (olay penceresinden bağımsız); koşucu bunları indicators.record_observations ile işler.
         self.observations: list = []
+        # M10.13: per-unit results for sources made of several feeds; stored on the run (ingestion_runs.units)
+        self.unit_results: list[dict] = []
 
     def reset_run_state(self) -> None:
         self.warnings, self.attempted, self.failed, self.skip_reasons = [], 0, 0, {}
         self.provider_notes = []
         self.observations = []
+        self.unit_results = []
 
     @abstractmethod
     def is_configured(self) -> bool: ...

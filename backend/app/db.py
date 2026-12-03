@@ -43,6 +43,9 @@ _NEW_COLUMNS = {
         ("status", "VARCHAR(20) NOT NULL DEFAULT 'pending'"),
         ("decided_at", "DATETIME"),
     ],
+    "ingestion_runs": [  # M10.13: per-feed results (NULL for older runs and single-unit sources)
+        ("units", "JSON"),
+    ],
     "congress_filings": [  # M5.3
         ("content_sha256", "VARCHAR(64)"),
         ("parser_version", "VARCHAR(20)"),

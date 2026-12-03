@@ -109,11 +109,12 @@ def run_adapter(db: Session, adapter: SourceAdapter, window: Window, *, force: b
         report.message = "Sağlayıcı notu: " + "; ".join(adapter.provider_notes)[:300]
     secrets = tuple(getattr(getattr(adapter, "http", None), "secrets", ()) or ())
     report.message = scrub(redact(report.message, secrets))
+    units = [{**u, "message": scrub(redact(u.get("message", ""), secrets))[:200]} for u in adapter.unit_results] or None
 
     db.add(IngestionRun(
         provider=adapter.name, started_at=started, finished_at=now_fn(), status=report.status,
         fetched=report.fetched, new_raw=report.new_raw, attached=report.attached, new_events=report.new_events,
-        duplicates=report.duplicates, skipped=report.skipped, message=report.message[:500],
+        duplicates=report.duplicates, skipped=report.skipped, message=report.message[:500], units=units,
     ))
     db.commit()
     return report

@@ -207,6 +207,17 @@ class RunOut(BaseModel):
     message: str
 
 
+class UnitStatus(BaseModel):
+    """M10.13: one feed of a multi-feed source, from its latest attempt. Times are collection times (UTC)."""
+
+    key: str
+    status: str  # ok | error | empty
+    items: int  # items parsed in the latest attempt (not new records)
+    message: str
+    consecutive_problems: int  # latest attempts in a row where this feed was error/empty (0 = healthy now)
+    last_ok_at: datetime | None  # last attempt where this feed parsed items; None = not within the recorded history
+
+
 class SourceStatus(BaseModel):
     """Anahtar/kimlik bilgisi İÇERMEZ; yalnızca yapılandırılmış olup olmadığı."""
 
@@ -223,6 +234,7 @@ class SourceStatus(BaseModel):
     last_success_at: datetime | None
     last_error_at: datetime | None
     last_error_message: str | None  # runner'da maskelenmiş; anahtar içermez
+    units: list[UnitStatus] | None = None  # M10.13: per-feed state (only sources that record units)
 
 
 class CongressTradeOut(BaseModel):
