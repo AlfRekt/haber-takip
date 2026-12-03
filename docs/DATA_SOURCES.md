@@ -185,6 +185,19 @@ Uygulama bu iki akıştan zaten topluyordu (`amd_ir`, `google_blog`); şartları
 - AI izin kaydı (`analysis/permissions.py`) `official_rss` için `external_ai="unverified"` kalır; açıklaması okunan şartlarla güncellendi. Harici AI'ye gönderim yok.
 - **Bulunan ve düzeltilen hata:** ilk canlı çalışmada iki *farklı* Apple duyurusu otomatik birleşti: gruplamanın "ortak sayısal bilgi" sinyali, makine üretimi `claim` metnindeki ISO zaman damgalarından (`2026-10-13T12:5…`) rakam çıkarıyordu. Düzeltme: zaman damgaları sayısal sinyalden ayıklanıyor ve `claim` bu sinyalden çıkarıldı (regresyon testi var). Hatalı birleşmiş canlı kayıtlar (yalnızca bu turdaki `company_pr`, 23 kaynak/22 olay/23 ham kayıt) güvenli işlemle kaldırılıp düzeltilmiş kodla yeniden alındı; mevcut SEC/EIA/Fed/demo kayıtlarına dokunulmadı.
 
+
+### M10.16 — Alphabet ve Amazon akış araştırması (2026-12-03; kod değişikliği yok)
+
+| | Alphabet | Amazon |
+|---|---|---|
+| Resmî akış | **Yok.** `abc.xyz/investor/rss` ve `abc.xyz/rss` → HTTP 404; M3.1 bulgusu (yalnız HTML ve e-posta uyarısı) geçerli. | **Var:** `https://www.aboutamazon.com/rss/feed.rss` — `aboutamazon.com` ana sayfası bunu `<link rel="alternate" type="application/rss+xml">` ile resmî olarak duyuruyor. HTTP 200, RSS 2.0, kanal "Amazon News", 10 öğe; hepsinde `pubDate`; `guid` izleme parametresiz makale adresi, `link`'te `?utm_source=rss` var (uygulama `canonical_url` ile zaten temizliyor). İçerik Amazon'un kendi duyuruları (AWS, cihazlar, Amazon Leo, sürdürülebilirlik vb.) → `company_pr` olur. IR sitesi (`ir.aboutamazon.com`) ve basın merkezi (`press.aboutamazon.com`) için akış bulunamadı (`/rss`, `/rss/news-releases.xml` → 404). |
+| `robots.txt` | `User-agent: *`, `Crawl-delay: 10`, `Allow: /` | `aboutamazon.com` ve `press.aboutamazon.com`: `User-agent: *`, `Crawl-delay: 10`, Disallow yok |
+| Kullanım şartları | Google ToS (M10.15) | `aboutamazon.com` alt bilgisi yalnız amazon.com **Conditions of Use** sayfasına bağlanıyor (`amazon.com/gp/help/customer/display.html?nodeId=508088`). Bu sayfa Claude'un tarayıcısında **"Access restricted"** gösterdi: yetkisiz yapay zekâ ajanının erişimi Conditions of Use'a aykırı sayılıyor. Engel aşılmadı ("Continue" tıklanmadı) → **şartlar okunamadı (not verified).** |
+
+**Şartlar (kurul tarafından okunup sohbete kopyalandı, 2026-12-03):** "LICENSE AND ACCESS" maddesi lisansı "personal and non-commercial use" ile sınırlıyor ve lisansın kapsamadığı kullanımlar arasında "any use of data mining, robots, or similar data gathering and extraction tools" sayıyor; yazılı izin olmadan ticari amaçla çoğaltma da yasak.
+
+**Kurul kararı (kurulun sözü: "tamam amazonu ekleme"):** Amazon akışı **eklenmedi**, kapsam dışı. Gerekçe: madde otomatik toplama araçlarını açıkça lisans dışında bırakıyor ve Amazon yapay zekâ ajanlarını aktif olarak engelliyor; NVIDIA/Apple emsaline rağmen kazanç (Amazon gelişmeleri zaten SEC EDGAR ve Finnhub üzerinden geliyor) riske değmez. Bu bir hukuki görüş değildir. Kullanılan istekler: 2 robots.txt + 6 adres denemesi + 2 akış isteği + 2 ana sayfa isteği, aralarında ≥10 sn (crawl-delay).
+
 ### `official_rss` adaptörü (canlı doğrulama, 2026-10-13)
 - Akışlar: SEC `https://www.sec.gov/news/pressreleases.rss`; Fed `…/feeds/press_monetary.xml`, `…/feeds/press_enforcement.xml`. Akış başına en çok `OFFICIAL_RSS_MAX_ITEMS` (varsayılan 10) kayıt, en yeni önce (akış sırasına güvenilmez), olay penceresi uygulanır.
 - İstekler: SEC → `SEC_USER_AGENT` (tanımlayıcı, ad+e-posta; yalnızca sec.gov'a gider); Fed → e-postasız genel User-Agent. Yeniden deneme canlı denemede kapalıydı; ürün varsayılanı sınırlı (en çok 2) ve 429'da yeniden denemez.
