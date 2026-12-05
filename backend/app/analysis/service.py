@@ -23,7 +23,7 @@ from ..claim_verification import claim_status, resolve_sources, source_texts
 from .errors import (InvalidProviderOutput, ProviderAuthFailed, ProviderError, ProviderModelNotFound, ProviderQuotaExceeded,
                      ProviderUnavailable, redact)
 from .concepts import fold, process_concepts_in, ungrounded_concepts
-from .glossary import bad_term, english_leak
+from .glossary import language_problem
 from .guards import TOKEN_RE, Corpus, unhedged_sentences, ungrounded_numbers, ungrounded_terms
 from .strict import (content_claim_problem, evidence_ref, inference_problem, intent_cause_problem, process_effect_problem,
                      unqualified_sentences)
@@ -230,7 +230,7 @@ def ground_detailed(content: AnalysisContent, valid_refs: set[str], level: Suppo
                      "Yorumun dayanak olarak gösterdiği alıntı (veya alıntı yok) gösterilen kaynakta kelimesi kelimesine bulunamadı; "
                      "kaynakla desteklenemediği için çıkarıldı.")
                 continue
-            lang = bad_term(i.text) or ("metin Türkçe değil (İngilizce sızıntı)" if english_leak(i.text) else None)
+            lang = language_problem(i.text, corpus.names)
             if lang:
                 drop("interpretations", i.text, "language", f"Terminoloji/dil denetimi: {lang}.")
                 continue
@@ -311,7 +311,7 @@ def ground_detailed(content: AnalysisContent, valid_refs: set[str], level: Suppo
                 drop("watch_items", w, "number" if n else "name", n or nm, "Çıkarıldı (izleme maddesi)")
                 continue
             bad = ungrounded_concepts(scrub_names(w, corpus.names), corpus.concept_text)
-            lang = bad_term(w) or ("metin Türkçe değil (İngilizce sızıntı)" if english_leak(w) else None)
+            lang = language_problem(w, corpus.names)
             if bad or lang:
                 drop("watch_items", w, "concept" if bad else "language",
                      (f"Kaynakta karşılığı olmayan kavram ({', '.join(b[0] for b in bad[:3])})" if bad else f"Terminoloji/dil denetimi: {lang}") + "; çıkarıldı.",
@@ -347,7 +347,7 @@ def _ground_prediction(pred: Prediction | None, valid_refs: set[str], corpus: Co
             nums, terms = ungrounded_numbers(text, corpus), ungrounded_terms(text, corpus)
             cited = " ".join(corpus.ref_texts.get(r, "") for r in it.evidence_refs)
             bad = ungrounded_concepts(scrub_names(text, corpus.names), cited) if corpus.ref_texts else []
-            lang = bad_term(text) or ("metin Türkçe değil (İngilizce sızıntı)" if english_leak(text) else None)
+            lang = language_problem(text, corpus.names)
             why = (("tahmin edilen varlık kaynaklarda/olay üst verisinde geçmiyor" if not entity_ok else None)
                    or (f"kaynakta olmayan sayı ({', '.join(nums[:3])})" if nums else None)
                    or (f"kaynakta olmayan özel isim ({', '.join(terms[:3])})" if terms else None)

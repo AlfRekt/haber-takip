@@ -17,7 +17,7 @@
 > **Analiz / AI**
 > - Bağımsız insan incelemesi ve altın küme ölçümü (şimdiye kadarki ölçümler tek değerlendiricili: Claude).
 > - Tahmin kalitesi 8B model + başlık/kısa özetle sınırlı; Alpaca dışı kaynaklarda özet yok.
-> - Dil koruması iki kalıbı kaçırıyor (M10.22): cümle ortasında çift çekince ("olabilir … -abilir") ve Türkçe cümlede çevrilmemiş İngilizce sözcük/bölge adı.
+> - ~~Dil koruması iki kalıbı kaçırıyor~~ (M10.23'te eklendi). Kalan: 10 olayın 3'ü yorumsuz; 8B modelin Türkçe yazımı darboğaz.
 > - ~~M10.20: #130/#151'de tüm yorumların çıkarılması~~ (M10.21: model uzun alıntı yazıyor; korumalar doğru, darboğaz 8B model kalitesi).
 > - İddia düzeyinde doğrulama: M10.18 (atıf yapılan kaynaklara göre durum) ve M10.19 (atıf yapılan kaynağın başlık/özetine karşı sayı-ad kontrolü) yapıldı. Kalan: anlam düzeyinde destek kontrolü (tam metin veya izinli daha uzun özet gerekir).
 >
@@ -272,6 +272,7 @@
 - [x] M10.20 (2026-12-04): iddia düzeyi doğrulama 5 yeni Ollama analiziyle denendi — olgu/iddialar kodla üretildiği için hepsi uyumlu; #130 ve #151'de modelin tüm yorumları korumalarca çıkarıldı (incelenecek).
 - [x] M10.21 (2026-12-05): yorum çıkarılma nedeni incelendi (model 2–12 sözcük sınırını aşıyor; alıntı kuralı değişmedi). Kurul kararıyla Kongre erişim testi AST düzeyine daraltıldı, "Kongre → Congress" eşlemesi eklendi.
 - [x] M10.22 (2026-12-05): yorum istemi `ollama-13` (alıntı 3–8 sözcük, kurgu örnek); 10 olayda alıntı hataları 10→2, yorumsuz olay 4→1; düzgün yorum ~13'te kaldı.
+- [x] M10.23 (2026-12-05): dil denetimine cümle ortasında çift çekince ve Türkçe cümlede İngilizce bölge adı/iyelik eki eklendi; 10 olayda kalan 13 yorumun hepsi düzgün.
 
 ## Sonraki dönem (genel)
 

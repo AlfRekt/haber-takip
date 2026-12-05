@@ -60,6 +60,10 @@ BAD_TERMS: list[tuple[str, str]] = [
     # --- M10.2: canlı tahmin denemesinde gözlenen (#327) ---
     (r"\bolas[ıi]\s+olarak\b", "'olası olarak' bozuk Türkçe (doğrusu: 'olasılıkla' ya da çekincesiz)"),
     (r"kompansasyon|kompensasyon", "'kompensasyon' yerine Türkçe 'telafi'"),
+    # --- M10.22/M10.23: ollama-13 ölçümünde gözlenen (#225) cümle ORTASINDA çift çekince: "… olabilir bu durumdan … azalabilir".
+    # Virgül/noktalı virgül veya bağlaç ('ve', 'veya', 'ya da', 'ama', 'ancak', 'fakat') ile ayrılan iki yan cümle geçerlidir.
+    (r"\bolabilir\s+(?!(?:ve|veya|ya|ama|ancak|fakat|yahut)\b)[^.!?;,]*?\w(?:abil|ebil)(?:ir|ecek)\b",
+     "cümle ortasında çift çekince ('… olabilir … -abilir') bozuk Türkçe"),
 ]
 
 # Türkçe metinde sızan İngilizce işlev sözcükleri (iki veya daha fazlası = İngilizce cümle)
@@ -98,6 +102,31 @@ def bad_term(text: str) -> str | None:
         if re.search(pat, low):
             return why
     return None
+
+
+# M10.23: İngilizce iyelik eki ("Nvidia's", "chips' ban"): Türkçede ad + kesme işareti + Türkçe ek kullanılır ("Nvidia'nın").
+_EN_POSSESSIVE = re.compile(r"\b[A-Za-z][A-Za-z]*(?:'s\b|s'(?=\s|$))")
+_QUOTED = re.compile(r"«[^»]*»|\"[^\"]*\"|“[^”]*”")
+
+
+def english_fragment(text: str, names=()) -> str | None:
+    """Türkçe cümlede çevrilmemiş İngilizce parça: İngilizce ülke/bölge adı ('Southeast Asian') veya İngilizce iyelik eki.
+    « » / tırnak içindeki alıntılar ve olayın kendi adları (ör. "McDonald's") hariç."""
+    from .predcheck import english_place_names  # predcheck -> guards; döngüsel içe aktarma yok
+    body = _QUOTED.sub(" ", text)
+    for n in sorted((n for n in names if n), key=len, reverse=True):
+        body = re.sub(re.escape(n), " ", body, flags=re.I)
+    if places := english_place_names(body):
+        return f"Türkçe metinde İngilizce ülke/bölge adı ({', '.join(places[:3])}); Türkçe karşılığı yazılmalıydı"
+    if m := _EN_POSSESSIVE.search(body.replace("’", "'")):
+        return f"Türkçe metinde İngilizce iyelik eki ({m.group()}); doğrusu ad + kesme işareti + Türkçe ek (ör. Nvidia'nın)"
+    return None
+
+
+def language_problem(text: str, names=()) -> str | None:
+    """Dil denetiminin tek girişi: bilinen yanlış kalıplar, İngilizce cümle, Türkçe cümlede İngilizce parça (M10.23)."""
+    return (bad_term(text) or ("metin Türkçe değil (İngilizce sızıntı)" if english_leak(text) else None)
+            or english_fragment(text, names))
 
 
 def english_leak(text: str) -> bool:
