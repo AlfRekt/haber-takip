@@ -145,7 +145,8 @@ EXONYMS = {
     "yunanistan": ("greece",), "mısır": ("egypt",), "endonezya": ("indonesia",), "tayland": ("thailand",), "malezya": ("malaysia",),
     "katar": ("qatar",), "kuveyt": ("kuwait",),
     # M10.2: kurum adlarının yerleşik Türkçe karşılıkları (yalnız İngilizcesi girdide varsa geçer)
-    "senato": ("senate",), "güneydoğu": ("southeast",), "asya": ("asia", "asian"), "abd": ("u.s.", "us", "united", "america", "american"),
+    "senato": ("senate",), "kongre": ("congress", "congressional"),  # M10.21: "ABD Kongresi" <- "US Congress" (#151)
+    "güneydoğu": ("southeast",), "asya": ("asia", "asian"), "abd": ("u.s.", "us", "united", "america", "american"),
 }
 
 

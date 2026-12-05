@@ -103,6 +103,53 @@ def test_event_score_verification_and_sources_unchanged(api, ev, db):
     assert len(after["sources"]) == 1
 
 
+CONGRESS_TABLES = {"congress_trades", "congress_filings", "congress_index_files"}
+
+
+def congress_data_access(source: str) -> list[str]:
+    """Kongre VERİSİNE erişim izleri: Kongre/House modüllerinin içe aktarılması, `Congress*` modelleri, Kongre tablo adları.
+    M10.21: önceki sürüm "congress" SÖZCÜĞÜNÜ yasaklıyordu; bu, ad korumasındaki "Kongre -> Congress" çeviri eşlemesini de
+    engelliyordu. Kontrol artık sözcük değil erişim düzeyinde (AST)."""
+    import ast
+    hits = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            hits += [a.name for a in node.names if "congress" in a.name.lower() or "house_" in a.name.lower()]
+        elif isinstance(node, ast.ImportFrom):
+            mod = (node.module or "").lower()
+            if "congress" in mod or "house_" in mod:
+                hits.append(node.module)
+            hits += [a.name for a in node.names if a.name.lower().startswith("congress") or a.name.lower().startswith("house_")]
+        elif isinstance(node, ast.Attribute) and node.attr.startswith("Congress"):
+            hits.append(node.attr)  # ör. models.CongressTrade
+        elif isinstance(node, ast.Name) and node.id.startswith("Congress"):
+            hits.append(node.id)
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and any(t in node.value.lower() for t in CONGRESS_TABLES):
+            hits.append(node.value[:60])
+    return hits
+
+
 def test_ai_analysis_does_not_read_congress_data():
+    """Kongre işlemleri yapay zekâ analizine GİRMEZ: analiz paketinin hiçbir dosyası (alt klasörler dahil) Kongre verisine erişmez."""
     analysis = Path(__file__).parents[1] / "app" / "analysis"
-    assert not [p.name for p in analysis.glob("*.py") if "congress" in p.read_text(encoding="utf-8").casefold()]
+    files = list(analysis.rglob("*.py"))
+    assert len(files) > 10
+    found = {p.relative_to(analysis).as_posix(): h for p in files if (h := congress_data_access(p.read_text(encoding="utf-8-sig")))}
+    assert not found
+
+
+@pytest.mark.parametrize("src", [
+    "from app.models import CongressTrade",
+    "from ..models import Event, CongressFiling",
+    "import app.congress_match",
+    "from ..congress_match import match_events",
+    "from ..ingestion.house_ptr_pdf import parse",
+    "from .. import models\nx = models.CongressTrade",
+    "q = 'SELECT * FROM congress_trades'",
+])
+def test_congress_access_detector_catches_real_access(src):
+    assert congress_data_access(src)
+
+
+def test_congress_access_detector_allows_translation_words():
+    assert not congress_data_access('EXONYMS = {"kongre": ("congress", "congressional")}  # Congress')

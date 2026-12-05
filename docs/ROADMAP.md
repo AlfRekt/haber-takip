@@ -17,6 +17,7 @@
 > **Analiz / AI**
 > - Bağımsız insan incelemesi ve altın küme ölçümü (şimdiye kadarki ölçümler tek değerlendiricili: Claude).
 > - Tahmin kalitesi 8B model + başlık/kısa özetle sınırlı; Alpaca dışı kaynaklarda özet yok.
+> - ~~M10.20: #130/#151'de tüm yorumların çıkarılması~~ (M10.21: model uzun alıntı yazıyor; korumalar doğru, darboğaz 8B model kalitesi).
 > - İddia düzeyinde doğrulama: M10.18 (atıf yapılan kaynaklara göre durum) ve M10.19 (atıf yapılan kaynağın başlık/özetine karşı sayı-ad kontrolü) yapıldı. Kalan: anlam düzeyinde destek kontrolü (tam metin veya izinli daha uzun özet gerekir).
 >
 > **Ürün**
@@ -267,6 +268,8 @@
 - [x] M10.17 (2026-12-03): GDELT yeniden denendi, yine HTTP 429; kapalı kalır, yeniden denenmeyecek.
 - [x] M10.18 (2026-12-03): iddia düzeyi doğrulama, ilk dilim — her olgu ve kaynak iddiası yalnız atıf yaptığı kaynaklardan kendi doğrulama durumunu alıyor.
 - [x] M10.19 (2026-12-03): iddia düzeyi metin kontrolü — ifadedeki sayı/adlar yalnız atıf yapılan kaynağın başlık/özetinde aranıyor; olmayan sayı ifadeyi doğrulanmamış yapar.
+- [x] M10.20 (2026-12-04): iddia düzeyi doğrulama 5 yeni Ollama analiziyle denendi — olgu/iddialar kodla üretildiği için hepsi uyumlu; #130 ve #151'de modelin tüm yorumları korumalarca çıkarıldı (incelenecek).
+- [x] M10.21 (2026-12-05): yorum çıkarılma nedeni incelendi (model 2–12 sözcük sınırını aşıyor; alıntı kuralı değişmedi). Kurul kararıyla Kongre erişim testi AST düzeyine daraltıldı, "Kongre → Congress" eşlemesi eklendi.
 
 ## Sonraki dönem (genel)
 

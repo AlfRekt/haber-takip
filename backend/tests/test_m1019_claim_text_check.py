@@ -85,3 +85,11 @@ def test_service_attaches_text_check_to_mock_analysis(session_factory):
     assert items and all(i.verification.text_check in {"consistent", "names_missing", "numbers_missing"} for i in items)
     # mock yalnız başlık ve yayıncıdan yazar: uyumsuz sayı yoktur
     assert all(i.verification.text_check != "numbers_missing" for i in items)
+
+
+def test_m1021_kongre_matches_congress_in_sources():
+    """M10.21: #151 tahmini 'ABD Kongresi' yüzünden düşmüştü; kaynaklarda 'US Congress' geçiyordu."""
+    from app.analysis.guards import Corpus, ungrounded_terms
+    assert ungrounded_terms("Şirket yöneticisi ABD Kongresi önünde ifade verecek.", Corpus.build(["Nvidia boss faces US Congress grilling"])) == []
+    assert ungrounded_terms("Şirket Kongre'nin sorularını yanıtlayacak.", Corpus.build(["Strengthens Export Controls Before Congressional Grilling"])) == []
+    assert ungrounded_terms("Bu, Kongre'nin incelemesi demek.", Corpus.build(["Lawmakers question Nvidia"])) == ["Kongre"]  # kaynakta yoksa yine işaretlenir
