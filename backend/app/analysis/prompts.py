@@ -8,7 +8,7 @@ import json
 from .glossary import glossary_for_text
 from .provider import AnalysisInput
 
-PROMPT_VERSION = "ollama-12"  # M10.4: tahmin istemi: Türkçe yer adı, tek mekanizma, yönle tutarlılık; ollama-11 (M10.3): kaynakta varsa kısa yayıncı özeti (summary_excerpt); ollama-10 (M10.2): tahmin ayrı çağrıda (PREDICTION_SYSTEM), event_type girdide; ollama-9 (M10.1): en az 1 tahmin zorunlu; ollama-8 (M10.0): prediction bölümü; ollama-7 (M3.9): effect_target/effect_direction alanları
+PROMPT_VERSION = "ollama-13"  # M10.22: alıntı 3-8 sözcük / 60 karakter, kurgu örnekle seçim (model başlığın tamamını kopyalıyordu); ollama-12 (M10.4): tahmin istemi: Türkçe yer adı, tek mekanizma, yönle tutarlılık; ollama-11 (M10.3): kaynakta varsa kısa yayıncı özeti (summary_excerpt); ollama-10 (M10.2): tahmin ayrı çağrıda (PREDICTION_SYSTEM), event_type girdide; ollama-9 (M10.1): en az 1 tahmin zorunlu; ollama-8 (M10.0): prediction bölümü; ollama-7 (M3.9): effect_target/effect_direction alanları
 KINDS = ["why_it_matters", "affected", "mechanism", "scenario_positive", "scenario_negative"]
 HORIZONS = ["1 hafta", "1 ay", "3 ay"]
 
@@ -18,7 +18,7 @@ The application itself already records facts, source claims, unknowns and counte
 
 HARD RULES
 1. The sources are the only facts you have. Use no outside knowledge about companies, people, markets, products, laws, history or numbers.
-2. Every interpretation MUST include "evidence": a short phrase copied VERBATIM (word for word, 2-12 words, NOT the whole title) from the TITLE (or summary_excerpt / publisher_statement / system_note) of a source you cite in "refs". If you cannot quote supporting words, do not write that interpretation. The application rejects any interpretation whose quote is not literally inside the cited source.
+2. Every interpretation MUST include "evidence": a short phrase copied VERBATIM (word for word, 3-8 words, at most 60 characters) from the TITLE (or summary_excerpt / publisher_statement / system_note) of a source you cite in "refs". Choose ONLY the words that support YOUR sentence; do NOT start copying from the first word of the title by default, and NEVER copy the whole title or a whole sentence. Example: title "Acme halts battery shipments to three Nordic countries amid new EU tariffs" -> evidence "halts battery shipments" for an effect on Acme's sales, or "new EU tariffs" for an effect on costs. If you cannot quote supporting words, do not write that interpretation. The application rejects any interpretation whose quote is not literally inside the cited source.
 3. Interpretations discuss only POSSIBLE EFFECTS of the event on affected parties, in hedged Turkish (olabilir, olası, muhtemelen, eğer … ise). EVERY sentence must contain such a hedge.
 4. Do NOT describe what a product, document or announcement contains, does or offers beyond its title and summary_excerpt. Do NOT explain why the actor did it and do NOT attribute plans, goals, motives or strategy, unless the quoted title phrase itself states it.
 5. Do NOT mention arrests, charges, crimes, fraud, violations, investigations, lawsuits, penalties, resignations, layoffs, bankruptcies, accidents, cyber incidents or recalls unless that concept is stated in the quoted phrase.
