@@ -96,7 +96,7 @@
 - [x] Alternatifler resmî belgelerden değerlendirildi (GDELT, SEC/Fed RSS, şirket IR, yayıncı akışları); karşılaştırma tablosu `DATA_SOURCES.md`'de.
 - [x] `official_rss` adaptörü: SEC basın bültenleri + Federal Reserve duyuruları; canlı doğrulandı (13 gerçek duyuru, tarih ve bağlantı doğrulandı, tekrar yok), arayüze ulaştı.
 - [ ] **Açık: ücretsiz editoryal (şirket) haber kaynağı bulunamadı.** Adaylar: GDELT (resmî limit yok, 429 gözlendi, yayın tarihi doğrulanmadı), yayıncı RSS/API (Guardian vb. — kullanıcı anahtarı gerekir), şirket IR/dağıtıcı RSS'leri (şart başına inceleme).
-- [ ] Açık: resmî duyuruların türünü/önemini ayıran sınıflandırma (rutin seminer ile uygulama kararı aynı puan bandında).
+- [x] ~~Açık: resmî duyuruların türünü/önemini ayıran sınıflandırma~~ — M10.24: SEC/Fed duyuruları 7 türe ayrılıyor, önem girdileri türe göre.
 - [ ] Açık: `OFFICIAL_RSS_ENABLED=true` kullanıcı kararı; zamanlayıcı yok.
 
 ## M3.1 — GDELT kontrollü deneme ve şirket IR kaynakları (tamamlandı, 2026-10-13)
@@ -273,6 +273,7 @@
 - [x] M10.21 (2026-12-05): yorum çıkarılma nedeni incelendi (model 2–12 sözcük sınırını aşıyor; alıntı kuralı değişmedi). Kurul kararıyla Kongre erişim testi AST düzeyine daraltıldı, "Kongre → Congress" eşlemesi eklendi.
 - [x] M10.22 (2026-12-05): yorum istemi `ollama-13` (alıntı 3–8 sözcük, kurgu örnek); 10 olayda alıntı hataları 10→2, yorumsuz olay 4→1; düzgün yorum ~13'te kaldı.
 - [x] M10.23 (2026-12-05): dil denetimine cümle ortasında çift çekince ve Türkçe cümlede İngilizce bölge adı/iyelik eki eklendi; 10 olayda kalan 13 yorumun hepsi düzgün.
+- [x] M10.24 (2026-12-05): resmî düzenleyici duyurularında tür bazlı önem puanı (yaptırım, sona erme, bireysel, tutanak, faiz kararı, kural, rehber); kayıtlı olaylar için `rescore_regulator` aracı.
 
 ## Sonraki dönem (genel)
 

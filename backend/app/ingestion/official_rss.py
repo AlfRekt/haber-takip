@@ -31,6 +31,7 @@ from .base import RawRecord, SourceAdapter, Window
 from .classify import Classification, classify_title
 from .errors import ProviderError, RateLimited
 from .http import HttpClient
+from .regulator_kind import apply_kind, note_for, regulator_kind
 from .watchlist import WATCHLIST, match_companies, provisional_inputs_for_title
 
 MAX_BYTES = 2_000_000  # beklenmedik büyük yanıtlara karşı sınır
@@ -261,12 +262,17 @@ class OfficialRssAdapter(SourceAdapter):
         companies = match_companies(title)  # düzenleyici duyurularında: yalnızca tek ve tam kelime eşleşmesi
         company = companies[0] if len(companies) == 1 else None
         inputs = provisional_inputs_for_title(cls.event_type, company is not None, title) if cls.kind == "event" else {}
+        note = cls.note
+        if feed.source_type == "regulator" and cls.kind == "event":  # M10.24: duyuru türü (yaptırım, sona erme, tutanak, karar…)
+            rk = regulator_kind(title)
+            inputs = apply_kind(inputs, rk)
+            note = (" ".join(x for x in (note, note_for(rk)) if x) or None) and " ".join(x for x in (note, note_for(rk)) if x)[:400]
         return ArticleCandidate(
             url=link, publisher=feed.publisher, title=title, published_at=published, event_date=None,
             source_type=feed.source_type, category=feed.category, event_type=cls.event_type,
             companies=(company.name,) if company else (), sectors=(company.sector,) if company else (),
             countries=("ABD",), claim=claim, provider=self.name, external_id=raw.provider_id,
-            published_at_estimated=estimated, kind=cls.kind, score_inputs=inputs, classification_note=cls.note,
+            published_at_estimated=estimated, kind=cls.kind, score_inputs=inputs, classification_note=note,
         )
 
 
