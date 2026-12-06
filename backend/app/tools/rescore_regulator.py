@@ -9,6 +9,7 @@ Toplama koduyla aynı kural (`regulator_kind.apply_kind`) kullanılır: düzenle
 finansal büyüklük ve varlık önemi KORUNUR. Tekrar çalıştırmak aynı sonucu verir (idempotent); not yalnız bir kez eklenir.
 """
 import argparse
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -19,6 +20,9 @@ from ..ingestion.regulator_kind import apply_kind, note_for, regulator_kind
 from ..models import Event
 from ..scoring import score
 from .backfill_event_tickers import DEFAULT_BACKUP_DIR, backup_sqlite
+
+
+_MARKER = re.compile(r"Duyuru türü: .*?\(önem girdileri türe göre ayarlandı\)\.")
 
 
 @dataclass
@@ -44,7 +48,9 @@ def plan(db: Session) -> list[Change]:
         new_score, _ = score(inputs)
         marker = note_for(rk)
         note = e.classification_note or ""
-        if "Duyuru türü:" not in note:
+        if "Duyuru türü:" in note:  # tür kuralı değiştiyse eski etiketi yerinde güncelle
+            note = _MARKER.sub(marker, note, count=1)
+        else:
             note = " ".join(x for x in (note, marker) if x)
         if inputs == e.score_inputs and note == (e.classification_note or ""):
             continue

@@ -24,7 +24,10 @@ class RegulatorKind:
 _RULES: list[tuple[re.Pattern, RegulatorKind]] = [
     (re.compile(r"\btermination of (?:an? |the )?enforcement action", re.I),
      RegulatorKind("enforcement_terminated", "Yaptırımın sona erdirilmesi", 0.15, 0.1, 0.3)),
-    (re.compile(r"\bformer (?:employee|officer|director|executive|institution-affiliated)", re.I),
+    # "former employee …" veya "Former <Şirket> Co-CIO/CEO/…" (M10.24b, #13). "X and (Its) Former CEO" şirketi de kapsar → yaptırım kuralına kalır.
+    (re.compile(r"\bformer (?:employee|officer|director|executive|institution-affiliated)|"
+                r"(?<!\band )(?<!\band its )\bformer\b[^,;:]{0,40}?\b(?:co-)?(?:ceo|cfo|cio|coo|cto|chief \w+ officer|president|chairman|"
+                r"portfolio manager|trader|broker|banker|adviser|advisor|managing director|partner)\b", re.I),
      RegulatorKind("enforcement_individual", "Bir kişiye yönelik yaptırım", 0.2, 0.1, 0.4)),
     (re.compile(r"^\s*minutes of\b", re.I),
      RegulatorKind("minutes", "Toplantı tutanağı (karar daha önce açıklandı)", 0.2, 0.4, 0.3)),

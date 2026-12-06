@@ -23,6 +23,10 @@ CASES = [
     ("SEC Publishes Guidance Regarding Proxy Voting Responsibilities for Investment Advisers", "guidance_or_event"),
     ("SEC Coordinates with Global Financial Regulators to Raise Fraud Awareness During World Investor Week", "guidance_or_event"),
     ("SEC Investor Advisory Committee to Host Dec. 3 Virtual Meeting", "guidance_or_event"),
+    ("SEC Seeks Final Judgment Against Former Western Asset Co-CIO Ken Leech", "enforcement_individual"),  # M10.24b, #13
+    ("SEC Charges Acme Corp. and Its Former CEO with Fraud", "enforcement"),  # şirket de suçlanıyor
+    ("SEC Charges Acme Corp. and Former CFO John Doe", "enforcement"),
+    ("SEC Charges Former Acme Portfolio Manager With Cherry-Picking", "enforcement_individual"),
 ]
 
 
@@ -77,6 +81,19 @@ def test_rescore_plan_is_idempotent_and_skips_non_regulator_events(session_facto
         db.commit()
         assert rescore_regulator.plan(db) == []  # ikinci çalıştırma: değişiklik yok
         assert db.get(Event, news.id).importance_score == score(news.score_inputs)[0]
+
+
+def test_rescore_replaces_stale_kind_label(session_factory):
+    """M10.24b: kural değişince eski 'Duyuru türü' etiketi yerinde güncellenir, ikinci kez eklenmez."""
+    title = "SEC Seeks Final Judgment Against Former Western Asset Co-CIO Ken Leech"
+    with session_factory() as db:
+        old = note_for(regulator_kind("SEC Charges Acme Corp."))
+        e = _ev(db, "l", title, note=f"konu notu {old}")
+        [c] = rescore_regulator.plan(db)
+        assert c.new_note == "konu notu " + note_for(regulator_kind(title)) and c.new_note.count("Duyuru türü:") == 1
+        c.event.score_inputs, c.event.classification_note = c.new_inputs, c.new_note
+        db.commit()
+        assert rescore_regulator.plan(db) == [] and e.id
 
 
 def test_ingestion_applies_kind_to_regulator_feed_items():
