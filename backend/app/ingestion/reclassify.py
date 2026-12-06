@@ -37,7 +37,7 @@ class Change:
 
 
 # M7.1: başlığı `classify_title` ile sınıflandırılan sağlayıcılar (official_rss: company_pr/regulator; gnews/finnhub: news_aggregated)
-TITLE_CLASSIFIED_PROVIDERS = {"official_rss", "gnews", "finnhub", "gdelt", "alpha_vantage", "alpaca"}
+TITLE_CLASSIFIED_PROVIDERS = {"official_rss", "gnews", "finnhub", "gdelt", "alpha_vantage", "alpaca", "npr"}
 
 
 def _eligible(e: Event) -> bool:
@@ -70,7 +70,9 @@ def strip_stale_notes(db: Session, apply: bool = False) -> int:
     return n
 
 
-def reclassify(db: Session, apply: bool = False) -> list[Change]:
+def reclassify(db: Session, apply: bool = False, type_changes_only: bool = False) -> list[Change]:
+    """`type_changes_only` (M10.29): yalnız olay türü/kind DEĞİŞEN olaylar. Yalnız puan girdisi değişenler atlanır; ör. M10.24'te
+    duyuru türüne göre yeniden puanlanan resmî duyurular burada başlık-öncülü puana GERİ DÖNMEZ."""
     changes: list[Change] = []
     for e in db.scalars(select(Event).order_by(Event.id)):
         if not _eligible(e):
@@ -81,6 +83,8 @@ def reclassify(db: Session, apply: bool = False) -> list[Change]:
         inputs = provisional_inputs_for_title(cls.event_type, bool(e.companies), e.title) if cls.kind == "event" else {}
         new_score, factors = score(inputs)
         if (e.event_type, e.kind, e.classification_note, e.score_inputs) == (cls.event_type, cls.kind, cls.note, inputs):
+            continue
+        if type_changes_only and (e.event_type, e.kind) == (cls.event_type, cls.kind):
             continue
         changes.append(Change(e.id, e.title, (e.event_type, e.kind), (cls.event_type, cls.kind), cls.note,
                               e.importance_score, new_score))
@@ -135,6 +139,8 @@ def main() -> int:
     ap.add_argument("--db", help="SQLite dosya yolu (varsayılan: ayarlardaki DATABASE_URL)")
     ap.add_argument("--source-types", action="store_true",
                     help="yalnızca toplayıcı kaynak türlerini (news_aggregated/press_release_wire) yeniden sınıflandır")
+    ap.add_argument("--type-changes-only", action="store_true",
+                    help="yalnız olay türü/kind değişen olayları güncelle (yalnız puanı değişenlere dokunma)")
     args = ap.parse_args()
     if args.db:
         if not os.path.isfile(args.db):  # yanlış yol boş bir DB oluşturup "0 değişiklik" demesin
@@ -152,7 +158,7 @@ def main() -> int:
               + ("GÜNCELLENDİ." if args.apply else "değişecek (kuru çalıştırma; yazılmadı)."))
         return 0
     with SessionLocal() as db:
-        changes = reclassify(db, apply=args.apply)
+        changes = reclassify(db, apply=args.apply, type_changes_only=args.type_changes_only)
         stale = strip_stale_notes(db, apply=args.apply)
     for c in changes:
         print(f"#{c.event_id:<4} {c.before[0] or '-':>22}/{c.before[1]:<8} -> {c.after[0] or '-':<22}/{c.after[1]:<8} "
