@@ -365,3 +365,21 @@ export interface CongressReviewItem {
   parsed_at: string | null
   trade_rows: number
 }
+
+// M10.25: son günlerde TESPİT edilen gösterge revizyonu (haftalık rapordaki bildirim bandı)
+export interface RecentRevision {
+  event_id: number | null
+  provider: string
+  series_id: string
+  series_title: string
+  period: string
+  detected_at: string // tespit zamanı; kaynağın yayın tarihi DEĞİL
+  previous_value: string | null
+  value: string
+  previous_units: string | null
+  units: string | null
+  change_kind: string
+  difference: string | null // türetilmiş (yeni − eski); yalnızca birim aynıysa
+  data_quality: string
+  is_demo: boolean
+}

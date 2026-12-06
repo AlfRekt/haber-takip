@@ -1,4 +1,4 @@
-import type { CongressReviewItem, CongressTradePage, EventCongressTradePage, EventAnalysis, EventDetail, MergeDecision, MergeReviewItem, ProviderInfo, SourceStatus, WeeklyReport } from './types'
+import type { CongressReviewItem, CongressTradePage, EventCongressTradePage, EventAnalysis, EventDetail, MergeDecision, MergeReviewItem, ProviderInfo, RecentRevision, SourceStatus, WeeklyReport } from './types'
 
 export interface Filters {
   dateFrom: string
@@ -68,6 +68,7 @@ async function get<T>(path: string): Promise<T> {
 export const fetchWeeklyReport = (query = '') =>
   get<WeeklyReport>(`/api/report/weekly${query ? `?${query}` : ''}`)
 export const fetchSources = () => get<SourceStatus[]>('/api/sources/status')
+export const fetchRecentRevisions = (days: number) => get<RecentRevision[]>(`/api/indicators/revisions?days=${days}`)
 export const fetchEvent = (id: number) => get<EventDetail>(`/api/events/${id}`)
 
 async function errorDetail(res: Response): Promise<string> {

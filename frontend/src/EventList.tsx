@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import RevisionNotice from './RevisionNotice'
 import { EMPTY_FILTERS, fetchWeeklyReport, filtersToQuery, validateFilters, type Filters } from './api'
 import { DemoBadge, DemoBanner, ImportanceScore, Loading, MetaItems, ToneBadge, VerificationBadge } from './components'
 import { IMPORTANCE_HIGH_MIN, IMPORTANCE_MEDIUM_MIN, TONE_LABELS, eventTone, importanceLevel, CATEGORY_LABELS, KIND_LABELS, LEVEL_LABELS, VERIFICATION_LABELS, eventDateLabel, eventDateMissing, EVENT_DATE_MISSING, EVENT_DATE_MISSING_HINT, fmtEventDate, fmtIsoDay, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL, shiftIsoDay, summaryRepeatsTitle } from './labels'
@@ -78,6 +79,8 @@ export default function EventList() {
       {report?.is_demo && <DemoBanner />}
 
       {fresh && periodBar}
+
+      <RevisionNotice />
 
       <form className="filters" onSubmit={(e) => e.preventDefault()} aria-label="Filtreler">
         <label>

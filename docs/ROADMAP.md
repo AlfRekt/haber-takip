@@ -23,7 +23,7 @@
 >
 > **Ürün**
 > - ~~Birleştirme önerilerinin incelenmesi~~ (2026-12-03: kurul ve CEO tüm önerileri karara bağladı; yalnız sahipsiz S64 ve S73 bekliyor).
-> - EIA göstergeleri için olaya terfi kuralı (beklenti verisi gerekir); revizyon bildirimi.
+> - EIA göstergeleri için olaya terfi kuralı (beklenti verisi gerekir). ~~Revizyon bildirimi~~ (M10.25: haftalık raporda son 7 günün revizyon bandı).
 
 ## M0 — Depoyu inceleme ve mimari
 
@@ -87,7 +87,7 @@
 - [x] Mevcut 3 EIA kaydı ham kayıtlardan ağsız olarak geriye dönük dolduruldu (ilk alınma zamanı korundu).
 - [x] Arayüz: gösterge detayında "Veri revizyonu" bölümü, revizyon yoksa sade mesaj, birim değişiminde kalite uyarısı, listede "Revize edildi (N)" rozeti.
 - [ ] Açık: gerçek bir EIA revizyonu henüz gözlenmedi (canlı veri değişmedi); yolu mock testlerle ve veritabanı kopyası üzerinde yapay revizyonla doğrulandı.
-- [ ] Açık: EIA revizyonun yayın zamanını vermiyor; yalnızca tespit zamanı var. Revizyon bildirimi/uyarı mekanizması yok.
+- [~] EIA revizyonun yayın zamanını vermiyor; yalnızca tespit zamanı var. Revizyon bildirimi M10.25'te eklendi (haftalık raporda uyarı bandı).
 - [ ] Açık: aynı mantık SEC/haber kayıtlarına uygulanmadı (yalnızca EIA göstergeleri).
 
 ## M3.0 — Ücretsiz haber kaynağı araştırması ve canlı doğrulama (tamamlandı, 2026-10-13)

@@ -34,6 +34,25 @@ class RevisionOut(BaseModel):
     data_quality: str  # ok | unit_changed
 
 
+class RecentRevisionOut(BaseModel):
+    """M10.25: son günlerde TESPİT edilen gösterge revizyonu (bildirim bandı için)."""
+
+    event_id: int | None  # gösterge kaydı (varsa)
+    provider: str
+    series_id: str
+    series_title: str
+    period: datetime  # veri dönemi
+    detected_at: datetime  # TESPİT zamanı; kaynağın revizyon yayın tarihi DEĞİLDİR
+    previous_value: str | None
+    value: str
+    previous_units: str | None
+    units: str | None
+    change_kind: str  # value | unit | value_and_unit
+    difference: str | None  # TÜRETİLMİŞ (yeni − eski); yalnızca birim aynıysa
+    data_quality: str
+    is_demo: bool = False
+
+
 class DerivedChange(BaseModel):
     """Uygulamanın hesapladığı haftalık değişim (kaynak alanı DEĞİL); iki dönemin GÜNCEL değerleriyle."""
 
