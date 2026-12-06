@@ -383,3 +383,42 @@ export interface RecentRevision {
   data_quality: string
   is_demo: boolean
 }
+
+// M10.26: insan değerlendirmesi (altın küme)
+export interface HumanReviewSource {
+  ref: string
+  title: string | null
+  url: string | null
+  publisher: string | null
+  excerpt?: string | null
+}
+
+export type HumanLabelValue = 'supported' | 'unsupported' | 'bad_language' | 'undecided'
+
+export interface HumanReviewItem {
+  analysis_id: number
+  event_id: number
+  event_title: string
+  model: string
+  prompt_version: string
+  created_at: string
+  layer: 'interpretation' | 'watch_item' | 'prediction' | 'guard_removed' | string
+  index: number
+  text: string
+  evidence?: string | null
+  refs: string[]
+  guard_reason?: string | null
+  truncated?: boolean // guard_removed: kayıtta yalnız ilk 120 karakter var
+  sources: HumanReviewSource[]
+  label: HumanLabelValue | null
+  note: string | null
+}
+
+export interface HumanLabelOut {
+  analysis_id: number
+  layer: string
+  index: number
+  label: HumanLabelValue
+  note: string | null
+  labeled_at: string
+}

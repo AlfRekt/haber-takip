@@ -1,4 +1,4 @@
-import type { CongressReviewItem, CongressTradePage, EventCongressTradePage, EventAnalysis, EventDetail, MergeDecision, MergeReviewItem, ProviderInfo, RecentRevision, SourceStatus, WeeklyReport } from './types'
+import type { CongressReviewItem, CongressTradePage, EventCongressTradePage, EventAnalysis, EventDetail, MergeDecision, MergeReviewItem, HumanLabelOut, HumanLabelValue, HumanReviewItem, ProviderInfo, RecentRevision, SourceStatus, WeeklyReport } from './types'
 
 export interface Filters {
   dateFrom: string
@@ -169,3 +169,15 @@ export const fetchCongressTrades = (query: string) => get<CongressTradePage>(`/a
 export const fetchCongressReview = () => get<CongressReviewItem[]>('/api/congress/review')
 export const fetchEventCongressTrades = (eventId: number, offset: number, limit: number) =>
   get<EventCongressTradePage>(`/api/congress/events/${eventId}/trades?limit=${limit}&offset=${offset}`)
+
+// M10.26: insan değerlendirmesi. Listeleme hiçbir şey yazmaz; etiket yalnız kullanıcının tıklamasıyla yazılır.
+export const fetchHumanReviewItems = () => get<HumanReviewItem[]>('/api/review/items')
+
+export async function saveHumanLabel(item: HumanReviewItem, label: HumanLabelValue, note: string): Promise<HumanLabelOut> {
+  const res = await call('/api/review/labels', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ analysis_id: item.analysis_id, layer: item.layer, index: item.index, text: item.text, label, note }),
+  })
+  if (!res.ok) throw new Error(await errorDetail(res))
+  return res.json() as Promise<HumanLabelOut>
+}

@@ -7,7 +7,7 @@ from . import db as dbmod
 from .config import settings
 from .indicators import backfill_from_raw
 from .models import Base
-from .routers import analysis, congress, events, indicators, sources
+from .routers import analysis, congress, events, indicators, review, sources
 from .seed import seed_demo
 
 
@@ -36,6 +36,7 @@ def create_app() -> FastAPI:
     app.include_router(analysis.router)
     app.include_router(congress.router)
     app.include_router(indicators.router)
+    app.include_router(review.router)
     return app
 
 

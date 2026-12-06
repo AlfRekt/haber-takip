@@ -329,3 +329,55 @@ class CongressReviewItem(BaseModel):
     download_attempts: int
     parsed_at: datetime | None
     trade_rows: int  # rows stored from this document (partial parse keeps clean rows)
+
+
+# ---- M10.26: insan değerlendirmesi (altın küme) ----
+class ReviewSource(BaseModel):
+    ref: str
+    title: str | None
+    url: str | None
+    publisher: str | None
+    excerpt: str | None = None
+
+
+class ReviewItem(BaseModel):
+    analysis_id: int
+    event_id: int
+    event_title: str
+    model: str
+    prompt_version: str
+    created_at: datetime
+    layer: str  # interpretation | watch_item | prediction | guard_removed
+    index: int
+    text: str
+    evidence: str | None = None  # modelin kaynaktan alıntısı (yorumlarda)
+    refs: list[str] = []
+    guard_reason: str | None = None  # guard_removed: korumanın çıkarma gerekçesi
+    truncated: bool = False  # guard_removed: kayıtta yalnız ilk 120 karakter var
+    sources: list[ReviewSource]
+    label: str | None = None
+    note: str | None = None
+
+
+class LabelIn(BaseModel):
+    analysis_id: int
+    layer: str
+    index: int
+    text: str  # istemcinin gördüğü metin; sunucudaki öğeyle aynı olmalı
+    label: str
+    note: str | None = None
+
+
+class LabelOut(BaseModel):
+    analysis_id: int
+    layer: str
+    index: int
+    label: str
+    note: str | None
+    labeled_at: datetime
+
+
+class ReviewSummary(BaseModel):
+    total_items: int
+    labeled: int
+    by_layer: dict[str, dict[str, int]]  # katman -> etiket -> adet (etiketsiz: "unlabeled")

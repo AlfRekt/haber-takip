@@ -285,3 +285,22 @@ class CongressTrade(Base):
     location_raw: Mapped[str | None] = mapped_column(String(60))
     description_raw: Mapped[str | None] = mapped_column(String(500))
     extraction_confidence: Mapped[str] = mapped_column(String(10))
+
+
+class HumanLabel(Base):
+    """M10.26: kullanıcının (insan değerlendirici) bir AI analiz öğesine verdiği etiket — bağımsız altın küme.
+
+    Öğe kimliği (analysis_id, layer, item_index); `item_text` etiketlendiği andaki metnin kopyasıdır (analizler değişmez,
+    ama yanlış öğeye etiket yazılmasın diye POST'ta karşılaştırılır). Soru: "Kaynak bu ifadeyi destekliyor mu?"
+    """
+    __tablename__ = "human_labels"
+    __table_args__ = (UniqueConstraint("analysis_id", "layer", "item_index", name="uq_human_label_item"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    analysis_id: Mapped[int] = mapped_column(ForeignKey("event_analyses.id"), index=True)
+    layer: Mapped[str] = mapped_column(String(20))  # interpretation | watch_item | prediction | guard_removed
+    item_index: Mapped[int] = mapped_column()
+    item_text: Mapped[str] = mapped_column(String(1200))
+    label: Mapped[str] = mapped_column(String(20))  # supported | unsupported | bad_language | undecided
+    note: Mapped[str | None] = mapped_column(String(400), nullable=True)
+    labeled_at: Mapped[datetime] = mapped_column(DateTime)

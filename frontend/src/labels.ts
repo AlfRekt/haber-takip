@@ -1,4 +1,4 @@
-import type { PredictionDirection, UnitStatus, VerificationStatus } from './types'
+import type { HumanLabelValue, PredictionDirection, UnitStatus, VerificationStatus } from './types'
 
 export const VERIFICATION_LABELS: Record<VerificationStatus, string> = {
   confirmed_by_primary_source: 'Resmî belge/veri mevcut',
@@ -175,4 +175,19 @@ export function textCheckLabel(kind?: string): { text: string; warn: boolean } |
     case 'no_text': return { text: 'Metin: kontrol edilemedi', warn: false }
     default: return null
   }
+}
+
+// M10.26: insan değerlendirmesi etiketleri
+export const HUMAN_LABEL_TEXT: Record<HumanLabelValue, string> = {
+  supported: 'Destekleniyor',
+  unsupported: 'Desteklenmiyor',
+  bad_language: 'Bozuk Türkçe',
+  undecided: 'Karar veremedim',
+}
+
+export const REVIEW_LAYER_TEXT: Record<string, string> = {
+  interpretation: 'Yorum',
+  watch_item: 'İzleme maddesi',
+  prediction: 'Tahmin',
+  guard_removed: 'Korumanın çıkardığı yorum',
 }
