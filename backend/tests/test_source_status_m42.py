@@ -58,7 +58,7 @@ def test_every_registered_adapter_has_a_schedule_and_interval_comes_from_it():
     assert {k: (v.min_interval_min, v.stale_after_h) for k, v in SCHEDULE.items()} == {
         "sec_edgar": (60, 48), "eia": (360, 192), "official_rss": (60, 48), "finnhub": (60, 48),
         "gnews": (360, 36), "alpha_vantage": (240, None), "gdelt": (60, None),
-        "house_fd_index": (1440, 72), "house_fd_pdf": (360, 72), "alpaca": (60, 24),
+        "house_fd_index": (1440, 72), "house_fd_pdf": (360, 72), "alpaca": (60, 24), "npr": (60, 24),
     }
 
 

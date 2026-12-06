@@ -142,7 +142,8 @@ def parse_feed(xml_text: str) -> list[dict]:
         guid_el = _first(it, ("guid", "id"))
         out.append({"title": _text(_child(it, "title")), "link": (link or "").strip() or None,
                     "guid": _text(guid_el), "pub_date": _text(date_el) if date_el is not None else None,
-                    "date_kind": kind if (date_el is not None and _text(date_el)) else None})
+                    "date_kind": kind if (date_el is not None and _text(date_el)) else None,
+                    "creator": _text(_child(it, "creator"))})  # M10.29: dc:creator (yazar); metin/özet okunmaz
     return out
 
 

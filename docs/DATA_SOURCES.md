@@ -923,3 +923,24 @@ Ham kayıttaki ≤280 karakterlik `summary` alıntısı yalnız YEREL modele (Ol
 
 ### Not verified (M10.28)
 CNBC şartları ve akışları; NPR akış dizini, iş/teknoloji akış adresleri ve Çin kapsamı; BBC şartlarının yürürlük tarihi; NYT'nin kayıtları yeniden açıp açmayacağı.
+
+## M10.29 — NPR bölüm akışları adaptörü (2026-12-06)
+
+Kurul kararı: "kanka npr kullanalım devam et". M10.28'deki NPR maddesi kişisel kullanım için **uygun** sayıldı.
+
+| Akış | Adres | Varsayılan kategori |
+|---|---|---|
+| `npr_business` | https://feeds.npr.org/1006/rss.xml | macro |
+| `npr_technology` | https://feeds.npr.org/1019/rss.xml | us_tech |
+| `npr_economy` | https://feeds.npr.org/1017/rss.xml | macro |
+| `npr_energy` | https://feeds.npr.org/1131/rss.xml | us_energy |
+
+- **Doğrulama:** adresler npr.org bölüm sayfalarının `rel="alternate"` RSS etiketinden alındı (resmî dizin `/rss/` 404). Business akışına tek salt-okunur istek: HTTP 200, ~14.5 KB, 10 kayıt; alanlar `title`, `description`, `pubDate`, `link`, `guid`, `content:encoded`, `dc:creator`.
+- **Saklanan:** başlık (değiştirilmeden), bağlantı, yayın zamanı, guid, yazar. `description` ve `content:encoded` SAKLANMAZ.
+- **Kaynak türü:** `news`. NPR tek köken sayılır; yazarı Associated Press olan haberler `wire_origin="AP"` (aynı AP haberinin başka kopyalarıyla birlikte tek kaynak).
+- **İzin kaydı:** `npr` → `external_ai="prohibited"`, yerel kullanım serbest (kişisel, ticari olmayan). Kanıt: https://www.npr.org/about-npr/179876898/terms-of-use (2026-12-06).
+- **Hız:** istekler arası en az 2 sn, zamanlama 60 dk, akış başına en çok 10 kayıt (`NPR_MAX_ITEMS`, üst sınır 25).
+- **Durum:** varsayılan kapalı (`NPR_ENABLED=false`); canlı toplama yapılmadı.
+
+### Not verified (M10.29)
+Economy, Technology ve Energy akışlarının canlı yanıtı (yalnız Business denendi); NPR'nin akışlarda AP haberini `dc:creator` ile nasıl işaretlediği (örnekte AP haberi yoktu, kural "Associated Press"/"AP" yazar adına dayanıyor); gürültü süzgecinin gerçek akışlarda ne kadar haberi olaya çevireceği.

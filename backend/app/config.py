@@ -68,6 +68,10 @@ class Settings(BaseSettings):
     alpaca_api_secret_key: str | None = None
     alpaca_news_symbols: str = "NVDA,MSFT,AMD,GOOGL,AMZN,AAPL"  # watchlist tickers only
     alpaca_news_max_items: int = 50  # per run; capped in code at alpaca_news.MAX_ITEMS_CAP
+    # M10.29: NPR section RSS feeds (original reporting; personal, non-commercial use). Default OFF.
+    npr_enabled: bool = False
+    npr_feed_keys: str = ""  # empty = all verified feeds (npr_rss.FEEDS)
+    npr_max_items: int = 10  # per feed per run; capped in code at 25
 
 
 settings = Settings()

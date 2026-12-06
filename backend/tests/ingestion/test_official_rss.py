@@ -79,7 +79,7 @@ def test_parse_feed_rss_normalizes_whitespace_and_ignores_empty_creator():
     items = parse_feed(rss(SEC1))
     assert items == [{"title": "SEC Charges Example Corp", "link": "https://www.sec.gov/newsroom/press-releases/2026-1",
                       "guid": "https://www.sec.gov/newsroom/press-releases/2026-1", "pub_date": "Fri, 09 Oct 2026 10:59:00 -0400",
-                      "date_kind": "published"}]
+                      "date_kind": "published", "creator": None}]  # boş dc:creator → None
 
 
 def test_parse_feed_supports_atom_entries():

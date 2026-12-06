@@ -61,6 +61,14 @@ PERMISSIONS: dict[str, SourcePermission] = {p.provider: p for p in [
         verified_on="2026-12-01",
         scope="başlık+URL+yayıncı+tür+tarih; YEREL modele ayrıca ≤280 karakterlik yayıncı özeti (tam metin yok)",
         local_excerpt_key="summary_excerpt"),
+    # M10.29: NPR Content Feeds — kişisel, ticari olmayan kullanım; içerikle LLM/ML/YZ sistemi kurmak/eğitmek yasak.
+    # Harici YZ sağlayıcısı veriyi saklayabilir/eğitimde kullanabilir → gönderim YASAK. Yerel model: kurul kararı (2026-12-06).
+    SourcePermission(
+        "npr", "prohibited",
+        "NPR Terms of Use: Content Feeds yalnız kişisel site/uygulamada gösterilebilir ve alıntılanabilir; içerikle LLM/ML/YZ "
+        "sistemi kurmak veya eğitmek yazılı izinsiz yasak → harici AI'ya gönderim YASAK. Yerel model (veri makineden çıkmaz) "
+        "kurul kararıyla kişisel kullanımda serbest.",
+        evidence_url="https://www.npr.org/about-npr/179876898/terms-of-use", verified_on="2026-12-06"),
 ]}
 
 
