@@ -874,3 +874,52 @@ Alpaca şart PDF'lerinin içeriği, haber akışlarının listesi ve ABD dışı
 ### M10.3 ek (2026-12-02): Alpaca özeti yerel modelde
 
 Ham kayıttaki ≤280 karakterlik `summary` alıntısı yalnız YEREL modele (Ollama, veri makineden çıkmaz) analiz girdisi olarak verilir; harici AI'ya gönderilmez (MSA §9(i)). Kişisel, ticari olmayan kullanım (§6(b)). Alpaca verisi içeren ölçüm çıktıları git deposuna konmaz (§20(d) silme yükümlülüğü).
+
+
+## M10.28 — Özgün muhabirlik yapan yayıncılar: NYT API ve yayıncı RSS akışları (2026-12-06)
+
+**Kurulun talimatı:** "devam" (editoryal kaynak araştırması); okunacak siteleri kurul seçti: NYT, BBC, CNBC ve NPR, SCMP.
+**Yöntem:** yalnız resmî şart, SSS ve RSS dizin sayfaları uygulama içi tarayıcıda okundu (okuma tarihi hepsi **2026-12-06**). Hesap açılmadı, anahtar alınmadı, şart/çerez kabul edilmedi, **hiçbir haber akışı veya API çağrılmadı**. 403/404 aşılmadı, adres tahmin edilmedi. Alıntılar ≤ 15 kelime; hukuki görüş değildir. Önceki turlarda (M3.2, M4-1c, M9.0) NYT şartları JavaScript nedeniyle okunamamıştı; yayıncı RSS akışları hiç değerlendirilmemişti.
+
+### Özet tablo
+
+| Aday | Köken | Otomatik erişim / RSS | YZ ile işleme | Ticari / ürünleştirme | Karar |
+|---|---|---|---|---|---|
+| **NYT Developer API** | Tek yayıncı, özgün muhabirlik | API (anahtar **URL'de**); 500 istek/gün, 5/dk | İçerikle "yazılım ürünü geliştirme" ve YZ eğitimi **yasak** | Yasak; "ileride ücretli katmanı olacak uygulama" da ticari sayılıyor | ❌ **not approved** — **yeni hesap kaydı kapalı** |
+| **BBC News RSS** | Özgün muhabirlik | Akış yalnız **değiştirmeden gösterilebilir**; bireyin akıştan **meta veri çıkarması yasak** | "Bilgisayarla analiz" ve YZ için içerik kullanımı **izne bağlı** | İş kullanımı izin + ücret; meta veri lisansı | ❌ **not approved** |
+| **CNBC RSS** | Özgün muhabirlik (NBCU) | RSS dizini **HTTP 403** (okunamadı) | okunamadı | okunamadı | ❌ **not approved (şimdilik)** — şartlar okunamadı |
+| **NPR Content Feeds** | Özgün muhabirlik (kamu yayıncısı) | Başlık/özet/bağlantı akışı **kişisel site veya uygulamada** gösterilebilir, alıntılanabilir | YZ **eğitmek/geliştirmek** yasak; çıkarım (yerel modelle yorum) için açık madde **yok** | Kişisel, ticari olmayan; ürünleştirmede izin gerekir | 🟡 **needs board decision** — tek olası aday |
+| **SCMP RSS** | Özgün muhabirlik; **China Tech** akışı var | **Her türlü otomatik sistemle** erişim/çıkarma/dizinleme yasak | TDM, veri analitiği ve meta verinin ML ile işlenmesi **yasak** | Kişisel, ticari olmayan | ❌ **not approved** |
+
+**Genel sonuç:** Beş adaydan dördü bu uygulamanın kullanımını (başlık/tarih/bağlantı çıkarıp sınıflandırma, puanlama, yerel modelle yorum) açıkça yasaklıyor ya da okunamadı. **Tek olası aday NPR**'dir, o da kişisel ve ticari olmayan kullanımla sınırlı. Çin teknoloji kapsamı (SCMP) şartlar nedeniyle **kapanmadı**. M9.0 sonucu geçerliliğini koruyor: ürünleştirilebilir özgün muhabirlik ancak lisansla (AP, Reuters, Dow Jones, MT Newswires).
+
+### Ayrıntılar ve kanıtlar (okuma tarihi: 2026-12-06)
+
+**NYT Developer API**
+- <https://developer.nytimes.com/terms>: §1(e)(i) ticari amaç yasak (yazılım ürünü geliştirme ve YZ eğitimi örnek olarak sayılıyor); §1(e)(ii) API'yi ya da içeriği "to develop a software product or train" YZ için kullanmak yasak; §1(e)(iii) önbellekli veri setini başkasına vermek yasak; §1(c) uygulama başına tek anahtar.
+- <https://developer.nytimes.com/faq>: SSS 1 — "we are no longer accepting new account registrations"; SSS 6 — anahtar sorgu dizesinde (projenin "anahtar URL'ye girmez" ilkesiyle çelişir); SSS 11 — ücretli katmanı olan ya da **gelecekte olacak** uygulamada kullanım ticari sayılır; SSS 12 — 500 istek/gün ve 5 istek/dk. Ticari kullanım ve metin-veri madenciliği için `nytlicensing.com` yönlendirmesi.
+- **Sonuç:** kayıt kapalı olduğu için kullanılamıyor; açık olsaydı bile "yazılım ürünü geliştirme" maddesi ve gelecekteki ürünleştirme planı çelişirdi.
+
+**BBC News**
+- <https://www.bbc.co.uk/news/10628494> (RSS dizini): sayfa **2011 tarihli**; akış adresleri `feeds.bbci.co.uk/news/…/rss.xml`. Sitede gösterime atıfla izin verdiğini söylüyor, ama güncel şartlara yönlendiriyor.
+- <https://www.bbc.co.uk/usingthebbc/terms-of-use> (güncel şartlar): §3 RSS akışları "hizmet" kapsamında; §8(a) meta veri ve "computer analysis" ya da YZ için alınan içerik **izin ister**; §15(a) bireysel kullanıcı "not allowed to pluck metadata" — yalnız akışı değiştirmeden ve atıfla kendi sitesinde gösterebilir; §15(b) iş kullanımı izin ister ve ücretli olabilir; meta veri lisansı `carriage.enquiries@bbc.co.uk`. Şartlarda tarih satırı bulunamadı.
+
+**CNBC** — <https://www.cnbc.com/rss-feeds/>: **HTTP 403 "Access Denied"**. Şartlar sayfası bu nedenle istenmedi; engel aşılmadı. Okunamadı.
+
+**NPR**
+- <https://www.npr.org/about-npr/179876898/terms-of-use> (*Updated: September 10, 2025*):
+  - "Content Feeds": başlık, özet/kısa metin ve tam habere bağlantıdan oluşur; **kişisel site veya uygulamada** "display, excerpt from, and link to" izinli. Akışın tamamı gösterilirse yeniden dağıtım yasak, yanında "NPR" atfı zorunlu.
+  - "Use of Content": kişisel, ticari olmayan kullanım; içeriği değiştirmemek; NPR'nin bir ürünü desteklediği izlenimi vermemek; çoğaltma/yeniden yayın için kazıma yasak; "to build or train" LLM/ML/YZ sistemleri yazılı izinsiz yasak.
+  - API: kayıt "certain types of users" ile sınırlı; NPR yeni kaydı durdurabilir. API değerlendirilmedi.
+- <https://www.npr.org/rss/>: **HTTP 404** → akış dizini ve iş/teknoloji akış adresleri **doğrulanmadı** (adres tahmin edilmedi).
+- **Açık sorular (kurul kararı):** (1) Başlık ve özetin kendi veritabanımızda saklanıp sınıflandırılması, puanlanması ve yerel modelle Türkçe yorumlanması "display, excerpt, link" iznine ve "değiştirmeme" koşuluna uyar mı? Yerel modelle yorum, "YZ sistemi geliştirme" sayılır mı? (2) Uygulama ileride başka kullanıcılara açılırsa NPR'den yazılı izin gerekir. (3) Kapsam: NPR genel kamu yayıncısıdır; ABD iş/teknoloji/enerji haberleri var, Çin teknoloji kapsamı sınırlı (doğrulanmadı).
+
+**SCMP (South China Morning Post)**
+- <https://www.scmp.com/rss>: bölüm akışları var; aralarında "China Tech" (`/rss/320663/feed`), "Tech" (`/rss/36/feed`), "Companies" (`/rss/10/feed`) ve "China Economy" (`/rss/318421/feed`). Çerez bandı kabul edilmedi.
+- <https://www.scmp.com/terms-conditions> (*Last updated on: Tuesday, 15 September 2026*): §3.2.1 tüm haklar SCMP'de (meta veri ve alıntılar dahil); "any automated system (including web crawlers, spiders, or scrapers)" ile erişim, çıkarma veya dizinleme "for any purpose" yasak; metin-veri madenciliği, veri analitiği, örüntü tanıma ve meta veri dahil ML/YZ işleme ve RAG yasak. Ayrı bir maddede kullanım "personal and non-commercial use only" (madde numarası doğrulanmadı). RSS için istisna bulunamadı. Lisans: `enterprise.scmp.com/licensing`.
+
+### Kurul kararı gereken madde
+- **NPR Content Feeds** (🟡): yukarıdaki iki soruyu kurul NPR şartlarını okuyarak yanıtlamalı. "Uygun" denirse adaptör yalnız resmî akış adresleriyle (önce dizin doğrulanmalı), `source_type="news"` (tek yayıncı, özgün muhabirlik), başlık + kısa özet + bağlantı, atıf "NPR" ile yazılır; harici YZ'ye gönderim varsayılan kapalı. Bağımsız teyit kuralı: NPR tek köken sayılır; AP kaynaklı NPR haberleri (varsa) ajans kopyası kuralına tabidir.
+
+### Not verified (M10.28)
+CNBC şartları ve akışları; NPR akış dizini, iş/teknoloji akış adresleri ve Çin kapsamı; BBC şartlarının yürürlük tarihi; NYT'nin kayıtları yeniden açıp açmayacağı.
