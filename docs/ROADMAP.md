@@ -15,7 +15,7 @@
 > - ~~`official_rss` alt akış uyarıları~~ (M10.13) ve eşzamanlı çalıştırma kilidi (M10.12) yapıldı.
 >
 > **Analiz / AI**
-> - Bağımsız insan incelemesi ve altın küme ölçümü: M10.26'da `#/review` ekranı ve `human_labels` tablosu hazır; **etiketleme kullanıcıda** (64 öğe). Korumanın çıkardığı metin kayıtta 120 karaktere kesiliyor (9/24 kesik).
+> - Bağımsız insan incelemesi ve altın küme ölçümü: M10.26'da `#/review` ekranı ve `human_labels` tablosu hazır; **etiketleme kullanıcıda** (64 öğe). ~~Korumanın çıkardığı metin kayıtta 120 karaktere kesiliyor~~ (M10.27: yeni analizlerde tam metin; eski 9 ifade kesik kalır).
 > - Tahmin kalitesi 8B model + başlık/kısa özetle sınırlı; Alpaca dışı kaynaklarda özet yok.
 > - ~~Dil koruması iki kalıbı kaçırıyor~~ (M10.23'te eklendi). Kalan: 10 olayın 3'ü yorumsuz; 8B modelin Türkçe yazımı darboğaz.
 > - ~~M10.20: #130/#151'de tüm yorumların çıkarılması~~ (M10.21: model uzun alıntı yazıyor; korumalar doğru, darboğaz 8B model kalitesi).

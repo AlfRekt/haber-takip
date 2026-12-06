@@ -175,7 +175,8 @@ def ground_detailed(content: AnalysisContent, valid_refs: set[str], level: Suppo
 
     def drop(layer: str, text: str, code: str, reason: str, label: str | None = None):
         removed.append({"layer": layer, "text": text, "code": code, "reason": reason})
-        unknowns.append(Unknown(question=f"{label or LABELS.get(code, LABELS['other'])}: «{text[:120]}»", reason=reason, origin="guard"))
+        unknowns.append(Unknown(question=f"{label or LABELS.get(code, LABELS['other'])}: «{text[:120]}»", reason=reason, origin="guard",
+                                removed_text=text[:2000] or None))
 
     NOREF = "Geçerli bir kaynağa dayandırılamadığı için çıkarıldı; tahmin olarak sunulmadı."
 

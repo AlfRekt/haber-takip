@@ -48,8 +48,10 @@ def _items_of(row: EventAnalysisRow) -> list[dict]:
         if not m:  # korumanın özet soruları ("Yapay zekâ yorumu var mı?") çıkarılmış bir ifade değildir
             continue
         # koruma çıkardığı ifadenin yalnız ilk GUARD_TEXT_LIMIT karakterini saklar (service.py)
-        out.append(dict(layer="guard_removed", index=g, text=m.group(1), guard_reason=u.get("reason"),
-                        truncated=len(m.group(1)) >= GUARD_TEXT_LIMIT))
+        full = u.get("removed_text")  # M10.27: yeni analizlerde tam metin saklanır
+        text = full or m.group(1)
+        out.append(dict(layer="guard_removed", index=g, text=text, guard_reason=u.get("reason"),
+                        truncated=not full and len(text) >= GUARD_TEXT_LIMIT))
         g += 1
     return [o for o in out if o["text"]]
 

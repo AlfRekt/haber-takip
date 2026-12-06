@@ -110,6 +110,8 @@ class Unknown(BaseModel):
     question: str = Field(min_length=1, max_length=400)
     reason: str = Field(min_length=1, max_length=400)
     origin: str = ""  # code (kodla üretilen eksik bilgi) | guard (koruma çıkardı) | '' (eski)
+    # M10.27: korumanın çıkardığı ifadenin TAMAMI (soru metninde yalnız ilk 120 karakter var). Eski analizlerde yok.
+    removed_text: str | None = Field(default=None, max_length=2000)
 
 
 Horizon = Literal["1 hafta", "1 ay", "3 ay"]
