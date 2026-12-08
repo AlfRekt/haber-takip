@@ -10,7 +10,7 @@
 > - Alpaca zamanlanmış toplama (`ALPACA_NEWS_ENABLED=false`, kurul kararıyla kapalı); Finnhub/GNews düzenli çalıştırma; composer bayrağı (`ANALYSIS_COMPOSE_ENABLED`, kapalı).
 >
 > **Veri kaynakları**
-> - Bağımsız editoryal (özgün muhabirlik) haber kaynağı hâlâ yok; GNews, Finnhub ve Alpaca toplayıcıdır (`news_aggregated`). M10.28: NYT API, BBC, CNBC, SCMP elendi. M10.29: NPR adaptörü (`npr`) yazıldı, **varsayılan kapalı; canlı çalıştırma kurul onayı bekliyor**. Sınırlama: şirket anmayan makro/enerji başlıkları sınıflandırılmadığı için atlanıyor.
+> - Bağımsız editoryal (özgün muhabirlik) haber kaynağı hâlâ yok; GNews, Finnhub ve Alpaca toplayıcıdır (`news_aggregated`). M10.28: NYT API, BBC, CNBC, SCMP elendi. M10.29: NPR adaptörü (`npr`) yazıldı, kurul kararıyla zamanlanmış toplamaya açık (M10.36). Sınırlama: şirket anmayan makro/enerji başlıkları sınıflandırılmadığı için atlanıyor.
 > - ~~EIA kalan seriler~~ (M10.14); ~~AMD/Google şartları~~ (M10.15); ~~GDELT~~ (M10.17: 4. deneme de 429, kapalı kalır). Alphabet: resmî akış yok; Amazon: kurul kararıyla eklenmedi (Conditions of Use robotları lisans dışında bırakıyor) (M10.16).
 > - ~~`official_rss` alt akış uyarıları~~ (M10.13) ve eşzamanlı çalıştırma kilidi (M10.12) yapıldı.
 >

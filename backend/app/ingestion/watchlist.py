@@ -34,6 +34,9 @@ WATCHLIST: dict[str, Company] = {
         Company("GOOGL", "Alphabet Inc.", "us_tech", "İnternet ve bulut", "ABD", ("alphabet inc",)),
         Company("AMZN", "Amazon.com, Inc.", "us_tech", "E-ticaret ve bulut", "ABD", ("amazon.com",)),
         Company("AAPL", "Apple Inc.", "us_tech", "Tüketici elektroniği", "ABD", ("apple inc",)),
+        # M10.37 (kurul: "Yes, add Tesla"): "tesla" ayırt edici bir marka adı; "Nikola Tesla"/"Tesla coil" gibi şirket
+        # dışı anımlar dışlanır. Sağlayıcı sorgu listeleri (SEC, Finnhub, Alpaca, GNews) DEĞİŞMEDİ: yalnız başlık eşleşmesi.
+        Company("TSLA", "Tesla, Inc.", "us_tech", "Elektrikli araç ve enerji depolama", "ABD", ("tesla",)),
     ]
 }
 
@@ -42,10 +45,14 @@ def parse_tickers(csv: str) -> list[str]:
     return [t.strip().upper() for t in csv.split(",") if t.strip()]
 
 
+# M10.37: takma adı içeren ama şirketi kastetmeyen sabit ifadeler eşleşmeden önce silinir.
+_NON_COMPANY = re.compile(r"(?<!\w)nikola tesla(?!\w)|(?<!\w)tesla coils?(?!\w)")
+
+
 def match_companies(text: str) -> list[Company]:
     """Takma adı metinde TAM KELİME olarak geçen şirketler ("exxon" evet, "exxonesque" hayır, "Nvidia's" evet).
     Yalnızca aday üretir; tek başına yeterli kanıt sayılmamalıdır (bkz. gdelt.py)."""
-    low = text.casefold()
+    low = _NON_COMPANY.sub(" ", text.casefold())
     return [c for c in WATCHLIST.values()
             if any(re.search(r"(?<!\w)" + re.escape(a) + r"(?!\w)", low) for a in c.aliases)]
 

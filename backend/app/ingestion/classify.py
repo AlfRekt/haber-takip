@@ -133,6 +133,33 @@ _RESULT_VERB = _p(r"\b(announces?|reports?|releases?|delivers?|posts?|reported)\
 _RESULT_PERIOD = _p(r"\b(financial|quarter(ly)?|fiscal|full[- ]year|annual|first[- ]quarter|second[- ]quarter|third[- ]quarter|fourth[- ]quarter|q[1-4])\b")
 _RESULT_NOUN = _p(r"\b(results|earnings|revenue|profit)\b")
 _COMPLIANCE_PROGRAM = _p(r"\bcompliance (programs?|programmes?)\b")
+# M10.37: makro/enerji başlıkları
+_MACRO_CENTRAL_BANK = _p(r"\b(fed|federal reserve|central banks?|ecb|european central bank|bank of (japan|england|canada)|boj|boe"
+                         r"|pboc|people'?s bank of china|powell|rate[- ]setters|policymakers)\b")
+_MACRO_RATE_MOVE = _p(r"\b(raises?|raised|hikes?|hiked|cuts?|lowers?|lowered|holds?|held|keeps?|kept|leaves?|left|pauses?|paused"
+                      r"|trims?|trimmed)\b[^.]{0,30}\b(interest )?rates?\b|\brate (hikes?|cuts?|increases?|decisions?)\b"
+                      r"|\binterest rates? (steady|unchanged|on hold)\b")
+_MACRO_INDICATOR = _p(r"\b(inflation|consumer prices?|cpi|pce|producer prices?|ppi|jobs report|payrolls?|unemployment( rate)?"
+                      r"|jobless (claims|rate)|gdp|gross domestic product|retail sales|consumer spending|consumer confidence"
+                      r"|consumer sentiment|housing starts|home sales|factory orders|industrial production|manufacturing activity"
+                      r"|trade deficit|economy|economic growth)\b")
+_MACRO_DATA_MOVE = _p(r"\b(rises?|rose|rising|falls?|fell|falling|jumps?|jumped|surges?|surged|slows?|slowed|slowing|cools?|cooled"
+                      r"|accelerates?|accelerated|eases?|eased|climbs?|climbed|drops?|dropped|declines?|declined|shrinks?|shrank"
+                      r"|grows?|grew|contracts?|contracted|expands?|expanded|stalls?|stalled|hits?|unexpectedly|beats? expectations"
+                      r"|misses? expectations|highest|lowest|added \d+|adds? \d+|lost \d+|loses \d+|percent)\b|\d+(\.\d+)? ?%")
+_ENERGY_COMMODITY = _p(r"\b(oil|crude|brent|wti|natural gas|gasoline|gas prices|diesel|lng|opec\+?)\b")
+_ENERGY_MOVE = _p(r"\b(prices? (jump|jumps|jumped|surge|surges|surged|soar|soars|soared|fall|falls|fell|drop|drops|dropped|slump|slumps"
+                  r"|slumped|plunge|plunges|plunged|rise|rises|rose|climb|climbs|climbed|spike|spikes|spiked|tumble|tumbles|tumbled))\b"
+                  r"|\b(cuts?|cut|boosts?|raises?|increases?|lowers?|curbs?|halts?) (its |their )?(output|production|supply|exports)\b"
+                  r"|\b(output|production|supply) (cuts?|increases?|hikes?)\b|\b(shortages?|supply disruptions?|embargo)\b")
+# soru/açıklayıcı ve kişisel finans başlıkları: olay değil
+_MACRO_EXPLAINER = _p(r"^\s*(how|why|what|when|where|should|can|could|will|is|are|do|does)\b|\?\s*$"
+                      r"|\b(your (money|wallet|budget|savings|mortgage)|explained|explainer|what it means)\b"
+                      # önizleme/beklenti, piyasa özeti ve yorum: henüz olmamış ya da olayın kendisi olmayan yazılar
+                      r"|\b(in focus|due|ahead of|forecast to|expected to|set to|poised to|likely to|could|would|might"
+                      r"|bets?|odds|concerns?|fears?|jitters|worries|agenda|futures|stock market today|live( coverage| updates)?"
+                      r"|opinion|here'?s|buckle up|rundown|recap|week ahead|guaranteed|forecast for|predicts?)\b",
+                      )
 
 CONTENT: list[Rule] = [
     Rule("content.financial_results", "earnings", "event", (_RESULT_VERB, _RESULT_PERIOD, _RESULT_NOUN),
@@ -142,6 +169,12 @@ CONTENT: list[Rule] = [
     Rule("content.m_and_a", "m_and_a", "event",
          (_p(r"\bto acquire\b|\bacquires\b|\bacquired by\b|\bcompletes (its |the )?acquisition\b|\bagreement to (acquire|be acquired)\b|\bto (merge|combine) with\b|\bmerger agreement\b"),),
          description="özgül satın alma/birleşme ifadesi"),
+    Rule("content.m_and_a_terminated", "m_and_a", "event",  # M10.37
+         (_p(r"\b(calls? off|called off|scraps?|scrapped|abandons?|abandoned|terminates?|terminated|walks? away from)\b"
+             r"|\b(end|ends|ended) (the |their |its )?(merger|acquisition|takeover|buyout|deal) talks\b"
+             r"|\b(merger|acquisition|takeover|buyout|deal) talks (end|ends|ended|collapse|collapsed)\b"),
+          _p(r"\b(merger|acquisition|takeover|buyout)\b")),
+         description="birleşme/satın alma iptali (iptal fiili + birleşme/satın alma)"),
     Rule("content.investment", "investment", "event", (_INVEST_VERB, _AMOUNT), description="yatırım fiili + tutar"),
     Rule("content.partnership", "partnership_deal", "event", (_PARTNER_VERB, _PARTNER_NOUN), description="eylem + ortaklık/anlaşma adı"),
     Rule("content.legal_phrase", "legal_regulatory", "event",
@@ -155,6 +188,18 @@ CONTENT: list[Rule] = [
     Rule("content.macro_policy", "macro_policy", "event",
          (_p(r"\bFOMC\b|\bfederal open market committee\b|\bmonetary policy\b|\bfederal funds rate\b|\bdiscount rate\b|\binterest rate decision\b"),),
          description="özgül para politikası ifadesi"),
+    # ---- M10.37 (kurul: "evet makro başlıklar için de kural yazalım"): şirket anmayan makro/enerji başlıkları ----
+    # Hepsi İKİ bağımsız sinyal ister (özne + hareket/karar). Soru/açıklayıcı başlıklar ("How…", "Why…", "…?") ve kişisel
+    # finans yazıları olay sayılmaz. Tür `macro_policy` (konu: Makroekonomi ve para politikası); kural kimliği alt türü söyler.
+    Rule("content.macro_rates", "macro_policy", "event",
+         (_MACRO_CENTRAL_BANK, _MACRO_RATE_MOVE), none_of=(_MACRO_EXPLAINER,),
+         description="merkez bankası + faiz kararı/hareketi"),
+    Rule("content.macro_data", "macro_policy", "event",
+         (_MACRO_INDICATOR, _MACRO_DATA_MOVE), none_of=(_MACRO_EXPLAINER,),
+         description="ekonomik gösterge + veri hareketi/açıklaması"),
+    Rule("content.energy_market", "macro_policy", "event",
+         (_ENERGY_COMMODITY, _ENERGY_MOVE), none_of=(_MACRO_EXPLAINER,),
+         description="enerji emtiası + fiyat/arz hareketi"),
     Rule("content.management_change", "management_change", "event", (_APPOINT_VERB, _APPOINT_ROLE), description="atama fiili + görev"),
     Rule("content.dividend", "dividend", "event",
          (_p(r"\b(declares?|raises?|increases?)\b.*\bdividend\b|\bshare (repurchase|buyback)\b|\bstock split\b"),), description="temettü/geri alım ifadesi"),

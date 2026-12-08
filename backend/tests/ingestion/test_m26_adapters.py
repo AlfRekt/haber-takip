@@ -117,7 +117,7 @@ def test_av_relevance_threshold_boundary_and_ordering():
 
 def test_av_unwatched_ticker_and_garbage_relevance_are_ignored():
     a = av()
-    assert a.normalize(av_raw(ticker_sentiment=[{"ticker": "TSLA", "relevance_score": "0.99"},
+    assert a.normalize(av_raw(ticker_sentiment=[{"ticker": "F", "relevance_score": "0.99"},
                                                 {"ticker": "NVDA", "relevance_score": "yüksek"}])) is None
 
 

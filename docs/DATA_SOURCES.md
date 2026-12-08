@@ -943,6 +943,7 @@ Kurul kararı: "kanka npr kullanalım devam et". M10.28'deki NPR maddesi kişise
 - **İzin kaydı:** `npr` → `external_ai="prohibited"`, yerel kullanım serbest (kişisel, ticari olmayan). Kanıt: https://www.npr.org/about-npr/179876898/terms-of-use (2026-12-06).
 - **Hız:** istekler arası en az 2 sn, zamanlama 60 dk, akış başına en çok 10 kayıt (`NPR_MAX_ITEMS`, üst sınır 25).
 - **Durum:** varsayılan kapalı (`NPR_ENABLED=false`); canlı toplama yapılmadı.
+- **Güncelleme (M10.36, 2026-12-08):** kurul kararı "npr açılsın" ile `backend/.env`'de `NPR_ENABLED=true`; zamanlanmış toplamaya dahil. Kod varsayılanı ve `.env.example` kapalı kalır.
 
 ### Not verified (M10.29)
 Economy, Technology ve Energy akışlarının canlı yanıtı (yalnız Business denendi); NPR'nin akışlarda AP haberini `dc:creator` ile nasıl işaretlediği (örnekte AP haberi yoktu, kural "Associated Press"/"AP" yazar adına dayanıyor); gürültü süzgecinin gerçek akışlarda ne kadar haberi olaya çevireceği.
