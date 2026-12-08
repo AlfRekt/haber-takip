@@ -33,6 +33,7 @@ function mock(body: CongressTopMembers) {
   const fn = vi.fn().mockImplementation(async (url: string) => {
     if (url.startsWith('/api/congress/top-members')) return { ok: true, json: async () => body }
     if (url.startsWith('/api/congress/trades')) return { ok: true, json: async () => ({ total: 0, limit: 50, offset: 0, items: [], notice: 'x' }) }
+    if (url.startsWith('/api/congress/review')) return { ok: true, json: async () => ({ total: 0, limit: 50, offset: 0, items: [] }) }
     return { ok: true, json: async () => [] }
   })
   vi.stubGlobal('fetch', fn)

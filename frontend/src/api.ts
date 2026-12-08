@@ -1,4 +1,4 @@
-import type { CongressReviewItem, CongressTopMembers, CongressTradePage, EventCongressTradePage, EventAnalysis, EventDetail, MergeDecision, MergeReviewItem, HumanLabelOut, HumanLabelValue, HumanReviewItem, PredictionTracking, ProviderInfo, RecentRevision, SourceStatus, WeeklyReport } from './types'
+import type { CongressReviewPage, CongressTopMembers, CongressTradePage, EventCongressTradePage, EventAnalysis, EventDetail, MergeDecision, MergeReviewItem, HumanLabelOut, HumanLabelValue, HumanReviewItem, PredictionTracking, ProviderInfo, RecentRevision, SourceStatus, WeeklyReport } from './types'
 
 export interface Filters {
   dateFrom: string
@@ -168,7 +168,8 @@ export function validateCongressFilters(f: CongressFilters): string | null {
 }
 
 export const fetchCongressTrades = (query: string) => get<CongressTradePage>(`/api/congress/trades?${query}`)
-export const fetchCongressReview = () => get<CongressReviewItem[]>('/api/congress/review')
+export const fetchCongressReview = (offset = 0, limit = 50) =>
+  get<CongressReviewPage>(`/api/congress/review?limit=${limit}&offset=${offset}`)
 // M10.31: işlem sonrası fiyat hareketine göre ilk üyeler (salt okunur; fiyatları komut satırı aracı yazar)
 export const fetchCongressTopMembers = () => get<CongressTopMembers>('/api/congress/top-members')
 export const fetchEventCongressTrades = (eventId: number, offset: number, limit: number) =>

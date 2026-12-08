@@ -64,7 +64,8 @@ OWNERS = {"SP": "spouse", "JT": "joint", "DC": "dependent_child"}
 _DATE = r"\d{2}/\d{2}/\d{4}"
 # A one-line asset name shares the anchor line: "Duke Energy Corporation (DUK) [ST] S 10/29/2026 10/29/2026 $15,001 -"
 _ROW = re.compile(rf"^(?:(?P<pre>.+?) )?(?P<type>[A-Z](?: \(partial\))?) (?P<tdate>{_DATE}) (?P<ndate>{_DATE}) (?P<rest>.+)$")
-_AMOUNT = re.compile(r"^(?P<label>\$[\d,]+ -(?: \$[\d,]+)?|(?:Spouse/DC )?Over \$[\d,]+) ?(?P<tail>.*)$")
+# M10.35: "Spouse/DC Over" / "Over" may be cut at the line end; its "$..." then comes on the next line (like "$x -").
+_AMOUNT = re.compile(r"^(?P<label>\$[\d,]+ -(?: \$[\d,]+)?|(?:Spouse/DC )?Over(?: \$[\d,]+)?(?=\s|$)) ?(?P<tail>.*)$")
 _AMOUNT_END = re.compile(r"^\$[\d,]+$")
 _OWNER = re.compile(r"^(?P<code>SP|JT|DC) (?P<asset>\S.*)$")
 _TICKER = re.compile(r"\((?P<ticker>[A-Z][A-Z0-9.$\-]{0,9})\) ?\[(?P<code>[A-Z0-9]{2,3})\]$")
@@ -112,7 +113,7 @@ def parse_ptr_text(text: str) -> ParseResult:
     idx = desc_len = 0
 
     def finish():
-        if current is not None and current["amount_range_label"].endswith("-"):
+        if current is not None and _incomplete(current["amount_range_label"]):
             res.issues.append(f"satır {current['row_index']}: tutar aralığı eksik ({current['amount_range_label']!r})")
         elif current is not None:
             res.rows.append(current)
@@ -129,7 +130,7 @@ def parse_ptr_text(text: str) -> ParseResult:
             buf, desc_len = [], 0
             continue
         if idx and not buf:  # lines right after a row belong to it (also to a rejected row: never to the next asset)
-            if _AMOUNT_END.match(line) and (current is None or current["amount_range_label"].endswith("-")):
+            if _AMOUNT_END.match(line) and (current is None or _incomplete(current["amount_range_label"])):
                 if current is not None:
                     current["amount_range_label"] += " " + line
                 continue
@@ -145,6 +146,11 @@ def parse_ptr_text(text: str) -> ParseResult:
     if buf:
         res.issues.append(f"tablo sonunda satıra bağlanamayan metin ({len(buf)} satır)")
     return res
+
+
+def _incomplete(label: str) -> bool:
+    """Amount label still waiting for its "$..." part on the next line ("$15,001 -", "Spouse/DC Over")."""
+    return label.endswith("-") or label.endswith("Over")
 
 
 def _row(idx: int, row: re.Match, buf: list[str], issues: list[str], wrap_risk: bool) -> dict | None:

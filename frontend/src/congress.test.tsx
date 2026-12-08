@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { CONGRESS_NOTICE } from './labels'
 import { parseRoute } from './route'
-import type { CongressReviewItem, CongressTrade, CongressTradePage } from './types'
+import type { CongressReviewItem, CongressReviewPage, CongressTrade, CongressTradePage } from './types'
 
 // M5.4 — DEMO: üye, varlık ve belge numaraları kurgusaldır.
 const trade = (over: Partial<CongressTrade> = {}): CongressTrade => ({
@@ -30,7 +30,11 @@ function mockFetch(trades: CongressTradePage | 'error', review: CongressReviewIt
         ? { ok: false, status: 500, json: async () => ({ detail: 'sunucu hatası' }) }
         : { ok: true, json: async () => trades }
     }
-    if (url.startsWith('/api/congress/review')) return { ok: true, json: async () => review }
+    if (url.startsWith('/api/congress/review')) {
+      const offset = Number(new URL(url, 'http://x').searchParams.get('offset') ?? 0)
+      const page: CongressReviewPage = { total: review.length, limit: 50, offset, items: review.slice(offset, offset + 50) }
+      return { ok: true, json: async () => page }
+    }
     return { ok: true, json: async () => [] }
   })
   vi.stubGlobal('fetch', fn)
@@ -136,5 +140,21 @@ describe('Kongre İşlemleri ekranı', () => {
     fireEvent.change(screen.getByLabelText('İşlem tarihi (bitiş)'), { target: { value: '2026-04-01' } })
     expect(await screen.findByRole('alert')).toHaveTextContent('İşlem tarihi')
     expect(fn.mock.calls.slice(before).some(([u]) => String(u).includes('tx_to=2026-04-01'))).toBe(false)
+  })
+
+  it('M10.34: manual review list is paged (50 per page), not rendered all at once', async () => {
+    const many = Array.from({ length: 120 }, (_, i) => ({ ...reviewItem, id: i + 1, source_doc_id: String(9000100 + i) }))
+    const fn = mockFetch(pageOf([]), many)
+    open()
+    const list = await screen.findByTestId('review-list')
+    expect(list.querySelectorAll('li')).toHaveLength(50)
+    expect(screen.getByText('120 belgeden 1–50 gösteriliyor (bildirim tarihine göre, en yeni önce).')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Önceki belgeler' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Sonraki belgeler' }))
+    expect(await screen.findByText('120 belgeden 51–100 gösteriliyor (bildirim tarihine göre, en yeni önce).')).toBeInTheDocument()
+    expect(fn.mock.calls.some(([u]) => String(u) === '/api/congress/review?limit=50&offset=50')).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Sonraki belgeler' }))
+    expect(await screen.findByText('120 belgeden 101–120 gösteriliyor (bildirim tarihine göre, en yeni önce).')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sonraki belgeler' })).toBeDisabled()
   })
 })

@@ -313,6 +313,14 @@ class EventCongressTradePage(BaseModel):
     notice: str
 
 
+class CongressReviewPage(BaseModel):
+    """M10.34: elle kontrol listesi sayfalı (geçmiş yıllarla 3 binden fazla belge; hepsini birden çizmek sayfayı kilitliyordu)."""
+    total: int
+    limit: int
+    offset: int
+    items: list["CongressReviewItem"]
+
+
 class CongressReviewItem(BaseModel):
     """A filing that needs a human: scanned/partly unparseable (`needs_manual_review`) or not downloadable (`failing`)."""
     model_config = ConfigDict(from_attributes=True)

@@ -119,7 +119,7 @@ GET /api/sources/status            # sağlayıcı yapılandırma/son çalışma 
 GET /api/events?kind=document      # rutin resmî belgeler (10-K, 10-Q, 6-K, yalnızca-9.01 8-K)
 GET /api/events?kind=indicator     # veri noktaları (EIA); kind=all hepsi, varsayılan kind=event
 GET /api/congress/trades?member=demo&tx_from=2026-01-01&sort=transaction_date&limit=50   # House PTR satırları (salt okunur)
-GET /api/congress/review           # elle kontrol gereken / indirilemeyen (failing) belgeler
+GET /api/congress/review           # elle kontrol gereken / indirilemeyen (failing) belgeler; sayfalı (?limit=50&offset=0, M10.34)
 GET /api/predictions/outcomes      # M10.30: AI tahminlerinin fiyatla karşılaştırılması (salt okunur)
 GET /api/congress/top-members      # M10.31: işlem sonrası 90 gün hareketine göre ilk 10 üye (kâr DEĞİL; salt okunur)
 ```
@@ -128,7 +128,7 @@ GET /api/congress/top-members      # M10.31: işlem sonrası 90 gün hareketine 
 
 **İlk 10 üye (M10.31, Kongre sekmesinde görünüm düğmesi):** fiyatlar `cd backend; ..\.venv\Scripts\python -m app.tools.fetch_congress_prices --apply` ile Alpaca'dan (IEX) yerel `daily_closes` tablosuna yazılır (kuru çalıştırma varsayılan). Sıralama KÂR DEĞİLDİR: tutar aralıkları kullanılmaz; bildirilen hisse işleminden sonraki 90 günde hissenin SPY'ye göre hareketi ölçülür. Zamanlanmış görev önbelleği en çok 20 saatte bir artımlı günceller (`backend/fetch_congress_prices.stamp`). M10.32: fiyatlar Alpaca SIP (konsolide) beslemesinden alınır; `--full` tüm geçmişi yeniden alır. M10.33: backend açılışta sıralamayı arka planda hesaplar (birkaç saniye); sonra yanıt bellekten gelir.
 
-**House geçmiş yılları (M10.32):** `cd backend; ..\.venv\Scripts\python -m app.tools.backfill_house_history` kuru çalıştırmadır; `--apply` yedek alır, 2016–2025 yıllık resmî indekslerini ve bekleyen PTR PDF'lerini yavaşça (≥2 sn aralık) işler, `--skip-index` ile kaldığı yerden sürer. Sonra `fetch_congress_prices --apply --full`. M10.32b: eski PDF biçimi (2016–2022) metin konumlarından ayrıştırılır (`--reparse-old` reddedilmiş belgeleri yeniden işler); varlık türü kodu (`[ST]` vb.) olmayan satırlar kurul kararıyla alınmaz, bu yüzden 2016–2017'den işlem yoktur.
+**House geçmiş yılları (M10.32):** `cd backend; ..\.venv\Scripts\python -m app.tools.backfill_house_history` kuru çalıştırmadır; `--apply` yedek alır, 2016–2025 yıllık resmî indekslerini ve bekleyen PTR PDF'lerini yavaşça (≥2 sn aralık) işler, `--skip-index` ile kaldığı yerden sürer. Sonra `fetch_congress_prices --apply --full`. M10.35: `--reparse-split-over` satır sonunda bölünen "Spouse/DC Over" tutarı yüzünden satır kaybeden belgeleri yeniden işler. M10.32b: eski PDF biçimi (2016–2022) metin konumlarından ayrıştırılır (`--reparse-old` reddedilmiş belgeleri yeniden işler); varlık türü kodu (`[ST]` vb.) olmayan satırlar kurul kararıyla alınmaz, bu yüzden 2016–2017'den işlem yoktur.
 
 **Kongre işlemleri (M5.4, arayüzde `#/congress`):** bildirimler gecikmeli ve eksik olabilir; kişinin gerçek zamanlı ve eksiksiz portföyünü göstermez; yatırım sinyali değildir. İşlem, haberdar olunma ve bildirim (dosyalama) tarihleri ayrıdır; tutar yalnızca bildirilen aralık etiketidir (toplanmaz, tahmin edilmez).
 

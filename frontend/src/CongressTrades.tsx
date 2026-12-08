@@ -6,7 +6,7 @@ import {
 import { Loading, MetaItems } from './components'
 import CongressTopMembers from './CongressTopMembers'
 import { CONGRESS_NOTICE, OWNER_LABELS, PARSE_STATUS_LABELS, TX_TYPE_LABELS, fmtDate, fmtIsoDay } from './labels'
-import type { CongressReviewItem, CongressTrade, CongressTradePage } from './types'
+import type { CongressReviewPage, CongressTrade, CongressTradePage } from './types'
 
 const PAGE = 50
 
@@ -17,7 +17,8 @@ export default function CongressTrades({ initialTicker = '' }: { initialTicker?:
   const [offset, setOffset] = useState(0)
   const [page, setPage] = useState<CongressTradePage | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [review, setReview] = useState<CongressReviewItem[] | null>(null)
+  const [review, setReview] = useState<CongressReviewPage | null>(null)
+  const [reviewOffset, setReviewOffset] = useState(0)
   const [reviewError, setReviewError] = useState<string | null>(null)
   const [view, setView] = useState<'all' | 'top'>('all')
   const invalid = validateCongressFilters(filters)
@@ -32,8 +33,12 @@ export default function CongressTrades({ initialTicker = '' }: { initialTicker?:
   }, [filters, offset, invalid])
 
   useEffect(() => {
-    fetchCongressReview().then(setReview).catch((e: Error) => setReviewError(e.message))
-  }, [])
+    let alive = true
+    fetchCongressReview(reviewOffset, PAGE)
+      .then((p) => { if (alive) { setReview(p); setReviewError(null) } })
+      .catch((e: Error) => { if (alive) setReviewError(e.message) })
+    return () => { alive = false }
+  }, [reviewOffset])
 
   const set = (k: keyof CongressFilters) => (e: { target: { value: string } }) => {
     setFilters({ ...filters, [k]: e.target.value })
@@ -92,10 +97,11 @@ export default function CongressTrades({ initialTicker = '' }: { initialTicker?:
       <p className="muted">Taranmış veya kısmen ayrıştırılamayan belgeler ile tekrar tekrar indirilemeyen PDF'ler. Bu belgelerdeki işlemler yukarıdaki tabloda eksik olabilir.</p>
       {reviewError ? <p className="error" role="alert">Elle kontrol listesi yüklenemedi: {reviewError}</p>
         : !review ? <Loading />
-        : review.length === 0 ? <p className="empty" role="status">Elle kontrol bekleyen belge yok.</p>
-        : (
+        : review.total === 0 ? <p className="empty" role="status">Elle kontrol bekleyen belge yok.</p>
+        : (<>
+          <p className="muted">{review.total} belgeden {review.offset + 1}–{review.offset + review.items.length} gösteriliyor (bildirim tarihine göre, en yeni önce).</p>
           <ul className="review-list" data-testid="review-list">
-            {review.map((r) => (
+            {review.items.map((r) => (
               <li key={r.id}>
                 <strong>{r.member_name}</strong>
                 <dl className="meta-list">
@@ -109,7 +115,11 @@ export default function CongressTrades({ initialTicker = '' }: { initialTicker?:
               </li>
             ))}
           </ul>
-        )}
+          <p>
+            <button type="button" disabled={reviewOffset === 0} onClick={() => setReviewOffset(Math.max(0, reviewOffset - PAGE))}>Önceki belgeler</button>{' '}
+            <button type="button" disabled={reviewOffset + PAGE >= review.total} onClick={() => setReviewOffset(reviewOffset + PAGE)}>Sonraki belgeler</button>
+          </p>
+        </>)}
     </section>
   )
 }

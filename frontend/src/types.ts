@@ -350,6 +350,14 @@ export interface EventCongressTradePage {
   notice: string
 }
 
+// M10.34: elle kontrol listesi sayfalı
+export interface CongressReviewPage {
+  total: number
+  limit: number
+  offset: number
+  items: CongressReviewItem[]
+}
+
 export interface CongressReviewItem {
   id: number
   chamber: string

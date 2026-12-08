@@ -5,6 +5,7 @@
     python -m app.tools.backfill_house_history --apply --max-pdfs 200   # bu çalıştırmada en çok 200 PDF
     python -m app.tools.backfill_house_history --apply --skip-index     # yalnız bekleyen PDF'ler (kaldığı yerden devam)
     python -m app.tools.backfill_house_history --apply --skip-index --reparse-old   # M10.32b: eski biçimli PDF'leri yeniden işle
+    python -m app.tools.backfill_house_history --apply --skip-index --reparse-split-over   # M10.35: bölünmüş "Over" tutarı
 
 Kurul kararı (2026-12-07): "10 yıllık historical datayı da kullanalım". Mevcut adaptörler AYNEN kullanılır
 (docs/DATA_SOURCES.md "House — Clerk FD/PTR" koşulları): genel User-Agent, istekler arası >=2 sn, paralel yok, her yıllık
@@ -48,6 +49,26 @@ def reset_old_layout(db: Session) -> int:
     """Eski biçimli belgeleri yeniden işlenecek kuyruğa koyar (commit ETMEZ). Satırlara dokunmaz: yeniden ayrıştırma
     belgenin eski satırlarını zaten siler."""
     return db.execute(update(CongressFiling).where(*_old_layout_filter()).values(parser_version=None)).rowcount or 0
+
+
+# M10.35: yeni biçim ayrıştırıcısı satır sonunda bölünen "Spouse/DC Over" / "Over" tutarını reddediyordu. Düzeltme
+# PARSER_VERSION'ı DEĞİŞTİRMEZ (değiştirmek ~5 bin ayrıştırılmış PDF'i yeniden indirtir); yalnız bu notu taşıyan belgeler
+# yeniden kuyruğa alınır.
+SPLIT_OVER_NOTE = "%tanınmadı ('%Over')%"
+
+
+def _split_over_filter():
+    return (CongressFiling.chamber == "house", CongressFiling.document_format == "electronic_pdf",
+            CongressFiling.parse_notes.like(SPLIT_OVER_NOTE), CongressFiling.parser_version == house_ptr_pdf.PARSER_VERSION)
+
+
+def count_split_over(db: Session) -> int:
+    return db.scalar(select(func.count()).select_from(CongressFiling).where(*_split_over_filter())) or 0
+
+
+def reset_split_over(db: Session) -> int:
+    """Bölünmüş "Over" tutarı nedeniyle satır kaybeden belgeleri yeniden kuyruğa alır (commit ETMEZ)."""
+    return db.execute(update(CongressFiling).where(*_split_over_filter()).values(parser_version=None)).rowcount or 0
 
 
 def years(start: int, end: int) -> list[int]:
@@ -113,6 +134,8 @@ def main(argv=None) -> int:
     ap.add_argument("--skip-index", action="store_true", help="yıllık indeksleri isteme; yalnız bekleyen PDF'ler")
     ap.add_argument("--max-pdfs", type=int, help="bu çalıştırmada en çok N PDF (varsayılan: bekleyenlerin tümü)")
     ap.add_argument("--reparse-old", action="store_true", help="eski biçimli (reddedilmiş) PDF'leri yeniden işle")
+    ap.add_argument("--reparse-split-over", action="store_true",
+                    help="bölünmüş 'Spouse/DC Over' tutarı yüzünden satır kaybeden PDF'leri yeniden işle (M10.35)")
     ap.add_argument("--db", help="başka bir SQLite dosyası")
     args = ap.parse_args(argv)
     year_list = years(args.from_year, args.to_year)
@@ -131,6 +154,7 @@ def main(argv=None) -> int:
             print(f"Şu an bekleyen PTR PDF (tüm yıllar): {pending}")
             if inspect(engine).has_table(CongressFiling.__tablename__):
                 print(f"Eski biçim nedeniyle reddedilmiş elektronik PTR (--reparse-old ile yeniden işlenir): {count_old_layout(db)}")
+                print(f"Bölünmüş 'Over' tutarlı PTR (--reparse-split-over ile yeniden işlenir): {count_split_over(db)}")
             print("\n".join(summary(db, year_list)))
         print("\nKuru çalıştırma: hiçbir şey yazılmadı, ağ isteği yapılmadı (--apply ile yazılır).")
         return 0
@@ -152,6 +176,10 @@ def main(argv=None) -> int:
             n = reset_old_layout(db)
             db.commit()
             print(f"Eski biçimli PTR yeniden işleme kuyruğuna alındı: {n}")
+        if args.reparse_split_over:
+            n = reset_split_over(db)
+            db.commit()
+            print(f"Bölünmüş 'Over' tutarlı PTR yeniden işleme kuyruğuna alındı: {n}")
         print("PTR PDF'leri (en yeni önce):")
         t = run_pdfs(db, http, args.max_pdfs)
         print(f"PDF={t['pdf']} ayrıştırılan={t['parsed']} elle_kontrol={t['manual']} başarısız={t['failed']}")

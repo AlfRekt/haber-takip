@@ -107,11 +107,21 @@ def test_empty_database_returns_empty_page(api):
 def test_manual_review_lists_review_and_failing_with_reasons(api, data):
     r = api.get("/api/congress/review")
     assert r.status_code == 200
-    items = {i["source_doc_id"]: i for i in r.json()}
+    body = r.json()
+    assert (body["total"], body["limit"], body["offset"]) == (2, 50, 0)
+    items = {i["source_doc_id"]: i for i in body["items"]}
     assert set(items) == {"9000003", "20000004"}
     assert items["9000003"]["parse_notes"] == "Metin katmanı yok" and items["9000003"]["trade_rows"] == 0
     assert items["20000004"]["parse_status"] == "failing" and items["20000004"]["download_attempts"] == 3
     assert items["20000004"]["document_url"].startswith(p.PDF_URL_PREFIX)
+
+
+def test_manual_review_is_paged(api, data):
+    first = api.get("/api/congress/review?limit=1").json()
+    second = api.get("/api/congress/review?limit=1&offset=1").json()
+    assert first["total"] == second["total"] == 2 and len(first["items"]) == len(second["items"]) == 1
+    assert first["items"][0]["source_doc_id"] != second["items"][0]["source_doc_id"]
+    assert api.get("/api/congress/review?limit=500").status_code == 422
 
 
 def test_api_is_read_only(api, data):

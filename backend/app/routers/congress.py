@@ -18,7 +18,7 @@ from ..ingestion.house_ptr_pdf import FAILING_STATUS, TRANSACTION_TYPES
 from ..congress_performance import BENCHMARK, HORIZON_DAYS, MIN_TRADES, price_windows, rank_members, trade_move
 from ..models import CongressFiling, CongressTrade, DailyClose, Event
 from ..regroup import resolve_event_id
-from ..schemas import (CongressMovedTradeOut, CongressReviewItem, CongressTopMember, CongressTopMembersOut,
+from ..schemas import (CongressMovedTradeOut, CongressReviewItem, CongressReviewPage, CongressTopMember, CongressTopMembersOut,
                        CongressTradeOut, CongressTradePage, EventCongressTradeOut, EventCongressTradePage)
 
 router = APIRouter(prefix="/api/congress")
@@ -107,15 +107,21 @@ def list_trades(
     return CongressTradePage(total=total, limit=limit, offset=offset, items=items, notice=NOTICE)
 
 
-@router.get("/review", response_model=list[CongressReviewItem])
-def manual_review(db: Session = Depends(get_db)):
-    """Documents a human has to check: scanned/partly unparseable, or permanently failing downloads."""
+@router.get("/review", response_model=CongressReviewPage)
+def manual_review(
+    db: Session = Depends(get_db),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+):
+    """Documents a human has to check: scanned/partly unparseable, or permanently failing downloads. M10.34: paged."""
+    total = db.scalar(select(func.count()).select_from(CongressFiling).where(CongressFiling.parse_status.in_(REVIEW_STATUSES)))
     rows = func.count(CongressTrade.id)
     stmt = (select(CongressFiling, rows).outerjoin(CongressTrade, CongressTrade.filing_id == CongressFiling.id)
             .where(CongressFiling.parse_status.in_(REVIEW_STATUSES))
             .group_by(CongressFiling.id)
-            .order_by(CongressFiling.filed_date.desc().nulls_last(), CongressFiling.id.desc()))
-    return [
+            .order_by(CongressFiling.filed_date.desc().nulls_last(), CongressFiling.id.desc())
+            .limit(limit).offset(offset))
+    items = [
         CongressReviewItem(
             id=f.id, chamber=f.chamber, member_name=_member_name(f), state_district=f.state_district,
             source_doc_id=f.source_doc_id, filed_date=f.filed_date, document_url=f.document_url,
@@ -124,6 +130,7 @@ def manual_review(db: Session = Depends(get_db)):
         )
         for f, n in db.execute(stmt)
     ]
+    return CongressReviewPage(total=total or 0, limit=limit, offset=offset, items=items)
 
 
 EVENT_NOTICE = NOTICE + (" Yalnızca belgede yazan sembolle eşleştirilmiştir; olayla nedensellik veya bilgi avantajı "
