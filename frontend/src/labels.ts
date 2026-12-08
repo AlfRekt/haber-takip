@@ -191,3 +191,13 @@ export const REVIEW_LAYER_TEXT: Record<string, string> = {
   prediction: 'Tahmin',
   guard_removed: 'Korumanın çıkardığı yorum',
 }
+
+// M10.30: tahmin takibi
+export const PREDICTION_STATUS_TEXT: Record<string, string> = {
+  pending: 'Vadesi bekleniyor',
+  resolved: 'Sonuçlandı',
+  untrackable: 'İzlenemez',
+  no_data: 'Fiyat yok',
+}
+export const DIRECTION_TEXT: Record<string, string> = { up: 'Yükseliş', down: 'Düşüş' }
+export const fmtPct = (v: number | null) => (v === null ? '—' : `${v > 0 ? '+' : ''}${v.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`)

@@ -19,3 +19,5 @@ graphify-out/
 docs/eval/**/alpaca_*
 # M10.4: genel ölçüm seti de #327 (Alpaca) içeriyor
 docs/eval/m104/
+backend/track_predictions.stamp
+backend/fetch_congress_prices.stamp

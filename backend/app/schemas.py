@@ -381,3 +381,84 @@ class ReviewSummary(BaseModel):
     total_items: int
     labeled: int
     by_layer: dict[str, dict[str, int]]  # katman -> etiket -> adet (etiketsiz: "unlabeled")
+
+
+class PredictionOutcomeOut(BaseModel):
+    """M10.30: bir AI tahmininin fiyatla karşılaştırılması. Fiyatlar Alpaca IEX düzeltilmiş günlük kapanışlarıdır."""
+
+    analysis_id: int
+    item_index: int
+    event_id: int
+    event_title: str
+    entity: str
+    ticker: str | None
+    direction: str
+    horizon: str
+    predicted_at: datetime
+    due_date: date
+    status: str  # pending | resolved | untrackable | no_data
+    reason: str
+    baseline_date: date | None
+    end_date: date | None
+    return_pct: float | None
+    benchmark_return_pct: float | None
+    hit: bool | None
+    excess_hit: bool | None
+    price_source: str
+    checked_at: datetime | None
+
+
+class HorizonSummary(BaseModel):
+    resolved: int
+    hits: int
+    excess_hits: int
+
+
+class PredictionTrackingOut(BaseModel):
+    items: list[PredictionOutcomeOut]
+    total: int
+    pending: int
+    resolved: int
+    untrackable: int
+    no_data: int
+    hits: int
+    excess_hits: int
+    by_horizon: dict[str, HorizonSummary]
+    benchmark: str
+    last_checked_at: datetime | None
+
+
+class CongressMovedTradeOut(CongressTradeOut):
+    """M10.31: bildirilen işlem + işlemden sonraki fiyat hareketi (varsa). KÂR DEĞİLDİR: tutar hesaba katılmaz."""
+    base_date: date | None = None
+    end_date: date | None = None
+    return_pct: float | None = None  # hisse
+    benchmark_return_pct: float | None = None  # SPY
+    relative_pct: float | None = None  # hisse − SPY
+    score_pct: float | None = None  # alışta relative, satışta −relative
+
+
+class CongressTopMember(BaseModel):
+    rank: int
+    member_name: str
+    chamber: str
+    state_district: str | None
+    scored_trades: int
+    total_trades: int
+    avg_score_pct: float
+    hit_rate: float
+    trades: list[CongressMovedTradeOut]  # bildirim tarihi en yeni önce
+
+
+class CongressTopMembersOut(BaseModel):
+    members: list[CongressTopMember]
+    horizon_days: int
+    min_trades: int
+    benchmark: str
+    eligible_members: int
+    period_from: date | None  # puanlanan işlemlerin işlem tarihi aralığı
+    period_to: date | None
+    price_rows: int
+    prices_fetched_at: datetime | None
+    notice: str
+    method: str

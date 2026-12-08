@@ -4,12 +4,14 @@ import {
   type CongressFilters,
 } from './api'
 import { Loading, MetaItems } from './components'
+import CongressTopMembers from './CongressTopMembers'
 import { CONGRESS_NOTICE, OWNER_LABELS, PARSE_STATUS_LABELS, TX_TYPE_LABELS, fmtDate, fmtIsoDay } from './labels'
 import type { CongressReviewItem, CongressTrade, CongressTradePage } from './types'
 
 const PAGE = 50
 
 // M5.4: salt okunur liste. Puan, sıralama önerisi, toplam/net tutar veya tahmini tutar YOK.
+// M10.31 (kurul kararı): ayrı "İlk 10 üye" görünümü işlem sonrası fiyat hareketine göre sıralar; bu liste değişmedi.
 export default function CongressTrades({ initialTicker = '' }: { initialTicker?: string }) {
   const [filters, setFilters] = useState<CongressFilters>({ ...EMPTY_CONGRESS_FILTERS, ticker: initialTicker })
   const [offset, setOffset] = useState(0)
@@ -17,6 +19,7 @@ export default function CongressTrades({ initialTicker = '' }: { initialTicker?:
   const [error, setError] = useState<string | null>(null)
   const [review, setReview] = useState<CongressReviewItem[] | null>(null)
   const [reviewError, setReviewError] = useState<string | null>(null)
+  const [view, setView] = useState<'all' | 'top'>('all')
   const invalid = validateCongressFilters(filters)
 
   useEffect(() => {
@@ -47,6 +50,12 @@ export default function CongressTrades({ initialTicker = '' }: { initialTicker?:
         kadar fark olabilir.
       </p>
 
+      <div role="group" aria-label="Görünüm" className="inline-list">
+        <button type="button" aria-pressed={view === 'all'} onClick={() => setView('all')}>Tüm işlemler</button>{' '}
+        <button type="button" aria-pressed={view === 'top'} onClick={() => setView('top')}>İlk 10 üye (işlem sonrası hareket)</button>
+      </div>
+
+      {view === 'top' ? <CongressTopMembers /> : <>
       <form className="filters" onSubmit={(e) => e.preventDefault()} aria-label="Kongre filtreleri">
         <label>Üye adı<input value={filters.member} onChange={set('member')} maxLength={100} /></label>
         <label>Sembol<input value={filters.ticker} onChange={set('ticker')} maxLength={20} /></label>
@@ -77,6 +86,7 @@ export default function CongressTrades({ initialTicker = '' }: { initialTicker?:
             </p>
           </>
         )}
+      </>}
 
       <h3>Elle kontrol gerekli</h3>
       <p className="muted">Taranmış veya kısmen ayrıştırılamayan belgeler ile tekrar tekrar indirilemeyen PDF'ler. Bu belgelerdeki işlemler yukarıdaki tabloda eksik olabilir.</p>

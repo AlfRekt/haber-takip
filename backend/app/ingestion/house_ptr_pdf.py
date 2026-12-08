@@ -205,6 +205,11 @@ def extract_text(content: bytes) -> str:
         raise ValueError(f"PDF okunamadı ({type(exc).__name__})") from None
 
 
+def _current_versions() -> tuple[str, str]:
+    from .house_ptr_old import OLD_PARSER_VERSION
+    return PARSER_VERSION, OLD_PARSER_VERSION
+
+
 def has_text_layer(text: str) -> bool:
     return len(re.sub(r"\s", "", text.replace("\x00", ""))) >= MIN_TEXT_CHARS
 
@@ -215,12 +220,13 @@ class HousePtrPdfAdapter(SourceAdapter):
     terms_url = "https://disclosures-clerk.house.gov/FinancialDisclosure"
     config_hint = "HOUSE_FD_PDF_ENABLED=true ile açılır (varsayılan kapalı; çalıştırma başına sınırlı PDF)."
 
-    def __init__(self, enabled: bool, http, max_per_run: int = 10, now_fn=None, text_fn=extract_text):
+    def __init__(self, enabled: bool, http, max_per_run: int = 10, now_fn=None, text_fn=extract_text, runs_fn=None):
         super().__init__()
         self.enabled, self.http = enabled, http
         self.limit = max(0, min(max_per_run, HARD_MAX_PER_RUN))
         self._now = now_fn or (lambda: datetime.now(UTC).replace(tzinfo=None))
         self._text = text_fn
+        self._runs = runs_fn  # M10.32b: positioned text for the older layout (None -> house_ptr_old.extract_runs)
 
     def is_configured(self) -> bool:
         return self.enabled
@@ -233,13 +239,15 @@ class HousePtrPdfAdapter(SourceAdapter):
 
     def pending(self, db: Session) -> list[CongressFiling]:
         """PTRs never processed or processed by another parser version, newest first. Scanned PDFs are not
-        re-downloaded (format detection does not depend on the parser version); `failing` ones wait for a manual reset."""
+        re-downloaded (format detection does not depend on the parser version); `failing` ones wait for a manual reset.
+        M10.32b: either current version counts (PARSER_VERSION, house_ptr_old.OLD_PARSER_VERSION)."""
         return list(db.scalars(
             select(CongressFiling)
             .where(CongressFiling.chamber == "house", CongressFiling.filing_type == "ptr",
                    CongressFiling.document_format != "scanned_pdf",
                    CongressFiling.parse_status != FAILING_STATUS,
-                   or_(CongressFiling.parser_version.is_(None), CongressFiling.parser_version != PARSER_VERSION))
+                   or_(CongressFiling.parser_version.is_(None),
+                       CongressFiling.parser_version.not_in(_current_versions())))
             .order_by(CongressFiling.filed_date.desc().nulls_last(), CongressFiling.id.desc())
             .limit(self.limit)))
 
@@ -306,7 +314,16 @@ class HousePtrPdfAdapter(SourceAdapter):
         if not has_text_layer(text):
             return self._mark(filing, "scanned_pdf", "text_layer", "needs_manual_review",
                               "Metin katmanı yok (taranmış belge); elle kontrol gerekli, OCR yapılmaz.")
-        res = parse_ptr_text(text)
+        from . import house_ptr_old as old
+        if old.is_old_format(text):  # M10.32b: older layout, parsed from text positions
+            try:
+                pages = (self._runs or old.extract_runs)(content)
+            except ValueError as exc:
+                return self._mark(filing, "unknown", None, "needs_manual_review", str(exc))
+            filing.parser_version = old.OLD_PARSER_VERSION
+            res = old.parse_runs(pages, text)
+        else:
+            res = parse_ptr_text(text)
         issues = list(res.issues)
         wrong_doc = res.filing_ids - {filing.source_doc_id} or res.state_district != filing.state_district
         if wrong_doc:  # identity check against the index; store nothing for a document we cannot tie to the filing

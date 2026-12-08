@@ -944,3 +944,52 @@ Kurul kararı: "kanka npr kullanalım devam et". M10.28'deki NPR maddesi kişise
 
 ### Not verified (M10.29)
 Economy, Technology ve Energy akışlarının canlı yanıtı (yalnız Business denendi); NPR'nin akışlarda AP haberini `dc:creator` ile nasıl işaretlediği (örnekte AP haberi yoktu, kural "Associated Press"/"AP" yazar adına dayanıyor); gürültü süzgecinin gerçek akışlarda ne kadar haberi olaya çevireceği.
+
+## M10.30 / M10.31 — Alpaca Market Data günlük kapanışları (2026-12-07)
+
+Kurul kararları: "Alpaca prices + new table" (tahmin takibi) ve "Post-trade price move" (Kongre üye sıralaması).
+
+- **Uç nokta:** `GET https://data.alpaca.markets/v2/stocks/bars`, `timeframe=1Day`, `feed=iex` (Basic $0 plan), `adjustment=all`. Anahtarlar yalnız `APCA-API-KEY-ID` / `APCA-API-SECRET-KEY` başlıklarında.
+- **Şartlar:** M9.0'da okunan Market Data MSA geçerli (kişisel, ticari olmayan kullanım, yeniden dağıtım yok, veriyi saklayabilen harici YZ araçlarına verilmez).
+- **Saklama:** `prediction_outcomes` (yalnız başlangıç/bitiş kapanışları) ve `daily_closes` (fiyat önbelleği), yalnız yerel SQLite'ta. Git'e, belgelere ve harici YZ'ye girmez.
+- **Canlı kullanım (2026-12-07):**
+  - Tahmin takibi: 1 istek (NVDA, SPY).
+  - Kongre fiyatları: 432 sembol, 20'lik gruplar, reddedilen sembol 0, 13 sembolden veri gelmedi.
+- **Sınırlama:** IEX tek borsadır; kapanışlar konsolide kapanıştan biraz farklı olabilir.
+
+### Not verified (M10.30/M10.31)
+Veri gelmeyen 13 sembolün nedeni (OTC/yabancı hisse, sembol değişikliği veya IEX kapsamı); IEX geçmişinin 2024 öncesine ne kadar uzandığı.
+
+## M10.32 — House geçmiş yılları (2016–2025) ve Alpaca SIP (2026-12-07/08)
+
+Kurulun talimatı: "10 yıllık historical datayı da kullanalım".
+
+- **House:** yalnız M5.0'da onaylanan yol kullanıldı: yıllık indeks ZIP'leri + belge başına PTR PDF. Arama formu kullanılmadı. Koşullar aynen uygulandı: genel User-Agent, istekler arası ≥2 sn, paralel yok, her ZIP bir kez ve koşullu istekle, her PDF bir kez, PDF diske yazılmadı.
+  - **Hacim:** 10 indeks ZIP'i (80–124 KB) ve 6.839 PDF isteği (2026'nın bekleyenleri dahil). Başarısız istek 0, HTTP 429/403 yok.
+  - **Sayfa:** Clerk sayfası 2008–2026 yıllık ZIP'leri listeliyor (M5.0).
+- **Eski PDF biçimi (2016–2021, kısmen 2022):** elektronik PDF'lerin metin katmanı var, ama gömülü yazı tipi harfleri rastgele büyük/küçük çıkarıyor. Örnekler: `gA12`, `(aRlP)s`, `( HsY)P`. Sözcükler bölünüyor, 2017 örneğinde `[ST]` varlık kodu yok. Mevcut ayrıştırıcı bu belgeleri kimlik kontrolünde reddetti ("belge kimliği indeksle eşleşmiyor"). Hiç satır yazılmadı, uydurma yok; belgeler "elle kontrol" durumunda.
+  - **İncelenen örnekler:** biçim 2 örnek belgeyle incelendi (2017 ve 2020; 2 ek istek). Ayrıştırıcı yazılmadı.
+- **Taranmış belgeler:** DocID'si `8…`/`9…` ile başlayan belgelerin hepsi metin katmanı olmayan taramaydı (gözlem; kural olarak kullanılmıyor). OCR yok.
+- **Alpaca SIP:** canlı denemede (2026-12-07) `feed=iex` SPY için 2016-01 ve 2020-07'de boş döndü, 2020-09-01'de veri verdi. `feed=sip` ise 2016-01-04'ten itibaren Basic planda yanıt verdi.
+  - Kongre fiyat önbelleği artık SIP'ten (konsolide) alınıyor; yalnız geçmiş günler isteniyor (bitiş = dün).
+  - Tahmin takibi (M10.30) IEX'te kaldı.
+
+### Not verified (M10.32)
+- Basic planın SIP geçmişi için resmî sınırı (yalnız canlı yanıt gözlendi).
+- Eski PDF biçiminin hangi tarihte değiştiği.
+- `[ST]` kodunun hangi yıldan itibaren yazıldığı.
+
+## M10.32b — House eski PTR biçimi (2016–2022) ve Alpaca SIP bitiş günü (2026-12-08)
+
+Kurul kararı (2026-12-08), "Varlık türü kodu olmayan sembollü eski satırlar hisse sayılsın mı?" sorusuna: "No, skip those rows".
+
+- **Yeni istek türü yok.** Aynı Clerk PTR PDF adresleri, aynı koşullar (genel User-Agent, istekler arası ≥2 sn, paralel yok, PDF diske yazılmaz). M10.32'de eski biçim nedeniyle reddedilen 3.317 elektronik PTR bir kez daha indirildi (`backfill_house_history --apply --skip-index --reparse-old`); başarısız istek 0, HTTP 429/403 yok.
+- **Ayrıştırma metin KONUMLARINDAN** (`backend/app/ingestion/house_ptr_old.py`, sürüm `m10.32-old-1`): düz metin bir önceki satırın "Subholding Of / Description" değerini sonraki varlık adına yapıştırıyor. Sütun x konumları her sayfanın başlık satırından okunur; varlık hücresi tarih satırıyla aynı y'den başlar; sayfaya taşan satırlar ve tam genişlikte açıklamalar izlenir. Örnek inceleme: 26 gerçek belge, yalnız bellekte.
+- **Değişen tek şey harf büyüklüğü:** sembol ve varlık kodu büyük harfe çevrilir (`(dWgT)` → DWGT, `[sT]` → ST). Varlık adı ve tutar etiketi belgede yazıldığı gibi saklanır; min/max yalnız resmî aralık etiketlerinden. Kesin tutar yazılmış satırlar (ör. "$67.61") reddedilir, aralık uydurulmaz. Güven düzeyi `medium`.
+- **Kodsuz satırlar alınmaz** (kurul kararı). 2016–2017 bildirimlerinin hiçbirinde `[XX]` kodu yok, bu yüzden o yıllardan işlem satırı yok. Belge "elle kontrol" durumunda kalır, notu atlanan satır sayısını söyler.
+- **Alpaca SIP bitiş günü:** yalnız tarih verilen `end`, Alpaca'da New York günü sonuna kadar sayılıyor. Canlı gözlem 2026-12-08 02:04 UTC: `end=2026-12-07` → HTTP 403 (Basic plan son 15 dakikanın SIP verisine izin vermez), `end=2026-12-06` → 200. Fiyat aracı artık son günü UTC'den 6 saat geri giderek hesaplar (`last_closed_day`).
+
+### Not verified (M10.32b)
+- `[XX]` kodunun 2018'de tam hangi tarihte belgelere eklendiği.
+- Eski biçimde "Comments" ve "Location" alt alanlarının bütün varyantları (örneklerde görülmeyen bir etiket varlık adına karışırsa satır kodsuz sayılıp atlanabilir; yanlış satır yazılmaz ama işlem eksik kalabilir).
+- Basic planın SIP gecikme kuralının resmî metni (yalnız canlı yanıt gözlendi).

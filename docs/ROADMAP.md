@@ -14,9 +14,12 @@
 > - ~~EIA kalan seriler~~ (M10.14); ~~AMD/Google şartları~~ (M10.15); ~~GDELT~~ (M10.17: 4. deneme de 429, kapalı kalır). Alphabet: resmî akış yok; Amazon: kurul kararıyla eklenmedi (Conditions of Use robotları lisans dışında bırakıyor) (M10.16).
 > - ~~`official_rss` alt akış uyarıları~~ (M10.13) ve eşzamanlı çalıştırma kilidi (M10.12) yapıldı.
 >
+> **Kongre**
+> - M10.31: "İlk 10 üye" (işlem sonrası 90 gün hareketi, SPY'ye göre; kâr değil). Fiyat önbelleği günde bir artımlı güncelleniyor. M10.32: House 2016–2025 indirildi; 2022–2025 ayrıştırıldı, fiyatlar SIP. M10.32b: eski PDF biçimi ayrıştırıldı (2018–2022; kodsuz satırlar kurul kararıyla alınmadı, 2016–2017'den işlem yok). Açık: Senato; taranmış belgeler (OCR yok).
+>
 > **Analiz / AI**
 > - Bağımsız insan incelemesi ve altın küme ölçümü: M10.26'da `#/review` ekranı ve `human_labels` tablosu hazır; **etiketleme kullanıcıda** (64 öğe). ~~Korumanın çıkardığı metin kayıtta 120 karaktere kesiliyor~~ (M10.27: yeni analizlerde tam metin; eski 9 ifade kesik kalır).
-> - Tahmin kalitesi 8B model + başlık/kısa özetle sınırlı; Alpaca dışı kaynaklarda özet yok.
+> - Tahmin kalitesi 8B model + başlık/kısa özetle sınırlı; Alpaca dışı kaynaklarda özet yok. M10.30: tahminler artık vadesinde fiyatla ölçülüyor (`#/predictions`); örneklem çok küçük (3 izlenebilir tahmin); zamanlanmış görev günde bir çalıştırıyor.
 > - ~~Dil koruması iki kalıbı kaçırıyor~~ (M10.23'te eklendi). Kalan: 10 olayın 3'ü yorumsuz; 8B modelin Türkçe yazımı darboğaz.
 > - ~~M10.20: #130/#151'de tüm yorumların çıkarılması~~ (M10.21: model uzun alıntı yazıyor; korumalar doğru, darboğaz 8B model kalitesi).
 > - İddia düzeyinde doğrulama: M10.18 (atıf yapılan kaynaklara göre durum) ve M10.19 (atıf yapılan kaynağın başlık/özetine karşı sayı-ad kontrolü) yapıldı. Kalan: anlam düzeyinde destek kontrolü (tam metin veya izinli daha uzun özet gerekir).

@@ -422,3 +422,75 @@ export interface HumanLabelOut {
   note: string | null
   labeled_at: string
 }
+
+// M10.30: tahmin takibi (fiyatlar Alpaca IEX düzeltilmiş günlük kapanış; yalnız yerel veritabanında)
+export type PredictionStatus = 'pending' | 'resolved' | 'untrackable' | 'no_data'
+export interface PredictionOutcome {
+  analysis_id: number
+  item_index: number
+  event_id: number
+  event_title: string
+  entity: string
+  ticker: string | null
+  direction: 'up' | 'down' | string
+  horizon: string
+  predicted_at: string
+  due_date: string
+  status: PredictionStatus
+  reason: string
+  baseline_date: string | null
+  end_date: string | null
+  return_pct: number | null
+  benchmark_return_pct: number | null
+  hit: boolean | null
+  excess_hit: boolean | null
+  price_source: string
+  checked_at: string | null
+}
+export interface PredictionTracking {
+  items: PredictionOutcome[]
+  total: number
+  pending: number
+  resolved: number
+  untrackable: number
+  no_data: number
+  hits: number
+  excess_hits: number
+  by_horizon: Record<string, { resolved: number; hits: number; excess_hits: number }>
+  benchmark: string
+  last_checked_at: string | null
+}
+
+// M10.31: işlem sonrası fiyat hareketi (KÂR DEĞİL; tutar kullanılmaz)
+export interface CongressMovedTrade extends CongressTrade {
+  base_date?: string | null
+  end_date?: string | null
+  return_pct?: number | null
+  benchmark_return_pct?: number | null
+  relative_pct?: number | null
+  score_pct?: number | null
+}
+export interface CongressTopMember {
+  rank: number
+  member_name: string
+  chamber: string
+  state_district: string | null
+  scored_trades: number
+  total_trades: number
+  avg_score_pct: number
+  hit_rate: number
+  trades: CongressMovedTrade[]
+}
+export interface CongressTopMembers {
+  members: CongressTopMember[]
+  horizon_days: number
+  min_trades: number
+  benchmark: string
+  eligible_members: number
+  period_from: string | null
+  period_to: string | null
+  price_rows: number
+  prices_fetched_at: string | null
+  notice: string
+  method: string
+}

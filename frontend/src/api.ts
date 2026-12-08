@@ -1,4 +1,4 @@
-import type { CongressReviewItem, CongressTradePage, EventCongressTradePage, EventAnalysis, EventDetail, MergeDecision, MergeReviewItem, HumanLabelOut, HumanLabelValue, HumanReviewItem, ProviderInfo, RecentRevision, SourceStatus, WeeklyReport } from './types'
+import type { CongressReviewItem, CongressTopMembers, CongressTradePage, EventCongressTradePage, EventAnalysis, EventDetail, MergeDecision, MergeReviewItem, HumanLabelOut, HumanLabelValue, HumanReviewItem, PredictionTracking, ProviderInfo, RecentRevision, SourceStatus, WeeklyReport } from './types'
 
 export interface Filters {
   dateFrom: string
@@ -70,6 +70,8 @@ export const fetchWeeklyReport = (query = '') =>
 export const fetchSources = () => get<SourceStatus[]>('/api/sources/status')
 export const fetchRecentRevisions = (days: number) => get<RecentRevision[]>(`/api/indicators/revisions?days=${days}`)
 export const fetchEvent = (id: number) => get<EventDetail>(`/api/events/${id}`)
+// M10.30: salt okunur; fiyatları komut satırı aracı yazar
+export const fetchPredictionTracking = () => get<PredictionTracking>(`/api/predictions/outcomes`)
 
 async function errorDetail(res: Response): Promise<string> {
   try {
@@ -167,6 +169,8 @@ export function validateCongressFilters(f: CongressFilters): string | null {
 
 export const fetchCongressTrades = (query: string) => get<CongressTradePage>(`/api/congress/trades?${query}`)
 export const fetchCongressReview = () => get<CongressReviewItem[]>('/api/congress/review')
+// M10.31: işlem sonrası fiyat hareketine göre ilk üyeler (salt okunur; fiyatları komut satırı aracı yazar)
+export const fetchCongressTopMembers = () => get<CongressTopMembers>('/api/congress/top-members')
 export const fetchEventCongressTrades = (eventId: number, offset: number, limit: number) =>
   get<EventCongressTradePage>(`/api/congress/events/${eventId}/trades?limit=${limit}&offset=${offset}`)
 

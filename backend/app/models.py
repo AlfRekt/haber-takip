@@ -304,3 +304,53 @@ class HumanLabel(Base):
     label: Mapped[str] = mapped_column(String(20))  # supported | unsupported | bad_language | undecided
     note: Mapped[str | None] = mapped_column(String(400), nullable=True)
     labeled_at: Mapped[datetime] = mapped_column(DateTime)
+
+
+class PredictionOutcome(Base):
+    """M10.30: bir AI tahmininin (analiz içindeki `prediction.items[i]`) sonradan fiyatla karşılaştırılması.
+
+    Başlangıç fiyatı: tahmin GÜNÜNDEN ÖNCEKİ son işlem gününün kapanışı (tahmin anında bilinen fiyat). Bitiş: tahmin günü +
+    ufuk (7/30/90 takvim günü) tarihinde veya öncesindeki son kapanış. Kıyas: aynı dönemde SPY. Fiyatlar Alpaca Market Data
+    (IEX akışı, düzeltilmiş) — yalnız bu yerel veritabanında; Git'e ve harici YZ'ye girmez. Çözülen kayıt yeniden hesaplanmaz.
+    """
+    __tablename__ = "prediction_outcomes"
+    __table_args__ = (UniqueConstraint("analysis_id", "item_index", name="uq_prediction_outcome_item"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    analysis_id: Mapped[int] = mapped_column(ForeignKey("event_analyses.id"), index=True)
+    item_index: Mapped[int] = mapped_column()
+    event_id: Mapped[int] = mapped_column(ForeignKey("events.id"), index=True)
+    entity: Mapped[str] = mapped_column(String(100))  # modelin yazdığı varlık adı (olduğu gibi)
+    ticker: Mapped[str | None] = mapped_column(String(10), nullable=True)  # izleme listesinden; yoksa izlenemez
+    direction: Mapped[str] = mapped_column(String(4))  # up | down
+    horizon: Mapped[str] = mapped_column(String(10))  # 1 hafta | 1 ay | 3 ay
+    predicted_at: Mapped[datetime] = mapped_column(DateTime)  # analizin oluşturulma zamanı (UTC)
+    due_date: Mapped[date] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(20))  # pending | resolved | untrackable | no_data
+    reason: Mapped[str] = mapped_column(String(300), default="")
+    baseline_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    baseline_close: Mapped[float | None] = mapped_column(Float, nullable=True)
+    benchmark_baseline_close: Mapped[float | None] = mapped_column(Float, nullable=True)
+    end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    end_close: Mapped[float | None] = mapped_column(Float, nullable=True)
+    benchmark_end_close: Mapped[float | None] = mapped_column(Float, nullable=True)
+    return_pct: Mapped[float | None] = mapped_column(Float, nullable=True)
+    benchmark_return_pct: Mapped[float | None] = mapped_column(Float, nullable=True)
+    hit: Mapped[bool | None] = mapped_column(nullable=True)  # yön tuttu mu (ham getiri)
+    excess_hit: Mapped[bool | None] = mapped_column(nullable=True)  # yön SPY'ye göre tuttu mu
+    price_source: Mapped[str] = mapped_column(String(60), default="")
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class DailyClose(Base):
+    """M10.31: günlük kapanış fiyatı önbelleği (Alpaca Market Data, IEX akışı, düzeltilmiş). Yalnız bu yerel veritabanında;
+    Git'e ve harici YZ'ye girmez. Kongre işlemlerinden sonraki fiyat hareketini hesaplamak için kullanılır."""
+    __tablename__ = "daily_closes"
+    __table_args__ = (UniqueConstraint("ticker", "day", name="uq_daily_close"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ticker: Mapped[str] = mapped_column(String(12), index=True)
+    day: Mapped[date] = mapped_column(Date)
+    close: Mapped[float] = mapped_column(Float)
+    source: Mapped[str] = mapped_column(String(60))
+    fetched_at: Mapped[datetime] = mapped_column(DateTime)

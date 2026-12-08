@@ -1,3 +1,4 @@
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -7,7 +8,7 @@ from . import db as dbmod
 from .config import settings
 from .indicators import backfill_from_raw
 from .models import Base
-from .routers import analysis, congress, events, indicators, review, sources
+from .routers import analysis, congress, events, indicators, predictions, review, sources
 from .seed import seed_demo
 
 
@@ -20,6 +21,9 @@ async def lifespan(app: FastAPI):
     if settings.seed_demo_data:
         with dbmod.SessionLocal() as session:
             seed_demo(session)
+    # M10.33: Kongre "İlk 10 üye" sıralamasını arka planda hesapla (ilk tıklama beklemesin); açılışı geciktirmez.
+    threading.Thread(target=congress.warm_top_members_cache, args=(dbmod.SessionLocal,), daemon=True,
+                     name="congress-cache-warmup").start()
     yield
 
 
@@ -37,6 +41,7 @@ def create_app() -> FastAPI:
     app.include_router(congress.router)
     app.include_router(indicators.router)
     app.include_router(review.router)
+    app.include_router(predictions.router)
     return app
 
 
