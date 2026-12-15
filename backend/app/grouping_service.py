@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .grouping import ArticleCandidate, EventProfile, GroupingOutcome, canonical_url, decide
+from .headline import retitle
 from .models import Event, MergeSuggestion, SourceArticle
 from .scoring import score
 from .verification import verify
@@ -26,6 +27,7 @@ def _profiles(db: Session) -> list[EventProfile]:
             companies=tuple(e.companies or ()),
             text=f"{e.title} {e.summary}",
             source_types=tuple(s.source_type for s in e.sources),
+            titles=tuple(s.title for s in e.sources if s.title),  # M10.40
         )
         for e in db.scalars(select(Event).where(Event.kind == "event"))  # belge/gösterge kayıtları eşleşmeye girmez
     ]
@@ -63,6 +65,7 @@ def _refresh(event: Event) -> None:
     v = verify(event.sources)
     event.verification_status, event.verification_reason = v.status, v.reason
     event.published_at = min(s.published_at for s in event.sources)
+    retitle(event)  # M10.43: kaynak eklenince/birleşince başlık en güçlü kaynaktan (puan/tür değişmez)
 
 
 def apply_grouping(

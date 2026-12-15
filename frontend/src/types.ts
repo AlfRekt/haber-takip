@@ -315,6 +315,7 @@ export interface CongressTrade {
   owner: string
   owner_inferred: boolean
   description_raw: string | null
+  subholding_of_raw: string | null // belgedeki "Subholding Of" hesabı, aynen
   source_doc_id: string
   document_url: string
   retrieved_at: string

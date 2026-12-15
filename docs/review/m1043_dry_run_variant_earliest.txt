@@ -1,0 +1,75 @@
+Değişecek olay: 24 | özeti de değişecek (özet = başlık): 24 | önbellekli YZ analizi olan (yeniden üretilir): 1
+Şüpheli: seçilen başlık kuralla eklenmiş bir kaynaktan (24): [130, 201, 295, 297, 383, 433, 514, 563, 596, 611, 613, 654, 670, 689, 779, 782, 802, 828, 839, 879, 883, 1122, 1141, 1171]
+  #130   [news_aggregated/fiscal.ai, kural]
+         eski: Nvidia, CoreWeave Face New U.S. Restrictions on China AI Chip Access
+         yeni: NVIDIA Faces New U.S. Export Controls and Regional Market Shifts
+  #201   [news_aggregated/The Hindu Business Line, kural]
+         eski: What Are AI Chips, and What's So Special About Nvidia's?
+         yeni: What are AI chips, and what’s so special about Nvidia’s?
+  #295   [news_aggregated/Bnn Bloomberg, kural]
+         eski: Nvidia, others unveil plans for AI factory build-out in Israel
+         yeni: Nvidia unveils plans for AI factory build-out in Israel
+  #297   [news_aggregated/NewsBytes, kural]
+         eski: Trump family’s Nvidia links raise conflict of interest questions as Jensen Huang prepares for US hearing
+         yeni: New York Times: Trump family's NVIDIA ties raise conflict concerns
+  #383   [news_aggregated/The Indian Express, kural]
+         eski: Nvidia compliance chief, appointed to keep eye on chip exports, to report to Jensen Huang
+         yeni: Nvidia Compliance Chief, appointed to keep close eye on chip exports, to report to CEO Jensen Huang
+  #433   [news_aggregated/WTOP, kural]
+         eski: US Commerce Secretary reverses decision to testify on Nvidia hearing, says Senate Banking chair
+         yeni: GOP Senate chair floats subpoena after Lutnick backs out of appearance on Nvidia, China chip exports
+  #514   [news_aggregated/The Economic Times, kural]
+         eski: US lawmakers say Nvidia’s top lawyer contradicted Jensen Huang
+         yeni: Nvidia lawyer contradicts Jensen Huang on China chip controls, lawmakers say
+  #563   [news/NPR, kural]
+         eski: The Moment The Senate Grilling Turned To Jensen Huang's Sex Life At Nvidia
+         yeni: Nvidia CEO Jensen Huang testifies to Senate committee
+  #596   [news_aggregated/Los Angeles Times, kural]
+         eski: Nvidia CEO Huang said he did not know or could not recall more than 200 times in private interview
+         yeni: Nvidia CEO Huang said he did not know or could not recall more than 200 times in House interview
+  #611   [news_aggregated/Kent Online, kural]
+         eski: Nvidia boss says ‘I don’t know’ more than 120 times during closed
+         yeni: Nvidia boss says ‘I don’t know’ more than 120 times during closed-door interview
+  #613   [news_aggregated/Times of India, kural]
+         eski: Nvidia's Huang to appear before US House intelligence panel on December 10
+         yeni: Nvidia CEO Jensen Huang to appear before US House intelligence panel on December 10
+  #654   [news_aggregated/ANI (Asian News International), kural]
+         eski: CIA Chief Flags China's Intelligence Links In Nvidia Chip Controversy; Says Jensen Huang Should Have Disclosed Ties With Alice Huang
+         yeni: CIA Director Ratcliffe signals Chinese Intelligence links to Nvidia controversy: Report
+  #670   [news_aggregated/The Indian Express, kural]
+         eski: DOJ’s Blanche says no evidence Huang, Nvidia committed crime
+         yeni: Nvidia, Jensen Huang committed a crime? No evidence, says US Justice Department
+  #689   [news_aggregated/Devdiscourse, kural]
+         eski: US lawmakers question Lutnick over Nvidia China exports
+         yeni: US lawmakers question Lutnick's oversight amid Nvidia scandal
+  #779   [news_aggregated/Yahoo, kural]
+         eski: Update: Amazon.com, Microsoft Cloud Services Placed Under European Commission 'Big Tech' Rules
+         yeni: Amazon.com, Microsoft Cloud Services Placed Under European Commission "Big Tech" Rules
+  #782   [news_aggregated/Yahoo, kural]
+         eski: Nvidia, Microsoft, OpenAI and Notion form AI agent data-sharing group
+         yeni: Update: Market Chatter: Nvidia, Microsoft, OpenAI Form Consortium to Boost Data Sharing Across AI Agents
+  #802   [news/NPR, kural]
+         eski: The merger between Tesla and SpaceX has been called off
+         yeni: Tesla and SpaceX call off a merger — at least for now
+  #828   [news_aggregated/Yahoo, kural]
+         eski: Megaspeed Ally Worked to Divert Chips to China, DOJ Alleges. Nvidia Stock Falls.
+         yeni: Three Defendants Charged by DOJ With Conspiring to Divert Nvidia Technology to China in Superseding Indictment
+  #839   [news_aggregated/Times Now, kural]
+         eski: How The Ring Child Star David Dorfman Became The Lawyer Who Grilled Nvidia CEO Jensen Huang
+         yeni: The Ring Child Actor Who Questioned Nvidia CEO Jensen Huang In 12-Hour Congressional Hearing: Who Is David Dorfman?
+  #879   [news_aggregated/FinanzNachrichten, kural]
+         eski: NOK Stock Eyes Third Straight Annual Gain: Nokia Connects The Dots On AI-Native Networks With Nvidia, SK Telecom
+         yeni: Nokia Oyj: Nokia and SK Telecom collaborate on RAN Digital Twin using NVIDIA technology to advance AI-native networks
+  #883   [news_aggregated/The Financial Express, kural]
+         eski: Nvidia Stock Slips as DOJ Expands $2.5 Billion Chip Diversion Case
+         yeni: ‘Beautiful boss’ and dummy servers: US indictment reveals Nvidia chips smuggling plot
+  #1122  [news_aggregated/Times Now, kural]
+         eski: Quit But Never Left? Alice Huang Allegedly Ran Megaspeed For Months After Exit Amid Nvidia Probe
+         yeni: Jensen Huang Row: Alice Huang Kept Running Megaspeed-Linked China Firm Amid Nvidia Chip Probe
+  #1141  [news_aggregated/Breitbart News Network, kural]
+         eski: Trump, Xi prepare to meet again as Nvidia fallout leaves rockier path for US
+         yeni: Trump and Xi prepare to meet again as Nvidia fallout leaves a rockier path for US
+  #1171  [news_aggregated/Devdiscourse, kural]
+         eski: Asia stocks bounce, eyes on central banks and Nvidia
+         yeni: GLOBAL MARKETS-Asia stocks bounce, eyes on central banks and Nvidia
+Dry run: hiçbir şey yazılmadı (--apply ile yazılır).

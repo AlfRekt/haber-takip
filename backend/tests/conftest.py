@@ -13,6 +13,7 @@ def _default_provider_is_mock(monkeypatch):
     varsayılanı `.env.example` ile aynı (mock). Başka varsayılan isteyen test bunu kendi monkeypatch'iyle değiştirir."""
     from app.config import settings
     monkeypatch.setattr(settings, "analysis_provider", "mock")
+    monkeypatch.setattr(settings, "ollama_autostart", False)  # M10.38: testler gerçek Ollama süreci başlatmasın
 
 
 @pytest.fixture()

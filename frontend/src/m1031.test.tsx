@@ -8,7 +8,7 @@ const t = (over: Partial<CongressMovedTrade> = {}): CongressMovedTrade => ({
   id: 1, chamber: 'house', member_name: 'Demo Good', state_district: 'ZZ01', asset_name_raw: 'DEMO Up Inc. (DUPP) [ST]',
   ticker: 'DUPP', asset_type_code: 'ST', transaction_type_raw: 'P', transaction_type: 'purchase', transaction_date: '2026-03-02',
   notified_date: null, filed_date: '2026-05-01', amount_range_label: '$1,001 - $15,000', owner_code_raw: null, owner: 'self',
-  owner_inferred: true, description_raw: null, source_doc_id: '30000002', document_url: 'https://disclosures-clerk.house.gov/x.pdf',
+  owner_inferred: true, description_raw: null, subholding_of_raw: null, source_doc_id: '30000002', document_url: 'https://disclosures-clerk.house.gov/x.pdf',
   retrieved_at: '2026-12-07T10:00:00', parsed_at: null, parse_status: 'parsed', parser_version: null,
   base_date: '2026-03-02', end_date: '2026-05-29', return_pct: 61.0, benchmark_return_pct: 2.0, relative_pct: 59.0, score_pct: 59.0, ...over,
 })

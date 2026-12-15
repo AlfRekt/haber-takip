@@ -25,6 +25,7 @@ ailesi + <= DATE_WINDOW_DAYS gün. Tür bilinmese de birleşir; başka olaylarla
 """
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 from datetime import datetime
 from typing import Literal
 from urllib.parse import parse_qsl, urlencode, urlsplit
@@ -33,6 +34,15 @@ DATE_WINDOW_DAYS = 2
 TITLE_SIM_SUPPORT = 0.5
 COPY_TITLE_SIM = 0.9  # M7.3: "same news copy" exception
 CROSS_FAMILY_SUGGEST_SIM = 0.4  # farklı kaynak ailelerinde yalnızca ÖNERİ üretmek için asgari başlık benzerliği
+# M10.40 (kurul: "Yes, fix grouping"): "aynı haber" sinyali — iki başlığın paylaştığı NADİR sözcükler. Aynı haberin farklı
+# yayınlardaki başlıkları kelime kelime benzemez (Megaspeed iddianamesi: en yüksek Jaccard 0.47), ama haberin kendine özgü
+# sözcüklerini paylaşır ("megaspeed", "indictment", "divert"). Kuru denemede 1–2 ortak sözcük gürültülüydü; 3 ve üstü isabetli.
+STORY_MIN_SHARED = 3
+STORY_MIN_LEN = 5
+STORY_MAX_DF = 0.03  # sözcük başlıkların en çok %3'ünde geçiyorsa "nadir"
+STORY_MIN_CORPUS = 100  # bundan az başlıkla nadirlik ölçülemez: sinyal kapalı
+# Birbirinin yerine geçebilen türler: aynı haber bir yayında dava, diğerinde ihracat kontrolü olarak sınıflanabiliyor.
+COMPATIBLE_TYPES = ({"legal_regulatory", "export_control"},)
 
 # Kaynak ailesi: şirketin kendi açıklaması ↔ bağımsız haber ↔ resmî kurum belgesi. Aileler arası eşleşme ASLA otomatik
 # birleştirilmez (bağımsızlık bilinmiyor; başlık benzerliği tek başına yetmez): yalnızca ilişkilendirme ÖNERİSİ.
@@ -50,6 +60,16 @@ _STOPWORDS = {
     "demo", "hakkında", "hakkinda", "açıldı", "acildi", "bildirildi",
 }
 _NUMBER_RE = re.compile(r"\d[\d.,]*")
+# Nadir olabilen ama haberi ayırt etmeyen İngilizce sözcükler (kuru denemede gürültü yapanlar dahil)
+_STORY_STOPWORDS = frozenset("""
+about above after again against ahead along already also although among amid around because before behind being below
+between beyond could would should might shall their there these those under where which while within without further
+faces faced says saying comes coming going gets getting makes making takes taking gives given still other others every
+first second third today tonight yesterday tomorrow week weeks month months years after-hours early later latest again
+stock stocks shares share market markets investor investors report reports reported reportedly update updates news
+billion million trillion price prices value worth amid since until while focus plans plan new-york their there what
+where when which whose while just here heres more most much many some such than that this those very really since
+""".split())
 
 
 @dataclass(frozen=True)
@@ -97,6 +117,7 @@ class EventProfile:
     companies: tuple[str, ...]
     text: str = ""  # başlık + özet (sayı çıkarımı için)
     source_types: tuple = ()  # M3.2: olaya bağlı kaynak türleri (kaynak AİLESİ kontrolü için)
+    titles: tuple = ()  # M10.40: olaya bağlı kaynak başlıkları (haber sinyali olayın TÜM başlıklarına bakar)
 
 
 @dataclass
@@ -145,6 +166,60 @@ def title_similarity(a: str, b: str) -> float:
     return len(ta & tb) / len(ta | tb)
 
 
+_SUFFIXES = ("ments", "ment", "ings", "ing", "edly", "ed", "es", "s")
+
+
+def _stem(word: str) -> str:
+    """Basit kök: "indicts/indicted/indictment" → "indict", "diverted/diverting" → "divert". Kök en az 4 harf kalır."""
+    for suf in _SUFFIXES:
+        if word.endswith(suf) and len(word) - len(suf) >= 4:
+            return word[: -len(suf)]
+    return word
+
+
+@lru_cache(maxsize=50_000)
+def _story_tokens(title: str) -> frozenset[str]:
+    return frozenset(_stem(w) for w in _tokens(title) if len(w) >= STORY_MIN_LEN and w not in _STORY_STOPWORDS)
+
+
+@dataclass(frozen=True)
+class TermStats:
+    """M10.40: başlık sözcüklerinin belge sıklığı (nadirlik için). `n` küçükse sinyal kapalıdır."""
+    df: dict
+    n: int
+
+    @classmethod
+    def of(cls, titles) -> "TermStats":
+        df: dict = {}
+        n = 0
+        for title in titles:
+            n += 1
+            for w in _story_tokens(title or ""):
+                df[w] = df.get(w, 0) + 1
+        return cls(df, n)
+
+    def rare(self, word: str) -> bool:
+        return self.df.get(word, 0) <= max(2, STORY_MAX_DF * self.n)
+
+
+def shared_story_terms(a_title: str, b_titles, companies, stats: "TermStats | None") -> list[str]:
+    """İki başlığın paylaştığı nadir sözcükler (şirket adları hariç); `b_titles` içinden en çok paylaşanı döner."""
+    if stats is None or stats.n < STORY_MIN_CORPUS:
+        return []
+    company_words = {_stem(w) for c in companies for w in _tokens(c)}
+    a = {w for w in _story_tokens(a_title or "") if w not in company_words and stats.rare(w)}
+    best: set = set()
+    for t in b_titles:
+        shared = a & _story_tokens(t or "")
+        if len(shared) > len(best):
+            best = shared
+    return sorted(best)
+
+
+def types_compatible(a: str, b: str) -> bool:
+    return a == b or any(a in g and b in g for g in COMPATIBLE_TYPES)
+
+
 # ISO tarih/zaman damgaları (ör. 2026-10-13T12:58:10.680Z) rakam üretir ama haberin ayrıntısı değildir; sayısal
 # destek sinyalinde SAYILMAZ (M3.1: iki farklı Apple duyurusu ortak zaman damgası rakamlarıyla yanlışlıkla birleşmişti).
 _TIMESTAMP_RE = re.compile(r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z?)?")
@@ -159,7 +234,7 @@ def numbers_in(text: str) -> set[str]:
     return out
 
 
-def match(article: ArticleCandidate, event: EventProfile) -> MatchResult:
+def match(article: ArticleCandidate, event: EventProfile, stats: "TermStats | None" = None) -> MatchResult:
     reasons: list[str] = []
 
     # 1) Zorunlu: ortak varlık
@@ -183,15 +258,28 @@ def match(article: ArticleCandidate, event: EventProfile) -> MatchResult:
                 "yetmez: otomatik birleştirilmedi, yalnızca ilişkilendirme ÖNERİSİ."])
         return MatchResult("separate", reasons + ["Farklı kaynak ailesi; başlık/tarih yeterince benzer değil (öneri üretilmedi)."])
 
-    # 2) Zorunlu: aynı ve BİLİNEN olay türü (bilinmeyen tür iki tarafta "aynı" sayılmaz)
-    if not article.event_type or not event.event_type:
-        return MatchResult("separate", reasons + ["Olay türü bilinmiyor; otomatik birleştirilmedi."])
-    if article.event_type != event.event_type:
-        return MatchResult(
-            "separate",
-            reasons + [f"Olay türü farklı ({article.event_type or '?'} ≠ {event.event_type})."],
-        )
-    reasons.append(f"Olay türü aynı ({event.event_type}).")
+    # M10.40: "aynı haber" sinyali (≥ STORY_MIN_SHARED ortak nadir sözcük, olayın tüm başlıklarına karşı)
+    # Yalnız bağımsız HABER ailesinde: şirketin kendi blog/duyuruları aynı programla ilgili AYRI duyurulardır (kuru deneme:
+    # iki NVIDIA "Genesis Mission" yazısı ortak sözcükle birleşiyordu).
+    news_only = source_family(article.source_type) == "news" and {source_family(s) for s in event.source_types} <= {"news"}
+    story = shared_story_terms(article.title, (event.title, *event.titles), set(article.companies) | set(event.companies),
+                               stats if news_only else None)
+    strong_story = len(story) >= STORY_MIN_SHARED
+
+    # 2) Zorunlu: aynı ve BİLİNEN olay türü (bilinmeyen tür iki tarafta "aynı" sayılmaz).
+    #    M10.40 istisnası: güçlü haber sinyali varsa tür bilinmese de ya da uyumlu türlerse (dava ↔ ihracat kontrolü) devam edilir.
+    a_type, e_type = article.event_type, event.event_type
+    if a_type and e_type and not types_compatible(a_type, e_type):
+        return MatchResult("separate", reasons + [f"Olay türü farklı ({a_type} ≠ {e_type})."])
+    if not (a_type and e_type and a_type == e_type):
+        if not strong_story:
+            why = "Olay türü bilinmiyor" if not (a_type and e_type) else f"Olay türleri yalnız uyumlu ({a_type} ~ {e_type})"
+            return MatchResult("separate", reasons + [f"{why}; güçlü haber sinyali yok, otomatik birleştirilmedi."]
+                               + ([f"Ortak nadir sözcükler: {', '.join(story)}."] if story else []))
+        reasons.append(f"Olay türü {'uyumlu' if a_type and e_type else 'bilinmiyor'} ({a_type or '?'} / {e_type or '?'}); "
+                       f"güçlü haber sinyaliyle devam edildi.")
+    else:
+        reasons.append(f"Olay türü aynı ({e_type}).")
 
     # 3) Zorunlu: tarih penceresi
     a_date = article.event_date or article.published_at
@@ -225,6 +313,9 @@ def match(article: ArticleCandidate, event: EventProfile) -> MatchResult:
         support = True
     else:
         reasons.append(f"Başlık benzerliği düşük ({sim:.2f}).")
+    if strong_story:
+        reasons.append(f"Ortak nadir sözcükler ({len(story)}): {', '.join(story)} (aynı haber sinyali).")
+        support = True
 
     if support:
         return MatchResult("merge", reasons)
@@ -275,7 +366,8 @@ def decide(
     if article.url_is_identity and canonical_url(article.url) in known_urls:
         return GroupingOutcome("duplicate", None, ["Aynı URL zaten kayıtlı; tekrar eklenmedi."])
 
-    results = [(ev, match(article, ev)) for ev in events]
+    stats = TermStats.of(t for ev in events for t in (ev.title, *ev.titles))
+    results = [(ev, match(article, ev, stats)) for ev in events]
     merges = [(ev, r) for ev, r in results if r.decision == "merge"]
     uncertain = [(ev, r) for ev, r in results if r.decision == "uncertain"]
     copies = [(ev, sim) for ev in events if (sim := copy_similarity(article, ev)) is not None]
@@ -288,6 +380,31 @@ def decide(
     if len(merges) == 1 and not uncertain:
         ev, r = merges[0]
         return GroupingOutcome("attached", ev.key, r.reasons)
+
+    # M10.40: aynı haberin önceden ayrı kalmış parçaları birden çok güçlü aday üretir. Bir aday ötekilerden AÇIKÇA güçlüyse
+    # (daha çok ortak nadir sözcük, eşitlikte daha yüksek başlık benzerliği) ona katılınır; tam eşitlikte eski kural geçerli:
+    # belirsiz, öneri olarak kullanıcıya gider.
+    if len(merges) > 1:
+        companies = set(article.companies)
+
+        def strength(item):
+            e = item[0]
+            terms = shared_story_terms(article.title, (e.title, *e.titles), companies | set(e.companies), stats)
+            return (len(terms), round(title_similarity(article.title, e.title), 6))
+        ranked = sorted(merges, key=strength, reverse=True)
+        if strength(ranked[0]) > strength(ranked[1]) and (not copies or copies[0][0] is ranked[0][0]):
+            best_ev, best_r = ranked[0]
+            others = [e.key for e, _ in ranked[1:]]
+            return GroupingOutcome("attached", best_ev.key, best_r.reasons + [
+                f"Birden fazla güçlü aday vardı ({others}); en çok ortak nadir sözcüklü olan seçildi."])
+
+    # M10.40: tek güçlü eşleşme varken belirsiz adaylar artık engel değildir. "Belirsiz" = zorunlu koşullar tutuyor ama hiçbir
+    # destek sinyali yok (başlık benzerliği < TITLE_SIM_SUPPORT, ortak sayı yok, haber sinyali yok) — yani tanımı gereği zayıf.
+    # Çok haber üreten şirkette (ör. Nvidia) aynı tür ve tarihteki onlarca ilgisiz olay her yeni haberi ayrı bırakıyordu.
+    if len(merges) == 1 and (not copies or copies[0][0] is merges[0][0]):  # başka olayı gösteren kopya adayı varsa değil
+        ev, r = merges[0]
+        return GroupingOutcome("attached", ev.key, r.reasons + [
+            f"Destek sinyali olmayan belirsiz adaylar engel sayılmadı: {[e.key for e, _ in uncertain]}."])
 
     if copies and not _numbers_conflict(article, copies[0][0]):
         ev, sim = copies[0]

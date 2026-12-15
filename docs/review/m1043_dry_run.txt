@@ -1,0 +1,6 @@
+Değişecek olay: 1 | özeti de değişecek (özet = başlık): 1 | önbellekli YZ analizi olan (yeniden üretilir): 0
+Şüpheli: seçilen başlık kuralla eklenmiş bir kaynaktan (1): [563]
+  #563   [news/NPR, kural]
+         eski: The Moment The Senate Grilling Turned To Jensen Huang's Sex Life At Nvidia
+         yeni: Nvidia CEO Jensen Huang testifies to Senate committee
+Dry run: hiçbir şey yazılmadı (--apply ile yazılır).

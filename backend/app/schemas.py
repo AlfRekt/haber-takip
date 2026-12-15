@@ -274,6 +274,7 @@ class CongressTradeOut(BaseModel):
     owner_code_raw: str | None
     owner: str
     owner_inferred: bool  # True: owner column empty in the document -> "self" is an assumption
+    subholding_of_raw: str | None  # M10.41a: verbatim "Subholding Of" account; same trade in two accounts = two rows
     description_raw: str | None
     source_doc_id: str
     document_url: str  # official PDF

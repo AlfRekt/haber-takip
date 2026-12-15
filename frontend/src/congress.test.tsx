@@ -11,7 +11,7 @@ const trade = (over: Partial<CongressTrade> = {}): CongressTrade => ({
   ticker: 'DWGT', asset_type_code: 'ST', transaction_type_raw: 'S (partial)', transaction_type: 'partial_sale',
   transaction_date: '2026-03-01', notified_date: '2026-03-04', filed_date: '2026-04-10',
   amount_range_label: 'Spouse/DC Over $1,000,000', owner_code_raw: null, owner: 'self', owner_inferred: true,
-  description_raw: null, source_doc_id: '20000001', document_url: 'https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20000001.pdf',
+  description_raw: null, subholding_of_raw: null, source_doc_id: '20000001', document_url: 'https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20000001.pdf',
   retrieved_at: '2026-11-27T10:00:00', parsed_at: '2026-11-27T11:00:00', parse_status: 'parsed', parser_version: 'm5.3-3', ...over,
 })
 

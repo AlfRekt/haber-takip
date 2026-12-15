@@ -93,7 +93,7 @@ def test_low_similarity_uncertain_no_longer_blocks_a_copy(sdb):
     b = ev(sdb, "Kurgu Demo boss to face scrutiny", publisher="Demo Yayın C", date=D + timedelta(hours=1))
     p = plan(sdb)
     assert [(m.from_id, m.into_id) for m in p.merges] == [(b.id, a.id)]
-    assert f"[{h.id}]" in p.merges[0].reasons[1]
+    assert any(f"[{h.id}]" in r for r in p.merges[0].reasons)  # M10.40: zayıf belirsiz aday gerekçede anılır (sırası değişti)
 
 
 def test_same_title_two_publishers_stays_single_source(sdb):
@@ -237,3 +237,44 @@ def test_copy_merge_does_not_raise_verification(sdb):
     apply(sdb, p)
     t = sdb.get(Event, a.id)
     assert t.verification_status == "single_source" and "olası ortak ajans metni" in t.verification_reason
+
+
+def test_hold_turns_a_rule_merge_into_a_suggestion(sdb):
+    """M10.40 `--hold`: the user can stop one automatic merge; the pair goes to #/merges as a suggestion instead."""
+    a = ev(sdb, "Kurgu Demo sued over patents", publisher="Demo Yayın A")
+    b = ev(sdb, "Kurgu Demo sued over patents", publisher="Demo Yayın B", date=D + timedelta(hours=1))
+    p = plan(sdb, hold=frozenset({b.id}))
+    assert p.merges == [] and [(x[0], x[1]) for x in p.uncertain] == [(b.id, [a.id])]
+    assert "--hold" in p.uncertain[0][2][0]
+    counts = apply(sdb, p)
+    assert counts["merged"] == 0 and counts["suggestions_added"] == 1
+    assert sdb.get(Event, b.id).kind == "event"
+
+
+def test_rejected_pair_is_never_auto_merged_even_indirectly(sdb):
+    """M10.40: a pair the user rejected in #/merges stays apart — directly, and via a third event that would join them."""
+    a = ev(sdb, "Kurgu Demo sued over patents", publisher="Demo Yayın A")
+    b = ev(sdb, "Kurgu Demo sued over patents", publisher="Demo Yayın B", date=D + timedelta(hours=1))
+    sdb.add(MergeSuggestion(event_id=b.id, other_event_id=a.id, reasons=[], created_at=D, status="rejected"))
+    sdb.commit()
+    assert plan(sdb).merges == []
+    c = ev(sdb, "Kurgu Demo sued over patents", publisher="Demo Yayın C", date=D + timedelta(hours=2))
+    root = {}
+    for m in plan(sdb).merges:
+        root[m.from_id] = m.into_id
+
+    def top(i):
+        while i in root:
+            i = root[i]
+        return i
+    assert top(a.id) != top(b.id)  # a third copy never pulls the rejected pair into one event
+    counts = apply(sdb, plan(sdb))
+    assert counts["suggestions_resolved"] == 0
+    assert sdb.scalar(select(MergeSuggestion.status).where(MergeSuggestion.event_id == b.id)) == "rejected"
+
+
+def test_held_event_does_not_absorb_newer_events_either(sdb):
+    a = ev(sdb, "Kurgu Demo sued over patents", publisher="Demo Yayın A")
+    b = ev(sdb, "Kurgu Demo sued over patents", publisher="Demo Yayın B", date=D + timedelta(hours=1))
+    assert plan(sdb, hold=frozenset({a.id})).merges == []
+    assert sdb.get(Event, b.id).kind == "event"

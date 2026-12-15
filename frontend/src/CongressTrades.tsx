@@ -133,11 +133,12 @@ export function TradeTable({ items }: { items: CongressTrade[] }) {
         <tr className="group-row">
           <td /><td colSpan={4} />
           <th colSpan={2} scope="colgroup" className="date-group">Tarihler (gecikme 45 güne kadar olabilir)</th>
-          <td colSpan={3} />
+          <td colSpan={4} />
         </tr>
         <tr>
           <th>Üye</th><th>Meclis</th><th>Varlık (belgedeki gibi)</th><th>Sembol</th><th>İşlem türü</th>
-          <th>İşlem tarihi</th><th className="filed">Bildirim tarihi</th><th>Tutar aralığı (bildirilen)</th><th>Sahip</th><th>Belge</th>
+          <th>İşlem tarihi</th><th className="filed">Bildirim tarihi</th><th>Tutar aralığı (bildirilen)</th><th>Sahip</th>
+          <th title="Belgedeki “Subholding Of” alanı, aynen">Hesap</th><th>Belge</th>
         </tr>
       </thead>
       <tbody>
@@ -158,6 +159,8 @@ export function TradeTable({ items }: { items: CongressTrade[] }) {
               {OWNER_LABELS[t.owner] ?? t.owner}{t.owner_code_raw && <span className="muted"> ({t.owner_code_raw})</span>}
               {t.owner_inferred && <div className="muted" title="Belgede sahip sütunu boş; üyenin kendisi varsayıldı.">varsayım</div>}
             </td>
+            {/* verbatim account; the same trade in two accounts stays two rows (M10.41) */}
+            <td className="account" data-testid="account" title={t.subholding_of_raw || undefined}>{t.subholding_of_raw || '—'}</td>
             <td className="doc">
               <a href={t.document_url} target="_blank" rel="noreferrer noopener">Resmî PDF</a>
               <div className="muted"><MetaItems>{PARSE_STATUS_LABELS[t.parse_status] ?? t.parse_status}{t.parsed_at && `alındı ${fmtDate(t.parsed_at)}`}</MetaItems></div>

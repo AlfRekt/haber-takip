@@ -21,8 +21,8 @@ from sqlalchemy.orm import Session, sessionmaker
 from ..models import Event, SourceArticle
 from ..scoring import score
 from ..verification import AGGREGATED, PRESS_WIRE, aggregated_source_type, verify
-from .classify import classify_source
-from .watchlist import provisional_inputs_for_title
+from .classify import _unclassified_amount_suffix, classify_source
+from .watchlist import UNCLASSIFIED_MAGNITUDE_CAP, provisional_inputs_for_title
 
 
 @dataclass
@@ -96,6 +96,27 @@ def reclassify(db: Session, apply: bool = False, type_changes_only: bool = False
     return changes
 
 
+def cap_unclassified_amounts(db: Session, apply: bool = False) -> list[Change]:
+    """M10.39: türü belirsiz ("") olaylarda finansal büyüklüğü `UNCLASSIFIED_MAGNITUDE_CAP` ile sınırlar ve gerekçeyi nota ekler.
+    Yalnız `financial_magnitude` değişir; diğer puan girdileri (ör. M10.24 düzenleyici ayarı) KORUNUR. İdempotent."""
+    changes: list[Change] = []
+    for e in db.scalars(select(Event).where(Event.kind == "event", Event.event_type == "").order_by(Event.id)):
+        if not _eligible(e):
+            continue
+        inputs = dict(e.score_inputs or {})
+        if float(inputs.get("financial_magnitude", 0)) <= UNCLASSIFIED_MAGNITUDE_CAP:
+            continue
+        inputs["financial_magnitude"] = UNCLASSIFIED_MAGNITUDE_CAP
+        new_score, factors = score(inputs)
+        note = (e.classification_note or "") + _unclassified_amount_suffix(e.title)
+        changes.append(Change(e.id, e.title, (e.event_type, e.kind), (e.event_type, e.kind), note, e.importance_score, new_score))
+        if apply:
+            e.score_inputs, e.importance_score, e.score_factors, e.classification_note = inputs, new_score, factors, note
+    if apply:
+        db.commit()
+    return changes
+
+
 AGGREGATOR_PROVIDERS = {"gnews"}  # ingestion'da `aggregated_source_type` kullanan toplayıcılar
 
 
@@ -141,6 +162,8 @@ def main() -> int:
                     help="yalnızca toplayıcı kaynak türlerini (news_aggregated/press_release_wire) yeniden sınıflandır")
     ap.add_argument("--type-changes-only", action="store_true",
                     help="yalnız olay türü/kind değişen olayları güncelle (yalnız puanı değişenlere dokunma)")
+    ap.add_argument("--cap-unclassified-amounts", action="store_true",
+                    help="M10.39: yalnız türü belirsiz olaylarda başlık tutarının finansal büyüklüğünü sınırla (diğer girdilere dokunma)")
     args = ap.parse_args()
     if args.db:
         if not os.path.isfile(args.db):  # yanlış yol boş bir DB oluşturup "0 değişiklik" demesin
@@ -156,6 +179,13 @@ def main() -> int:
             print(f"{old} -> {new}: {k} olay")
         print(f"\n{r.sources_changed} kaynak kaydı, {r.events_affected} olay "
               + ("GÜNCELLENDİ." if args.apply else "değişecek (kuru çalıştırma; yazılmadı)."))
+        return 0
+    if args.cap_unclassified_amounts:
+        with SessionLocal() as db:
+            changes = cap_unclassified_amounts(db, apply=args.apply)
+        for c in changes:
+            print(f"#{c.event_id:<5} puan {c.score_before:>5} -> {c.score_after:>5} | {c.title[:90]}")
+        print(f"\n{len(changes)} kayıt " + ("GÜNCELLENDİ." if args.apply else "değişecek (kuru çalıştırma; yazılmadı)."))
         return 0
     with SessionLocal() as db:
         changes = reclassify(db, apply=args.apply, type_changes_only=args.type_changes_only)

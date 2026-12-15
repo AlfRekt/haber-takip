@@ -48,9 +48,9 @@ def _pairs(p: Plan, live_only: bool = True):
                 yield a, b
 
 
-def measure(db: Session) -> dict:
+def measure(db: Session, hold: frozenset[int] = frozenset()) -> dict:
     """Read-only measurements on the CURRENT state (pairwise, today's types), live events only."""
-    p = plan(db)  # in-memory only
+    p = plan(db, hold)  # in-memory only
     fresh = Plan(nodes={e.id: Node.of(e) for e in candidates(db)})
     same_title, pair_cats, merge_pairs, uncertain_pairs, prevention = [], Counter(), [], [], []
     groups: dict[str, list[Event]] = {}
@@ -103,8 +103,8 @@ def _short(t: str, n: int = 70) -> str:
     return t if len(t) <= n else t[: n - 1] + "…"
 
 
-def report(db: Session, today) -> str:
-    m = measure(db)
+def report(db: Session, today, hold: frozenset[int] = frozenset()) -> str:
+    m = measure(db, hold)
     p: Plan = m["plan"]
     out = [f"Canlı olay (kind=event, kaynaklı): {sum(1 for n in p.nodes.values() if not n.event.is_demo)}"]
     out.append(f"\n(a) Birebir aynı normalize başlıklı grup: {len(m['groups'])} grup, "
@@ -160,7 +160,10 @@ def main(argv=None) -> int:
     ap.add_argument("--apply", action="store_true", help="write merges (after a DB backup)")
     ap.add_argument("--db", help="SQLite file path (default: DATABASE_URL)")
     ap.add_argument("--backup-dir", type=Path, default=DEFAULT_BACKUP_DIR)
+    ap.add_argument("--hold", type=int, action="append", default=[], metavar="EVENT_ID",
+                    help="M10.40: keep this event out of automatic merging in both directions; if the rule would merge it, a suggestion is recorded instead (repeatable)")
     args = ap.parse_args(argv)
+    hold = frozenset(args.hold)
 
     if args.db:
         if not os.path.isfile(args.db):
@@ -179,9 +182,9 @@ def main(argv=None) -> int:
             f"file:{Path(path).resolve().as_posix()}?mode=ro", uri=True))
     today = datetime.now(UTC).date()
     with sessionmaker(bind=engine, autoflush=False)() as db:
-        print(report(db, today))
+        print(report(db, today, hold))
         if args.apply:
-            print("\nYazıldı:", apply(db, plan(db)))
+            print("\nYazıldı:", apply(db, plan(db, hold)))
         else:
             print("\nKuru çalıştırma: hiçbir şey yazılmadı (--apply ile yazılır).")
     return 0

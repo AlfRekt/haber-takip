@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import db as dbmod
+from .analysis import ollama_autostart
 from .config import settings
 from .indicators import backfill_from_raw
 from .models import Base
@@ -24,6 +25,8 @@ async def lifespan(app: FastAPI):
     # M10.33: Kongre "İlk 10 üye" sıralamasını arka planda hesapla (ilk tıklama beklemesin); açılışı geciktirmez.
     threading.Thread(target=congress.warm_top_members_cache, args=(dbmod.SessionLocal,), daemon=True,
                      name="congress-cache-warmup").start()
+    # M10.38: yerel Ollama kapalıysa arka planda başlat (açılışı geciktirmez; ayar: OLLAMA_AUTOSTART).
+    ollama_autostart.autostart_in_background(settings)
     yield
 
 

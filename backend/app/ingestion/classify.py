@@ -109,8 +109,9 @@ ROUTINE: list[Rule] = [
          (_p(r"\bannounces?\b.*\b(date|dates|schedule)\b"),), description="tarih/takvim duyurusu"),
     # M7.1: ücretli pazar araştırması bültenleri ("X Market to Reach $16B by 2030") şirket olayı değildir
     Rule("routine.market_research", "market_research", "document",
-         (_p(r"\bmarket (size|report|to reach|to grow|forecast|outlook)\b|\bindustry report\b"),
-          _p(r"\bCAGR\b|\bby 20\d\d\b|\bforecast period\b|\b20\d\d\s?[-–]\s?20\d\d\b")),
+         (_p(r"\bmarket (size|report|to reach|to grow|forecast|outlook)\b|\bindustry report\b|\bbusiness report\b|\bmarket 20\d\d\b"
+             r"|\$[\d.]+ ?(b|bn|billion) [\w ]{0,40}market\b"),  # M10.39
+          _p(r"\bCAGR\b|\bby 20\d\d\b|\bforecast period\b|\b20\d\d\s?[-–]\s?20\d\d\b|\bforecast to 20\d\d\b|\b20\d\d edition\b|\bkey players\b")),
          description="pazar araştırması bülteni (pazar ifadesi + tahmin işareti)"),
 ]
 
@@ -177,9 +178,13 @@ CONTENT: list[Rule] = [
          description="birleşme/satın alma iptali (iptal fiili + birleşme/satın alma)"),
     Rule("content.investment", "investment", "event", (_INVEST_VERB, _AMOUNT), description="yatırım fiili + tutar"),
     Rule("content.partnership", "partnership_deal", "event", (_PARTNER_VERB, _PARTNER_NOUN), description="eylem + ortaklık/anlaşma adı"),
+    Rule("content.deal_won", "partnership_deal", "event",  # M10.39: "AMD Lands $8.2 Billion AI Deal With …"
+         (_p(r"\b(lands?|landed|wins?|won|secures?|secured)\b"), _p(r"\b(deal|contract|order)\b"), _AMOUNT),
+         description="anlaşma/sözleşme kazanma fiili + deal/contract/order + tutar (3 sinyal)"),
     Rule("content.legal_phrase", "legal_regulatory", "event",
-         (_p(r"\benforcement actions?\b|\bcease[- ]and[- ]desist\b|\bantitrust\b|\bfinal judgment\b|\bconsent order\b"),),
-         description="özgül dava/uygulama ifadesi"),
+         (_p(r"\benforcement actions?\b|\bcease[- ]and[- ]desist\b|\bantitrust\b|\bfinal judgment\b|\bconsent order\b"
+             r"|\bindict(s|ed|ment)\b|\b(smuggling|diversion|fraud|bribery) case\b"),),  # M10.39
+         description="özgül dava/uygulama ifadesi (M10.39: iddianame, kaçakçılık/saptırma/dolandırıcılık davası)"),
     Rule("content.legal_authority", "legal_regulatory", "event", (_LEGAL_TERM, _LEGAL_AUTH), description="dava terimi + otorite"),
     Rule("content.regulatory_action", "legal_regulatory", "event", (_REG_VERB, _REG_NOUN), description="düzenleme eylemi + düzenleyici konu"),
     Rule("content.restructuring", "restructuring", "event",
@@ -256,13 +261,13 @@ def classify_title(title: str) -> Classification:
     if len(types) > 1:
         return Classification("", "event", "unclassified",
                               f"belirsiz: birden fazla kategori çakışıyor ({', '.join(types)}); otomatik atama yapılmadı"
-                              + _forecast_suffix(t), tuple(types))
+                              + _forecast_suffix(t) + _unclassified_amount_suffix(t), tuple(types))
     weak = sorted({m.group(0).lower() for m in _WEAK.finditer(t)})
     if weak:
         return Classification("", "event", "unclassified",
                               f"yalnızca genel kelime(ler) bulundu ({', '.join(weak[:4])}); tek sinyalle kategori atanmadı"
-                              + _forecast_suffix(t))
-    return Classification("", "event", "unclassified", "hiçbir kural eşleşmedi" + _forecast_suffix(t))
+                              + _forecast_suffix(t) + _unclassified_amount_suffix(t))
+    return Classification("", "event", "unclassified", "hiçbir kural eşleşmedi" + _forecast_suffix(t) + _unclassified_amount_suffix(t))
 
 
 # ---------------- M7.2: yorum/analiz yazıları (yalnız news_aggregated) ----------------
@@ -315,6 +320,31 @@ COMMENTARY: list[Rule] = [
     Rule("commentary.stock_question", "commentary", "document",
          (_p(r"^\s*(can|will|is|does|should|are)\b.*\?\s*$"), _p(r"\b(stock|stocks|shares|investors)\b")),  # 'buy' değil: "Will Acme buy Widgetco?" gerçek M&A
          description="'Can/Will/Is … ?' sorusu + hisse/yatırımcı işareti (2 sinyal)"),
+    # ---- M10.39 (kurul: "Fix report filter"): 2026-12 haftasında rapor başını dolduran Finnhub/Yahoo yorum kalıpları ----
+    Rule("commentary.opinion_label", "commentary", "document", (_p(r"^\s*opinion\s*:"),), description="'Opinion:' başlığı"),
+    Rule("commentary.investor_portfolio", "commentary", "document",
+         (_p(r"\b13f\b|\b(billionaire|hedge fund|cathie wood|ark invest|ark funds|investment team)\b"),
+          _p(r"\b(13f|portfolio|stake|shares|stocks?|bought|buys|buying|sold|sells|selling|loaded up|loading up|trimm\w*|dump\w*"
+             r"|opened|positions?|holdings?|purchased)\b")),
+         description="ünlü yatırımcı/fon pozisyonu yazısı (yatırımcı/13F + pozisyon işareti; 2 sinyal)"),
+    Rule("commentary.pundit", "commentary", "document",
+         (_p(r"\b(jim cramer|cramer's|dan ives|gary black|suze orman|scott galloway|george noble|anthony scaramucci|zacks|motley fool)\b"),),
+         description="bilinen piyasa yorumcusu/öneri servisi adı"),
+    Rule("commentary.personal_finance", "commentary", "document",
+         (_p(r"\b\d{2}-year-old\b|\birs\b|\bkiddie tax\b|\bcapital gains tax\b|\byour \$[\d,]+|\byou'?d need\b"
+             r"|\b(would|could) (your|my) investment be worth\b|\bwould be worth\b|\bmake you \$[\d,]+|\binvesting \$[\d,]+"),),
+         description="kişisel finans/varsayımsal yatırım hesabı"),
+    Rule("commentary.price_talk", "commentary", "document",
+         (_p(r"\bprice prediction\b|\bwill hit \$\d|\bto go to \$\d|\btesting the \$\d|\bbreak (below|above)\b|\bexit above\b"
+             r"|\bsize it\b|\b\d+% upside\b|\bundervalued\b|\bbargain\b|\btoo cheap\b|\bbetter buy\b|\bbuy right now\b"
+             r"|\bwhat i think\b|\bi'?m (following|buying|selling)\b|\bhistory says\b|\bthe next enron\b|\bentry price\b"
+             r"|\bkeep an eye on\b|^\s*(beyond|forget) [\w.' ]+:"),),
+         description="fiyat hedefi/değerleme tartışması, tavsiye dili"),
+    Rule("commentary.framing", "commentary", "document",
+         (_p(r"\b(that's|here's)\b[^.]{0,40}\b(problem|news|question)\b|^\s*(bad|good|great) news for\b|\bis the real (loser|winner)\b"
+             r"|\bshould (worry|be worried)\b|\bquestions that matter\b|\bstocks that explain\b|\bchart of the day\b|\bthat's \$[\d.,]+"),),
+         # 'Here's what that means' / 'Experts weigh in' EKLENMEDİ: kuru denemede gerçek haberin (10-Q gecikmesi) kuyruğunda görüldü
+         description="yorum çerçevesi ('That's a big problem for…', 'Bad news for…', 'Chart of the Day', 'That's $90 billion')"),
 ]
 
 # ---------------- M7.4: haftalık özet/derleme yazıları (yalnız news_aggregated) ----------------
@@ -336,6 +366,11 @@ ROUNDUP: list[Rule] = [
     Rule("roundup.label", "roundup", "document",  # 'Apple recaps…' değil: tam kelime + başta ya da ':' öncesinde
          (_p(r"^\s*(roundup|round-up|recap|digest)\b|^[^:]*\b(roundup|round-up|recap|digest)\b[^:]*:"),),
          description="'roundup/recap/digest' başta veya ':' öncesinde"),
+    # M10.39: günlük piyasa özeti / gün içi akış. Birden çok hisseye değinir; başlıktaki şirket tek bir olayın öznesi değildir.
+    Rule("roundup.market_wrap", "roundup", "document",
+         (_p(r"^\s*stock market (today|midday|close)\b|\blive coverage\b|\bdow jones futures\b|^\s*(dow|s&p 500|nasdaq)[\w ,&]* futures\b"
+             r"|^\s*update:\s*(us )?equit|\b(asian|european) (stocks|shares)\b|\bwallstreetbets\b|^\s*social buzz\b"),),
+         description="günlük piyasa özeti ('Stock Market Today', 'Dow Jones Futures', 'Live Coverage', 'Asian stocks…')"),
 ]
 
 # ---------------- M10.8: iş ortağı / ekosistem basın bültenleri (yalnız news_aggregated) ----------------
@@ -405,6 +440,18 @@ def classify_source(title: str, publisher: str | None, source_type: str | None) 
             return Classification("commentary", "document", rule.id,
                                   f"yorum/analiz yazısı ({rule.description}); olay listesine girmez")
     return base
+
+
+def _unclassified_amount_suffix(title: str) -> str:
+    """M10.39: tür belirsizken başlıktaki büyük tutarın puana katkısı sınırlıdır; açıklama notuna yazılır."""
+    from .watchlist import UNCLASSIFIED_MAGNITUDE_CAP, amount_usd, magnitude_from_amount
+    if forecast_amount(title):
+        return ""
+    amount = amount_usd(title)
+    if amount is None or magnitude_from_amount(amount) <= UNCLASSIFIED_MAGNITUDE_CAP:
+        return ""
+    return (f"; tür belirsiz olduğu için başlıktaki tutar olaya ait sayılmadı: finansal büyüklük en çok "
+            f"{UNCLASSIFIED_MAGNITUDE_CAP} (M10.39)")
 
 
 def _forecast_suffix(title: str) -> str:

@@ -87,7 +87,8 @@ class Node:
         e = self.event
         return EventProfile(key=e.id, title=e.title, event_type=e.event_type, event_date=e.event_date,
                             companies=tuple(self.companies), text=f"{e.title} {e.summary}",
-                            source_types=tuple(s.source_type for s in self.sources))
+                            source_types=tuple(s.source_type for s in self.sources),
+                            titles=tuple(s.title for s in self.sources if s.title))  # M10.40
 
 
 def _union(a: list, b: list) -> list:
@@ -127,11 +128,19 @@ def candidates(db: Session) -> list[Event]:
     return [e for e in db.scalars(select(Event).where(Event.kind == "event").order_by(Event.id)) if e.sources]
 
 
-def plan(db: Session) -> Plan:
+def plan(db: Session, hold: frozenset[int] = frozenset()) -> Plan:
     """Runs the live `grouping.decide` for each event (newer one as the article, older ones as candidates) and repeats
     passes until nothing changes, so a second run over the applied result finds nothing (idempotent)."""
     p = Plan(nodes={e.id: Node.of(e) for e in candidates(db)})
     nodes = list(p.nodes.values())
+    # M10.40: insanın REDDETTİĞİ öneri çiftleri (#/merges) hiçbir zaman otomatik birleştirilmez — dolaylı yoldan da
+    # (A ile B reddedildiyse, A'yı içeren bir olay B'yi içeren bir olayla birleşmez). Bu kararlar kullanıcıya/CEO'ya aittir.
+    rejected = {frozenset(r) for r in db.execute(select(MergeSuggestion.event_id, MergeSuggestion.other_event_id)
+                                                 .where(MergeSuggestion.status == "rejected")).all()}
+    members = {n.event.id: {n.event.id} for n in nodes}
+
+    def vetoed(a_id: int, b_id: int) -> bool:
+        return any(frozenset((x, y)) in rejected for x in members[a_id] for y in members[b_id])
     changed = True
     while changed:
         changed, p.uncertain = False, []
@@ -139,9 +148,15 @@ def plan(db: Session) -> Plan:
             if not b.alive:
                 continue
             profiles = [a.profile() for a in nodes
-                        if a.alive and a.event.id < b.event.id and a.event.is_demo == b.event.is_demo]
+                        if a.alive and a.event.id < b.event.id and a.event.is_demo == b.event.is_demo
+                        and not (rejected and vetoed(a.event.id, b.event.id))
+                        and a.event.id not in hold]  # bekletilen olay başka olay da ÇEKMEZ (iki yönde dışarıda)
             out = decide(b.probe(), profiles, set())
-            if out.action == "attached":
+            if out.action == "attached" and b.event.id in hold:
+                # M10.40: kurul/kullanıcı bu olayın OTOMATİK birleşmesini durdurdu; karar #/merges önerisine bırakılır.
+                p.uncertain.append((b.event.id, [out.event_key],
+                                    ["Kural birleştirirdi; kullanıcı kararına bırakıldı (--hold)."] + out.reasons))
+            elif out.action == "attached":
                 a = p.nodes[out.event_key]
                 a.companies, a.sectors = _union(a.companies, b.companies), _union(a.sectors, b.sectors)
                 a.countries = _union(a.countries, b.countries)
@@ -149,6 +164,7 @@ def plan(db: Session) -> Plan:
                 a.score_inputs = merged_inputs(a.score_inputs, b.score_inputs)
                 a.sources = a.sources + [_moved(s) for s in b.sources]
                 b.alive, changed = False, True
+                members[a.event.id] |= members.pop(b.event.id)
                 p.merges.append(PlannedMerge(b.event.id, a.event.id, out.reasons))
             elif out.action == "new_event_uncertain":
                 p.uncertain.append((b.event.id, out.suggested_keys, out.reasons))

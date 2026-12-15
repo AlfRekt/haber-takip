@@ -122,3 +122,31 @@ def test_stale_auto_sentence_is_removed_but_source_text_is_kept(session_factory)
         assert ea.sources[0].claim == "Kaynak akışı yalnızca güncelleme zamanı (updated) veriyor: X." and ea.summary == ea.sources[0].claim
         assert eb.sources[0].claim is None and eb.summary == "Başlık B"
         assert strip_stale_notes(db, apply=True) == 0
+
+
+def test_cap_unclassified_amounts_touches_only_magnitude_and_is_idempotent(session_factory):
+    """M10.39: yalnız türsüz olayın finansal büyüklüğü sınırlanır; diğer girdiler (ör. M10.24 ayarı) korunur."""
+    from app.ingestion.reclassify import cap_unclassified_amounts
+    from app.ingestion.watchlist import UNCLASSIFIED_MAGNITUDE_CAP
+
+    with session_factory() as db:
+        e = db.get(Event, mk(db, "cap", "Jensen Huang's Nvidia Stake Has Lost $81 Billion Since October", provider="finnhub", etype=""))
+        typed = db.get(Event, mk(db, "typed", "Acme to acquire Widgetco for $20 billion", provider="finnhub", etype="m_and_a"))
+        e.score_inputs = {"financial_magnitude": 0.9, "entity_importance": 0.7, "regulatory_impact": 0.42,
+                          "market_spread": 0.2, "novelty": 0.5}
+        typed.score_inputs = {"financial_magnitude": 0.9, "entity_importance": 0.7}
+        e.classification_note = "unclassified: hiçbir kural eşleşmedi"
+        db.commit()
+        assert [c.event_id for c in cap_unclassified_amounts(db)] == [e.id]  # kuru çalıştırma
+        db.rollback()
+        db.refresh(e)
+        assert e.score_inputs["financial_magnitude"] == 0.9
+        changes = cap_unclassified_amounts(db, apply=True)
+        db.refresh(e)
+        db.refresh(typed)
+        assert len(changes) == 1 and changes[0].score_after < changes[0].score_before
+        assert e.score_inputs["financial_magnitude"] == UNCLASSIFIED_MAGNITUDE_CAP
+        assert e.score_inputs["regulatory_impact"] == 0.42  # korunur
+        assert "en çok 0.5" in e.classification_note
+        assert typed.score_inputs["financial_magnitude"] == 0.9  # türlü olaya dokunulmaz
+        assert cap_unclassified_amounts(db, apply=True) == []  # idempotent

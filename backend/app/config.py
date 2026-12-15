@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     ollama_num_ctx: int = 4096  # VRAM/kalite ölçülmeden artırılmaz
     ollama_num_predict: int = 1500
     ollama_timeout_seconds: float = 180.0
+    # M10.38: backend açılırken yerel Ollama kapalıysa `ollama serve` başlatılır (yalnız yerel adres). Boş yol = otomatik bul.
+    ollama_autostart: bool = True
+    ollama_exe_path: str = ""
     # M3.9: kapalı kalıplı etki cümlesi (analysis/compose.py). Varsayılan KAPALI: kapalıyken modelin özgün yorum metni aynen saklanır.
     # Örnek incelemesinde (ollama-7) composer'ın bilgi değeri sınırlıydı ve bazı cümleler hedef–etki ilişkisini desteklemiyordu; etiketlemeden sonra yeniden karar.
     analysis_compose_enabled: bool = False

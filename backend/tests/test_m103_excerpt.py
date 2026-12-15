@@ -22,7 +22,8 @@ def mk_alpaca(db, excerpt=EXCERPT, ext_id="a-1", with_raw=True, extra_source=Fal
     if with_raw:
         db.add(RawRecord(provider="alpaca", provider_id=ext_id, fetched_at=T, payload={"headline": s.title, "summary_excerpt": excerpt}))
     if extra_source:  # özeti olmayan başka sağlayıcı kaynağı
-        db.get(Event, eid).sources.append(SourceArticle(url="https://x.example/other", title="Acme export curbs", publisher="Other", published_at=T,
+        event = db.get(Event, eid)  # M10.40: keep a strong reference (the session holds it weakly; GC made this flaky)
+        event.sources.append(SourceArticle(url="https://x.example/other", title="Acme export curbs", publisher="Other", published_at=T,
                                                         ingested_at=T, source_type="news", provider="official_rss", external_id="a-1"))
     db.commit()
     return eid

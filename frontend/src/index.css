@@ -247,6 +247,8 @@ th, td { text-align: left; padding: var(--space-1) var(--space-2); border-bottom
 .trade-table .group-row .date-group { font-size: var(--text-xs); font-weight: 700; color: var(--color-ink-2); border-bottom: var(--rule-hair) solid var(--color-rule-2); }
 /* trade date | filing date: a bar between the two, so they never read as one date */
 .trade-table .filed { border-left: var(--rule-bar) solid var(--color-rule-2); }
+/* long account names wrap within a narrow column; full text is also in the title */
+.trade-table .account { min-width: 10ch; max-width: 22ch; overflow-wrap: anywhere; }
 .trade-table :is(.tx, .filed) { white-space: nowrap; }
 .trade-table .filed .muted { white-space: normal; }
 .trade-table .doc { min-width: 13em; }

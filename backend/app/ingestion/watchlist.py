@@ -128,12 +128,22 @@ def magnitude_from_amount(amount: float | None) -> float:
     return 0.9 if amount >= 1e10 else 0.7 if amount >= 1e9 else 0.5 if amount >= 1e8 else 0.3
 
 
+# M10.39: tür belirsizken (hiçbir içerik kuralı eşleşmedi) başlıktaki tutarın OLAYIN KENDİSİNE ait olduğu doğrulanamaz
+# ("Jensen Huang's stake has lost $81 billion", "$551 billion 13F portfolio"). Bu başlıklarda tutar en çok bu değerde sayılır.
+UNCLASSIFIED_MAGNITUDE_CAP = 0.5
+
+
+def _magnitude_for(event_type: str, title: str) -> float:
+    m = magnitude_from_amount(None if forecast_amount(title) else amount_usd(title))
+    return m if event_type else min(m, UNCLASSIFIED_MAGNITUDE_CAP)
+
+
 def provisional_inputs_for_title(event_type: str, watched: bool, title: str) -> dict:
     from .classify import topic_for  # döngüsel içe aktarmayı önler
 
     reg, spread = _TOPIC_PRIORS.get(topic_for(event_type), (0.1, 0.2))
     return {
-        "financial_magnitude": magnitude_from_amount(None if forecast_amount(title) else amount_usd(title)),
+        "financial_magnitude": _magnitude_for(event_type, title),
         "entity_importance": 0.7 if watched else 0.3,
         "regulatory_impact": reg,
         "market_spread": spread,

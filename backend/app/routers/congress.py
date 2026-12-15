@@ -49,7 +49,7 @@ def _trade_out(t: CongressTrade, f: CongressFiling, cls=CongressTradeOut, **extr
         transaction_type_raw=t.transaction_type_raw, transaction_type=t.transaction_type,
         transaction_date=t.transaction_date, notified_date=t.notified_date, filed_date=f.filed_date,
         amount_range_label=t.amount_range_label, owner_code_raw=t.owner_code_raw, owner=t.owner,
-        owner_inferred=t.owner_inferred, description_raw=t.description_raw, source_doc_id=f.source_doc_id,
+        owner_inferred=t.owner_inferred, subholding_of_raw=t.subholding_of_raw or None, description_raw=t.description_raw, source_doc_id=f.source_doc_id,
         document_url=f.document_url, retrieved_at=f.retrieved_at, parsed_at=f.parsed_at,
         parse_status=f.parse_status, parser_version=f.parser_version, **extra,
     )
