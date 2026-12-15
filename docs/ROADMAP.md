@@ -19,7 +19,7 @@
 >
 > **Analiz / AI**
 > - Bağımsız insan incelemesi ve altın küme ölçümü: M10.26'da `#/review` ekranı ve `human_labels` tablosu hazır; **etiketleme kullanıcıda** (64 öğe). ~~Korumanın çıkardığı metin kayıtta 120 karaktere kesiliyor~~ (M10.27: yeni analizlerde tam metin; eski 9 ifade kesik kalır).
-> - Tahmin kalitesi 8B model + başlık/kısa özetle sınırlı; Alpaca dışı kaynaklarda özet yok. M10.30: tahminler artık vadesinde fiyatla ölçülüyor (`#/predictions`); örneklem çok küçük (3 izlenebilir tahmin); zamanlanmış görev günde bir çalıştırıyor.
+> - Tahmin kalitesi 8B model + başlık/kısa özetle sınırlı; Alpaca dışı kaynaklarda özet yok. M10.30: tahminler artık vadesinde fiyatla ölçülüyor (`#/predictions`); örneklem çok küçük; zamanlanmış görev günde bir çalıştırıyor. M10.47 (2026-12-15): 8 kayıt, 5 sonuçlandı (bağımsız ölçüm 3), 2 bekliyor (vade 2027-01-03/06), 1 izlenemez.
 > - ~~Dil koruması iki kalıbı kaçırıyor~~ (M10.23'te eklendi). Kalan: 10 olayın 3'ü yorumsuz; 8B modelin Türkçe yazımı darboğaz.
 > - ~~M10.20: #130/#151'de tüm yorumların çıkarılması~~ (M10.21: model uzun alıntı yazıyor; korumalar doğru, darboğaz 8B model kalitesi).
 > - İddia düzeyinde doğrulama: M10.18 (atıf yapılan kaynaklara göre durum) ve M10.19 (atıf yapılan kaynağın başlık/özetine karşı sayı-ad kontrolü) yapıldı. Kalan: anlam düzeyinde destek kontrolü (tam metin veya izinli daha uzun özet gerekir).

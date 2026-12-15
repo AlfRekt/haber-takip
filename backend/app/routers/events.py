@@ -1,5 +1,5 @@
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -13,7 +13,7 @@ from ..presentation import event_detail, event_summary, source_out
 from ..regroup import MERGED_KIND, Plan, PlannedMerge, ensure_merge_schema, resolve_event_id
 from ..regroup import apply as regroup_apply
 from ..grouping import title_similarity
-from ..schemas import (BatchRejectIn, EventDetail, EventSummary, MergeDecisionOut, MergeReviewItem, MergeSuggestionOut, ReportHighlight,
+from ..schemas import (BatchRejectIn, ContinuingEvent, EventDetail, EventSummary, MergeDecisionOut, MergeReviewItem, MergeSuggestionOut, ReportHighlight,
                        ReviewEvent, WeeklyReport)
 from ..verification import verify
 
@@ -111,6 +111,32 @@ def get_report_filters(
     return ReportFilters(f, applied, period_default)
 
 
+# M10.49: olay tarihi pencereden en fazla bu kadar gün önce olan olaylar, pencere içinde yeni kaynak alırsa ayrı bölümde görünür.
+# Gerekçe (gerçek DB, 2026-12-15): canlı olayların 950 gerçek yayın zamanlı kaynağında yayın ile olay tarihi arası en fazla 5 gün.
+# 7 gün = bir önceki rapor haftası; bugünkü veride hiçbir adayı kesmez, aylar önceki bir olayı tek geç kaynakla geri getirmez.
+CONTINUING_MAX_DAYS = 7
+
+
+def _continuing(db: Session, f: EventFilters) -> list[ContinuingEvent]:
+    """M10.49: olay tarihi pencereden önceki CONTINUING_MAX_DAYS gün içinde olan ve pencere içinde gerçek yayın zamanlı
+    (`published_at_estimated=False`) en az bir kaynağı bulunan olaylar. Sisteme alınma zamanı kullanılmaz: geç toplanan eski
+    bir haber "bu hafta haberi sürdü" sayılmamalı. Diğer filtreler aynen uygulanır; hiçbir şey yazılmaz."""
+    if f.date_from is None:
+        return []
+    start = datetime.combine(f.date_from, time.min)
+    end = datetime.combine(f.date_to + timedelta(days=1), time.min) if f.date_to else None
+    older = replace(f, date_from=f.date_from - timedelta(days=CONTINUING_MAX_DAYS), date_to=f.date_from - timedelta(days=1))
+    out = []
+    for e in _query(db, older):  # puana göre sıralı
+        if e.kind != "event":
+            continue
+        fresh = [s.published_at for s in e.sources
+                 if not s.published_at_estimated and s.published_at >= start and (end is None or s.published_at < end)]
+        if fresh:
+            out.append(ContinuingEvent(**event_summary(e).model_dump(), sources_in_period=len(fresh), last_source_published_at=max(fresh)))
+    return out
+
+
 def _query(db: Session, f: EventFilters) -> list[Event]:
     stmt = select(Event).options(selectinload(Event.sources), selectinload(Event.observation).selectinload(IndicatorObservation.revisions)).order_by(Event.importance_score.desc(), Event.event_date.desc())
     if f.category:
@@ -205,6 +231,10 @@ def weekly_report(rf: ReportFilters = Depends(get_report_filters), db: Session =
         text = f"Bu dönemde {noun} yok. Önceki haftalara veya tüm tarihlere bakabilirsiniz."
     else:
         text = "Henüz olay yok."
+    continuing = _continuing(db, f)
+    if continuing:
+        text += (f" Ayrıca olay tarihi bu dönemden önce olan {len(continuing)} olay bu dönemde yeni kaynak aldı "
+                 "(ayrı bölümde; yukarıdaki sayımlara ve öne çıkanlara dahil değil).")
     if is_demo:
         text = "DEMO VERİSİ — gerçek haber değildir. " + text
     ranked = [e for e in events if e.kind == "event"]  # belge/gösterge kayıtları öne çıkarılmaz (puansız kaynak kayıtları)
@@ -222,6 +252,7 @@ def weekly_report(rf: ReportFilters = Depends(get_report_filters), db: Session =
                                     verification_status=e.verification_status) for e in ranked[:5]],  # _query zaten puana göre sıralı
         category_counts=dict(Counter(e.category for e in events)),
         verification_counts={s: sum(1 for e in events if e.verification_status == s) for s in VERIFICATION_STATUSES},
+        continuing_events=continuing,
     )
 
 

@@ -150,6 +150,11 @@ class ReportHighlight(BaseModel):
     verification_status: str
 
 
+class ContinuingEvent(EventSummary):
+    sources_in_period: int  # M10.49: pencere içinde gerçek yayın zamanı olan kaynak sayısı
+    last_source_published_at: datetime  # bu kaynakların en yenisi (UTC)
+
+
 class WeeklyReport(BaseModel):
     is_demo: bool
     generated_at: datetime
@@ -165,6 +170,9 @@ class WeeklyReport(BaseModel):
     top_events: list[ReportHighlight] = []
     category_counts: dict[str, int] = {}
     verification_counts: dict[str, int] = {}
+    # M10.49: olay tarihi pencereden önce (en fazla CONTINUING_MAX_DAYS gün) ama pencere içinde gerçek yayın zamanlı kaynağı olan
+    # olaylar. `events`, sayımlar ve öne çıkanlar bunları İÇERMEZ (ayrı bölüm); olay tarihi, puan ve doğrulama değişmez.
+    continuing_events: list[ContinuingEvent] = []
 
 
 class MergeSuggestionOut(BaseModel):

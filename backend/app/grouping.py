@@ -41,6 +41,9 @@ STORY_MIN_SHARED = 3
 STORY_MIN_LEN = 5
 STORY_MAX_DF = 0.03  # sözcük başlıkların en çok %3'ünde geçiyorsa "nadir"
 STORY_MIN_CORPUS = 100  # bundan az başlıkla nadirlik ölçülemez: sinyal kapalı
+# M10.45: aynı haberin GEÇ yeniden yayını (ör. 8 Ara iddianamesi 13 Ara'da SCMP→The Star). Güçlü haber sinyali varsa pencere
+# dışında bu kadar güne kadar yalnızca ÖNERİ (`uncertain`) üretilir; otomatik birleştirme yine yalnız DATE_WINDOW_DAYS içinde.
+LATE_STORY_WINDOW_DAYS = 7
 # Birbirinin yerine geçebilen türler: aynı haber bir yayında dava, diğerinde ihracat kontrolü olarak sınıflanabiliyor.
 COMPATIBLE_TYPES = ({"legal_regulatory", "export_control"},)
 
@@ -284,6 +287,10 @@ def match(article: ArticleCandidate, event: EventProfile, stats: "TermStats | No
     # 3) Zorunlu: tarih penceresi
     a_date = article.event_date or article.published_at
     gap = abs((a_date - event.event_date).total_seconds()) / 86400
+    if gap > DATE_WINDOW_DAYS and strong_story and gap <= LATE_STORY_WINDOW_DAYS:
+        return MatchResult("uncertain", reasons + [
+            f"Olay tarihleri {gap:.1f} gün arayla (pencere: {DATE_WINDOW_DAYS} gün) ama ortak nadir sözcükler ({len(story)}): "
+            f"{', '.join(story)}. Geç yeniden yayın olabilir: otomatik birleştirilmedi, yalnızca ÖNERİ."])
     if gap > DATE_WINDOW_DAYS:
         return MatchResult(
             "separate",

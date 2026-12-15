@@ -134,6 +134,13 @@ export interface WeeklyReport {
   top_events?: ReportHighlight[]
   category_counts?: Record<string, number>
   verification_counts?: Partial<Record<VerificationStatus, number>>
+  // M10.49: older events (event date ≤7 days before the period) with a real-published source inside it; not in counts/top_events
+  continuing_events?: ContinuingEvent[]
+}
+
+export interface ContinuingEvent extends EventSummary {
+  sources_in_period: number
+  last_source_published_at: string
 }
 
 export interface ReportHighlight {

@@ -1,0 +1,66 @@
+M10.45 KURU ÇALIŞTIRMA — Megaspeed iddianamesi (#828, #883, #1120) + genel gruplama/sınıflandırma düzeltmesi
+Tarih: 2026-12-15. Gerçek veritabanına HİÇBİR ŞEY YAZILMADI. Tüm ölçümler `backend/haber_takip.db`nin geçici bir KOPYASINDA alındı.
+
+Uygulanacak komutlar (kurul onayı gelirse, önce yedek):
+  1) python -m app.ingestion.reclassify --apply --type-changes-only
+  2) python -m app.tools.regroup_events --apply --hold 154 --hold 767 --hold 936 --hold 393 --hold 647
+     (hold'lar M10.40 uygulamasıyla aynı; #767 hold'u olmadan #828 → #767 birleşirdi, bu zaten bilinen ve reddedilen durum)
+Bu kuru çalıştırma 2. komutun --apply'sız hâliyle, 1. komut uygulanmış kopya üzerinde alındı (aynı bayraklar).
+Düzeltme öncesi kod (aynı hold'larla): 0 tür değişikliği, 0 birleştirme, 0 yeni öneri.
+
+------------------------------------------------------------------
+A) TÜR DEĞİŞİKLİKLERİ: 2   (yalnız event_type / not / puan; kayıt silinmez, birleştirilmez)
+------------------------------------------------------------------
+  #828  - → legal_regulatory  puan 43.0 → 43.0   "Megaspeed Ally Worked to Divert Chips to China, DOJ Alleges. Nvidia Stock Falls."   [doğru]
+  #889  - → legal_regulatory  puan 33.5 → 43.0   "DOJ Case Renews Focus On What Nvidia Knew Of Alleged Smuggling"                      [doğru: DOJ davası haberi]
+  Kural: dava terimine "alleges/alleged/alleging/allegation(s)" eklendi; YALNIZ otorite sözcüğüyle (DOJ, SEC, FTC, court, prosecutors…) birlikte.
+  Otoritesiz "alleged" (ör. #767 "…Where Alleged Chinese Intelligence-Linked…") türsüz kalıyor.
+
+------------------------------------------------------------------
+B) BİRLEŞTİRME: 0   (hiçbir çift otomatik birleşmiyor)
+------------------------------------------------------------------
+
+------------------------------------------------------------------
+C) YENİ BİRLEŞTİRME ÖNERİSİ (#/merges ekranına düşecek): 16 çift, 13 olay
+   Öneri = yalnız insan kararına sunulur; uygulanması kendiliğinden hiçbir olayı birleştirmez.
+   [W] = tür düzeltmesiyle 2 gün penceresinde çıkan öneri.   [G] = yeni "geç yeniden yayın" kuralı (2–7 gün, ≥3 ortak nadir sözcük).
+   Benim ön değerlendirmem: EVET = aynı gelişme, HAYIR = yanlış pozitif, ŞÜPHELİ = karar insanın.
+------------------------------------------------------------------
+Bu görevin üçlüsü:
+  [W] #883 ↔ #828   EVET     DOJ'un 2,5 milyar $ davayı genişletmesi (9 Ara) = 8 Ara superseding indictment (#828 kaynakları: "Three Defendants Charged … in Superseding Indictment").
+  [G] #1120 ↔ #828  EVET     The Star 13 Ara, SCMP kaynaklı: "superseding indictment builds on a case announced last March", iddianame "Tuesday" (8 Ara) açıldı; sanıklar Liaw, Shao, Chang. Aynı iddianamenin geç yeniden yayını. Tarih farkı 4.4 gün.
+  [G] #1120 ↔ #826  EVET     #826 "Justice Department indicts Chinese executive in Nvidia chip smuggling case" (Yahoo/Finnhub, 8 Ara 17:45) — aynı iddianamenin DÖRDÜNCÜ ayrı kaydı (aşağıdaki not).
+
+Megaspeed çevresi, yanlış pozitifler:
+  [W] #889 ↔ #828   HAYIR    "DOJ Case Renews Focus On What Nvidia Knew…" — davanın Nvidia'ya yansıması üzerine takip/analiz yazısı, iddianamenin kendisi değil (S170/S187 ölçütü: profiller/yorumlar ayrı).
+  [W] #889 ↔ #883   HAYIR    aynı gerekçe.
+  [W] #889 ↔ #768   HAYIR    2020 Mellanox–Çin anlaşması ayrı gelişme (S168/S273 ile tutarlı).
+  [W] #1004 ↔ #889  HAYIR    yeni Kongre sorgusu önizlemesi ayrı gelişme (S196/S276 ile tutarlı).
+  [G] #1010 ↔ #828  HAYIR    Megaspeed'in 11 Ara açıklaması ("activity was unrelated to the company") ayrı gelişme.
+
+Megaspeed dışı (yeni "geç yeniden yayın" kuralı; kardeş birleştirme görevinin çiftleri değil, YENİ çiftler):
+  [G] #195 ↔ #67    EVET?    ABD Hava Kuvvetleri bulut ihlali; #195 ihlalle ilgili takip soruları (2.2 gün).
+  [G] #694 ↔ #595   EVET?    Nvidia 10-Q son tarihini kaçırdı; #694 "investigation widens" vurgusu (2.5 gün).
+  [G] #825 ↔ #597   ŞÜPHELİ  #597 10-Q gecikmesi duyurusu; #825 3.7 gün sonra "Delayed 10-Q Flags Material Weaknesses" — gecikmeli 10-Q'nun yayımlanması ayrı gelişme olabilir.
+  [G] #1148 ↔ #990  ŞÜPHELİ  Nvidia neocloud finansman gecikmesi; #1148 "Time to Buy?" yorum tonlu (3.4 gün).
+  [G] #508 ↔ #151   HAYIR    Huang'ın açılış konuşması metni ≠ duruşma önizlemesi.
+  [G] #637 ↔ #463   HAYIR    Lutnick "Nothing to Hide" ≠ Lutnick'in ifade vermeyi kabulü.
+  [G] #846 ↔ #595   HAYIR    günlük piyasa özeti ≠ 10-Q son tarihi.
+  [G] #1050 ↔ #733  HAYIR    iki farklı günün piyasa özeti.
+
+Özet: 16 önerinin 5'i EVET/EVET?, 2'si ŞÜPHELİ, 9'u HAYIR. Kaynağa göre: [W] 5 (1 EVET, 4 HAYIR), [G] 11 (4 EVET/EVET?, 2 ŞÜPHELİ, 5 HAYIR). Geç-yayın kuralının isabeti ~4/11 (yalnız öneri ürettiği için insan elemesine bırakılıyor).
+
+------------------------------------------------------------------
+D) ONAYLANIRSA BEKLENEN SON DURUM (Megaspeed)
+------------------------------------------------------------------
+  #/merges'te #883→#828, #1120→#828 ve #1120↔#826 onaylanırsa (ikincisinden sonra öneri #826↔#828'e yönlenir) dört kayıt #828'de toplanır.
+  #826↔#828 arasında doğrudan öneri ÇIKMIYOR (bkz. bilinen sınırlama) — yalnız #1120 üzerinden.
+  Haftalık rapordaki "US indicts Megaspeed-linked executive…" (#1120, puan 58) ayrı satır olmaktan çıkar.
+
+------------------------------------------------------------------
+E) BİLİNEN SINIRLAMALAR
+------------------------------------------------------------------
+  - #826↔#828: #826'nın türü boş (dava + ihracat kontrolü kuralları birlikte tuttu, "belirsiz"); haber sinyali yoklanan tarafta yalnız
+    olayın kendi başlığına bakıyor, #828 başlığı ile #826 başlıkları arasında ≥3 ortak nadir sözcük yok. Yoklanan tarafın tüm kaynak
+    başlıklarını kullanmak daha geniş bir değişiklik; bu görevde yapılmadı (kurula sonraki adım önerisi).
+  - Geç-yayın kuralı yalnız bağımsız haber ailesinde ve ≥3 ortak nadir sözcükte çalışır; piyasa özetlerinde gürültü üretiyor (#846, #1050).

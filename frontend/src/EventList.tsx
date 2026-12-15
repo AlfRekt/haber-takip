@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import RevisionNotice from './RevisionNotice'
 import { EMPTY_FILTERS, fetchWeeklyReport, filtersToQuery, validateFilters, type Filters } from './api'
 import { DemoBadge, DemoBanner, ImportanceScore, Loading, MetaItems, ToneBadge, VerificationBadge } from './components'
-import { IMPORTANCE_HIGH_MIN, IMPORTANCE_MEDIUM_MIN, TONE_LABELS, eventTone, importanceLevel, CATEGORY_LABELS, KIND_LABELS, LEVEL_LABELS, VERIFICATION_LABELS, eventDateLabel, eventDateMissing, EVENT_DATE_MISSING, EVENT_DATE_MISSING_HINT, fmtEventDate, fmtIsoDay, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL, shiftIsoDay, summaryRepeatsTitle } from './labels'
-import type { WeeklyReport } from './types'
+import { IMPORTANCE_HIGH_MIN, IMPORTANCE_MEDIUM_MIN, TONE_LABELS, eventTone, importanceLevel, CATEGORY_LABELS, KIND_LABELS, LEVEL_LABELS, VERIFICATION_LABELS, eventDateLabel, eventDateMissing, EVENT_DATE_MISSING, EVENT_DATE_MISSING_HINT, fmtDate, fmtEventDate, fmtIsoDay, fmtLastIngested, fmtPublished, LAST_INGESTED_LABEL, shiftIsoDay, summaryRepeatsTitle } from './labels'
+import type { EventSummary, WeeklyReport } from './types'
 
 interface Result {
   query: string
@@ -192,45 +192,71 @@ export default function EventList() {
           )}
 
           <ul className="cards">
-            {report.events.map((e) => (
-              <li key={e.id} className={cardClass(e.event_type, e.kind, e.importance_score)}>
-                <div className="card-head">
-                  {(e.kind ?? 'event') === 'event' && <ImportanceScore score={e.importance_score} />}
-                  <h3><a href={`#/event/${e.id}`}>{e.title}</a></h3>
-                  <VerificationBadge status={e.verification_status} />
-                </div>
-                <div className="card-tags">
-                  {e.is_demo && <DemoBadge />}
-                  <ToneBadge eventType={e.event_type} kind={e.kind} />
-                  {e.kind === 'document' && <span className="badge" title="Rutin resmî belge; piyasa olayı değildir">Belge (olay değil)</span>}
-                  {e.kind === 'indicator' && <span className="badge" title="Veri noktası; tek başına piyasa olayı değildir">Gösterge (olay değil)</span>}
-                  {(e.revision_count ?? 0) > 0 && (
-                    <span className="badge" title="Kaynak bu dönemin değerini sonradan değiştirdi; ilk alınan değer korunuyor">
-                      Revize edildi ({e.revision_count})
-                    </span>
-                  )}
-                  <span className="badge">{CATEGORY_LABELS[e.category] ?? e.category}</span>
-                  {(e.kind ?? 'event') === 'event' && e.topic_label && (
-                    <span className="badge" data-testid="topic-badge" title="Başlıktan kural tabanlı konu; önem puanı değildir">{e.topic_label}</span>
-                  )}
-                </div>
-                {!summaryRepeatsTitle(e.title, e.summary) && <p>{e.summary}</p>}
-                {/* whitespace between dt and dd keeps "Label: value" in textContent; grid layout ignores it */}
-                <dl className="meta-list">
-                  <div data-testid="event-date"><dt>{eventDateLabel(e.event_type, e.kind)}:</dt> <dd>{eventDateMissing(e.event_date_basis, e.kind)
-                    ? <span className="muted" title={EVENT_DATE_MISSING_HINT}>{EVENT_DATE_MISSING}</span>
-                    : fmtEventDate(e.event_date, e.event_date_precision)}</dd></div>
-                  <div><dt>Yayın:</dt> <dd>{fmtPublished(e.published_at)}</dd></div>
-                  <div><dt>Kaynak sayısı:</dt> <dd>{e.source_count}</dd></div>
-                  <div data-testid="last-ingested"><dt>{LAST_INGESTED_LABEL}:</dt> <dd>{fmtLastIngested(e.source_last_ingested_at)}</dd></div>
-                </dl>
-                {e.companies.length > 0 && <p className="muted">Şirketler: {e.companies.join(', ')}</p>}
-              </li>
-            ))}
+            {report.events.map((e) => <EventCard key={e.id} e={e} />)}
           </ul>
+
+          {(report.continuing_events?.length ?? 0) > 0 && (
+            // "7 gün" = backend routers/events.py CONTINUING_MAX_DAYS
+            <section className="continuing" data-testid="continuing-events">
+              <h2>Bu dönemde haberi süren önceki olaylar</h2>
+              <p className="muted">
+                Olay tarihi seçili dönemden önce (en fazla 7 gün), ama dönem içinde yeni kaynak yayımlandı (yayın zamanı;
+                alınma zamanı sayılmaz). Olay tarihi, önem puanı ve doğrulama değişmedi; yukarıdaki sayımlara ve öne çıkanlara dahil değildir.
+              </p>
+              <ul className="cards">
+                {report.continuing_events!.map((e) => (
+                  <EventCard key={e.id} e={e} badge={
+                    <span className="badge" data-testid="continuing-badge" title={`Dönemdeki en yeni kaynak: ${fmtDate(e.last_source_published_at)}`}>
+                      {/* event_date comes from the first publication when the source gives no event date (M10.9) */}
+                      {!eventDateMissing(e.event_date_basis, e.kind) ? 'Olay tarihi' : e.event_date_basis === 'first_seen' ? 'İlk görülme' : 'İlk yayın'}{' '}{fmtEventDate(e.event_date, 'date')}; bu dönemde {e.sources_in_period} yeni kaynak
+                    </span>
+                  } />
+                ))}
+              </ul>
+            </section>
+          )}
         </>
       )}
     </>
+  )
+}
+
+function EventCard({ e, badge }: { e: EventSummary; badge?: ReactNode }) {
+  return (
+    <li className={cardClass(e.event_type, e.kind, e.importance_score)}>
+      <div className="card-head">
+        {(e.kind ?? 'event') === 'event' && <ImportanceScore score={e.importance_score} />}
+        <h3><a href={`#/event/${e.id}`}>{e.title}</a></h3>
+        <VerificationBadge status={e.verification_status} />
+      </div>
+      <div className="card-tags">
+        {badge}
+        {e.is_demo && <DemoBadge />}
+        <ToneBadge eventType={e.event_type} kind={e.kind} />
+        {e.kind === 'document' && <span className="badge" title="Rutin resmî belge; piyasa olayı değildir">Belge (olay değil)</span>}
+        {e.kind === 'indicator' && <span className="badge" title="Veri noktası; tek başına piyasa olayı değildir">Gösterge (olay değil)</span>}
+        {(e.revision_count ?? 0) > 0 && (
+          <span className="badge" title="Kaynak bu dönemin değerini sonradan değiştirdi; ilk alınan değer korunuyor">
+            Revize edildi ({e.revision_count})
+          </span>
+        )}
+        <span className="badge">{CATEGORY_LABELS[e.category] ?? e.category}</span>
+        {(e.kind ?? 'event') === 'event' && e.topic_label && (
+          <span className="badge" data-testid="topic-badge" title="Başlıktan kural tabanlı konu; önem puanı değildir">{e.topic_label}</span>
+        )}
+      </div>
+      {!summaryRepeatsTitle(e.title, e.summary) && <p>{e.summary}</p>}
+      {/* whitespace between dt and dd keeps "Label: value" in textContent; grid layout ignores it */}
+      <dl className="meta-list">
+        <div data-testid="event-date"><dt>{eventDateLabel(e.event_type, e.kind)}:</dt> <dd>{eventDateMissing(e.event_date_basis, e.kind)
+          ? <span className="muted" title={EVENT_DATE_MISSING_HINT}>{EVENT_DATE_MISSING}</span>
+          : fmtEventDate(e.event_date, e.event_date_precision)}</dd></div>
+        <div><dt>Yayın:</dt> <dd>{fmtPublished(e.published_at)}</dd></div>
+        <div><dt>Kaynak sayısı:</dt> <dd>{e.source_count}</dd></div>
+        <div data-testid="last-ingested"><dt>{LAST_INGESTED_LABEL}:</dt> <dd>{fmtLastIngested(e.source_last_ingested_at)}</dd></div>
+      </dl>
+      {e.companies.length > 0 && <p className="muted">Şirketler: {e.companies.join(', ')}</p>}
+    </li>
   )
 }
 

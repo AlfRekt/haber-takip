@@ -1,0 +1,41 @@
+M10.49 — Haftalık rapor penceresi ölçümü (gerçek DB, salt okunur: sqlite mode=ro)
+Ölçüm zamanı (UTC): 2026-12-15 12:13. Kural: olay tarihi pencereden en fazla 7 gün önce + pencere içinde gerçek yayın zamanlı (published_at_estimated=False) ≥1 kaynak. Varsayılan rapor filtreleri (yalnız canlı, kind=event).
+
+== Pencere 2026-12-09 .. 2026-12-15
+   Önce (yalnız olay tarihi): 250 olay | Sonra: 250 + 4 ayrı bölümde = 254
+   + #826 puan 58 | olay tarihi 2026-12-08 | dönemde 9/18 kaynak | son 2026-12-13 02:21 | Justice Department indicts Chinese executive in Nvidia chip smuggling case
+       2026-12-09 01:18 CNBC TV18              kural=1 benzerlik=0.12 | US alleges Chinese CEO worked with Megaspeed to divert Nvidia technolo
+       2026-12-09 01:54 The Hindu              kural=1 benzerlik=0.11 | U.S. indictment alleges Chinese CEO worked with Megaspeed to divert Nv
+       2026-12-09 01:54 The Financial Express  kural=1 benzerlik=0.11 | ‘Beautiful boss’ and dummy servers: US indictment reveals Nvidia chips
+       2026-12-09 01:54 Livemint               kural=1 benzerlik=0.15 | US indicts Chinese CEO over alleged role in diverting Nvidia AI server
+       2026-12-09 02:07 Malay Mail             kural=1 benzerlik=0.11 | Megaspeed spy scandal: US charges ‘CFO’ over illegal Nvidia shipments 
+       2026-12-09 07:57 The Indian Express     kural=1 benzerlik=0.25 | Fugitive Chinese boss charged in US over alleged Megaspeed Nvidia AI c
+       2026-12-09 08:27 Wccftech               kural=1 benzerlik=0.24 | Chinese CEO Linked With Chinese Military Charged By US In Fresh NVIDIA
+       2026-12-09 11:29 Yahoo                  kural=1 benzerlik=0.20 | Nvidia Stock Slips as DOJ Expands $2.5 Billion Chip Diversion Case
+       2026-12-13 02:21 The Star               kural=1 benzerlik=0.50 | US indicts Megaspeed-linked executive in US$2.5 billion Nvidia chip-sm
+   + #778 puan 34 | olay tarihi 2026-12-08 | dönemde 1/2 kaynak | son 2026-12-09 09:31 | Nvidia filing uncertainty, Fed decision and oil prices - What’s moving markets
+       2026-12-09 09:31 Yahoo                  kural=1 benzerlik=0.54 | Nvidia 10-Q filing deadline; Fed decision ahead - what’s moving market
+   + #945 puan 32 | olay tarihi 2026-12-08 | dönemde 1/1 kaynak | son 2026-12-09 21:11 | Microsoft Corp.: 8-K — Hissedar oylamasının sonuçları
+       2026-12-09 21:11 SEC EDGAR              kural=0 benzerlik=1.00 | Microsoft Corp.: 8-K — Hissedar oylamasının sonuçları
+   + #944 puan 32 | olay tarihi 2026-12-07 | dönemde 1/1 kaynak | son 2026-12-09 21:39 | NVIDIA Corp.: 8-K — Yönetici/yönetim kurulu değişikliği
+       2026-12-09 21:39 SEC EDGAR              kural=0 benzerlik=1.00 | NVIDIA Corp.: 8-K — Yönetici/yönetim kurulu değişikliği
+
+== Pencere 2026-12-02 .. 2026-12-08
+   Önce (yalnız olay tarihi): 321 olay | Sonra: 321 + 0 ayrı bölümde = 321
+
+== #826 (Megaspeed) sonucu
+   9–15 Ara raporuna "Bu dönemde haberi süren önceki olaylar" bölümünde geri döner (olay tarihi 8 Ara değişmedi, puan 58 değişmedi).
+   Dönem içindeki 9 kaynağın başlıkları elle okundu: hepsi aynı Megaspeed/Nvidia iddianamesi haberi. Yanlış pozitif görülmedi.
+   Not: başlık benzerliği (title_similarity) bu kaynaklarda düşük (0.11–0.25) çünkü başlıklar farklı yazılmış; bu yüzden otomatik
+   "düşük benzerlik = yanlış pozitif" işareti kullanılmadı (9 kaynağın 8'ini yanlışlıkla işaretliyordu).
+
+== Yanlış pozitif adayları (elle inceleme)
+   #778 — ŞÜPHELİ. Olay 8 Ara "What's moving markets" günlük piyasa bülteni; dönemdeki tek kaynak 9 Ara'nın AYRI bülteni
+   ("Nvidia 10-Q filing deadline; Fed decision ahead"). İki farklı günün bülteni kuralla aynı olaya bağlanmış görünüyor.
+   Bu M10.49'un değil gruplamanın konusu; kural sadece bu birleşmeyi görünür kılıyor. Puan 34 (düşük), ayrı bölümde, sayımlarda yok.
+   #944, #945 — yanlış pozitif DEĞİL. SEC 8-K: olay tarihi = rapor edilen olay tarihi (7/8 Ara), dosyalama 9 Ara. Kaynak bu hafta yayımlandı.
+
+== Sınır (CONTINUING_MAX_DAYS = 7) gerekçesi
+   Tüm canlı olayların 950 gerçek yayın zamanlı kaynağında (yayın günü − olay günü): -1 gün: 4, 0: 912, 1: 31, 2: 2, 5: 1 (en fazla 5).
+   7 gün = bir önceki rapor haftası. Bugünkü veride hiçbir adayı kesmez; aylar önceki bir olay tek geç kaynakla geri gelmez.
+   Tahmini yayın zamanlı kaynaklar (EIA alınma zamanı, GDELT ilk görülme) sayılmaz: bunlar "bu hafta yayımlandı" kanıtı değildir.
