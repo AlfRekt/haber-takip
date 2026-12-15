@@ -176,7 +176,7 @@ def ground_detailed(content: AnalysisContent, valid_refs: set[str], level: Suppo
     def drop(layer: str, text: str, code: str, reason: str, label: str | None = None):
         removed.append({"layer": layer, "text": text, "code": code, "reason": reason})
         unknowns.append(Unknown(question=f"{label or LABELS.get(code, LABELS['other'])}: «{text[:120]}»", reason=reason, origin="guard",
-                                removed_text=text[:2000] or None))
+                                removed_text=text[:2000] or None, layer=layer))
 
     NOREF = "Geçerli bir kaynağa dayandırılamadığı için çıkarıldı; tahmin olarak sunulmadı."
 
@@ -393,7 +393,24 @@ def _build_analysis(row: EventAnalysisRow, cached: bool, stale: bool) -> EventAn
         duration_seconds=p.get("duration_seconds"), body_available=p.get("body_available", False),
         excerpt_available=any(s.get("excerpt") for s in p["sources"]),
     )
-    return EventAnalysis(meta=meta, sources=[SourceRef(**s) for s in p["sources"]], content=AnalysisContent(**p["content"]))
+    content = AnalysisContent(**p["content"])
+    for u in content.unknowns:
+        if u.origin == "guard" and not u.layer:
+            u.layer = _guard_layer(u.question)
+    return EventAnalysis(meta=meta, sources=[SourceRef(**s) for s in p["sources"]], content=content)
+
+
+# M10.53: M10.53 öncesi koruma kayıtlarında bölüm yok; `drop()` etiketlerinden (soru metninin «'den önceki kısmı) çıkarılır.
+_INTERP_LABELS = {*LABELS.values(), "Desteklenmeyen yorum", "Kaynakta olmayan sayı içeren yorum", "Çekincesiz kesin yargı içeren yorum"}
+
+
+def _guard_layer(question: str) -> str:
+    label = question.split(": «", 1)[0] if ": «" in question else ""
+    if label.startswith("Tahmin ("):
+        return "prediction"
+    if label.startswith("Çıkarıldı (izleme"):
+        return "watch_items"
+    return "interpretations" if label in _INTERP_LABELS else ""
 
 
 class AnalysisProviderFailure(AnalysisError):

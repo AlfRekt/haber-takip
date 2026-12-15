@@ -1,0 +1,54 @@
+M10.53 — Koruma düzeltmesinin kayıtlı analizlere etkisi (salt okunur ölçüm)
+==========================================================================
+Tarih: 2026-12-15, CEO. Görev: HABA-92.
+Yöntem: gerçek DB yalnız `mode=ro` ile açıldı; hiçbir şey yazılmadı, analiz yeniden üretilmedi, model çağrılmadı.
+Her DEMO dışı analiz için korumanın girdisi (corpus) kayıttaki kaynak listesi + olayın bugünkü üst verisiyle yeniden kuruldu.
+"Eski" = M10.53 öncesi kalıplar (sözcük başı yok, Fed eşdeğerliği yok); "yeni" = bugünkü kod.
+Betik repo dışında: C:\Users\Alf\Desktop\m1053_scratch\measure.py
+
+ÖNEMLİ: Aşağıdaki etiketler İNSAN yargısı DEĞİL, agent (Review Analyst, M10.50) yargısıdır. 142 etiketin 142'sinin notu
+"[Review Analyst]" ile başlıyor; kurulun değiştirdiği etiket yok.
+
+Sonuç
+-----
+Analiz (DEMO dışı): 24; human_labels: 142 (notu '[Review Analyst]' ile başlayan: 142)
+Ad/kavram korumasıyla çıkarılmış kayıt: 25
+Yeni kodla bu korumadan ARTIK ÇIKARILMAYAN: 4
+Gerekçesi değişen ama hâlâ çıkarılan: 0
+Tutulan öğe (yeni kodla yeniden denendi): 106; yeni kodun YENİ çıkaracağı: 0
+Artık geçenlerin M10.50 etiketleri: supported 0, unsupported 3, undecided 1
+
+Öğeler
+------
+- a17 / #476 yorum (guard_removed#1): eski gerekçe 'kara para' ("duraklama" alt dizesi). Etiket: unsupported
+  (Review Analyst: "'Üretim' makalede yok"). Ölçülebilen sonraki denetimlerden geçiyor.
+  «AI çip üretimindeki bu duraklama, sektörün büyümesini yavaşlatabilir.»
+- a20 / #617 yorum (guard_removed#1): eski gerekçe 'kara para', 'saklama (custody)' ("yasaklaması"). Etiket: undecided
+  (makale okunamadı; pazar payı etkisi başlıkta yok). Ölçülebilen sonraki denetimlerden geçiyor.
+  «ABD'nin bu şirketleri yasaklaması, NVIDIA'nın pazar payına olumsuz etki yapabilir.»
+- a20 / #617 tahmin (guard_removed#3): eski gerekçe 'kara para', 'saklama (custody)' ("yasaklanan/yasaklama"). Etiket: unsupported
+  (ikinci cümle bağımlılık ilişkisini tersine çeviriyor). Ölçülebilen sonraki denetimlerden geçiyor.
+- a22 / #1021 tahmin (guard_removed#2): eski gerekçe özel isim 'Reserve' (kaynak "Fed"). Etiket: unsupported
+  (makale "büyümeyi yavaşlatmaya karar verdi" demiyor). Sonraki denetim: yön "Yükseliş" ise kalite denetimi çıkarır
+  ("baskı altında bırakır"); yön kayıtta saklanmıyor, başlık "Nvidia fall" olduğundan büyük olasılıkla "Düşüş" ve geçer.
+
+Yorum
+-----
+- Düzeltme amaçlandığı gibi çalışıyor: 4 yanlış gerekçe ("duraklama", "yasaklama", "Fed") artık koruma tetiklemiyor; tutulan
+  106 öğenin hiçbiri yeni kodla çıkarılmıyor (regresyon yok).
+- Ama bu 4 öğenin HİÇBİRİ agent etiketlerine göre "supported" değil (3 unsupported, 1 undecided). Yani korumanın GEREKÇESİ yanlıştı,
+  ama öğeler başka nedenlerle (kaynakta olmayan sonuç / ters ilişki) zayıftı. Bu öğeler bugün yeniden üretilseydi, bu dilimdeki
+  korumalar onları artık çıkarmayacak ve ekranda görüneceklerdi.
+- Kayıtlı analizler değişmedi: bu ölçüm yalnız "aynı ham çıktı bugün gelseydi ne olurdu" sorusunu cevaplıyor.
+
+Sınırlar
+--------
+- Örneklem çok küçük (4 öğe); oran çıkarılamaz.
+- Korumadan çıkarılan yorumlarda alıntı (evidence) ve alıntının kaynağı saklanmıyor: kavram denetimi tüm kaynak metnine karşı yapıldı
+  (bu analizlerin hepsi tek kaynaklı, yani fark yok). Alıntı gerektiren denetimler (alıntı doğrulama, süreç-etki, niyet-neden)
+  yeniden çalıştırılamadı; ölçülebilen sonraki denetimler: dil, sayı, gövde iddiası, çıkarım fiili, çekincesizlik, tahmin kalitesi.
+- Çıkarılan tahminlerde `strongest_counter` ve yön saklanmıyor: tahmin denetimi yalnız gerekçe metniyle yapıldı.
+- Olay üst verisi (şirket/sektör/ülke, sistem notları) bugünkü haliyle kullanıldı; analiz anındakiyle farklı olabilir.
+- Gerçek veride başka bir eşdeğer ad çifti bulunmadı. Özel isim korumasının diğer çıkarmaları: "Çin" #682, "CEO" #1134, "SEC" #577
+  kaynakta geçmiyor (doğru çıkarma). "Başkanı" #1094 ("ABD Başkanı Trump"; kaynakta yalnız "Trump") bir unvan, kısa ad/tam ad çifti
+  değil; sınırda, eşdeğer listesine eklenmedi (kurul kararı gerekirse ayrı iş).

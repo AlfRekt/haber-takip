@@ -21,3 +21,5 @@ docs/eval/**/alpaca_*
 docs/eval/m104/
 backend/track_predictions.stamp
 backend/fetch_congress_prices.stamp
+backend/auto_analyze.lock
+backend/auto_analyze.attempts.json

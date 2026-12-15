@@ -158,11 +158,21 @@ def _exonym_sources(c: str) -> tuple[str, ...]:
     return EXONYMS[max(keys, key=len)] if keys else ()
 
 
+# M10.53: aynı kurumun kaynakta görülen kısa adı ↔ tam adı (kanıt: #1021 "Fed raises interest rates" → model "Federal Reserve").
+# Yalnız gerçek veride görülen çiftler eklenir; tahminle genişletilmez.
+ALIASES = {"fed": "federal reserve"}
+
+
 def ungrounded_terms(text: str, corpus: Corpus) -> list[str]:
     found = []
+    for short, full in ALIASES.items():
+        if short in corpus.words:  # kaynak kısa adı kullanıyor: metindeki tam ad yerinde sayılır
+            text = re.sub(rf"\b{full}\b", short, text, flags=re.I)
     for tok in _proper_tokens(text):
         c = _fold_tr(tok)
         if c in COMMON or c in corpus.words:
+            continue
+        if c in ALIASES and set(ALIASES[c].split()) <= corpus.words:  # kaynak tam adı, metin kısa adı kullanıyor
             continue
         if any(en in corpus.words for en in _exonym_sources(c)):
             continue

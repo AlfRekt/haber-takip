@@ -33,7 +33,8 @@ RISK = [
     ("istifa", "yüksek", r"istifa|görevden|kovul|kovdu", r"istifa|görevden|kov|resign|step(s|ped)? down|ousted|fired|dismiss|removed|retire|depart|appoint|names? (new )?(ceo|cfo|chair)"),
     ("işten çıkarma", "yüksek", r"işten ç[ıi]kar|toplu ç[ıi]kar|iş kayb[ıi]", r"işten çıkar|layoff|lay(s|ing)? off|laid off|job cuts?|redundanc|furlough|workforce reduction|headcount|restructur"),
     ("iflas", "yüksek", r"iflas|temerrüt|konkordato|ödeme güçlüğü", r"iflas|temerrüt|bankrupt|chapter 11|insolven|default|liquidat"),
-    ("kara para", "yüksek", r"kara para|aklama", r"kara para|aklama|money.?launder|laundering|suspicious activity"),
+    # M10.53: 'aklama' sözcük BAŞINA bağlı: 'yasaklama', 'duraklama', 'saklama' kara para sayılmaz (#617, #476)
+    ("kara para", "yüksek", r"kara para|\baklama", r"kara para|\baklama|money.?launder|laundering|suspicious activity"),
     ("kaza/zarar", "yüksek", r"\bkaza(?:s[ıi]|y[ıi]|da|dan|lar[ıi]?|n[ıi]n)?(?![a-zçğıöşü])|ölüm|öldü|yaralan|yang[ıi]n|patlama|çöktü|çökme", r"kaza|arıza|yangın|patlama|duman|accident|death|dead|killed|injur|fire\b|explosion|collapse|crash|incident|fault|outage|smoke"),
     # Beklentiye göre sonuç ('beklentilerin üzerinde/altında', 'sürpriz', 'rekor'): kaynak yalnızca 'veri yayımlandı' diyorsa uydurmadır (v3 #4)
     ("beklentiye göre sonuç", "yüksek", r"beklenti(?:ler)?(?:in|nin)\s+(?:üzer|alt|üst)\w*|beklentilerden\s+(?:yüksek|düşük|iyi|kötü|fazla|az)|beklenenden|sürpriz|\brekor\w*",
@@ -64,7 +65,7 @@ TERMS = [  # sözlük (glossary) terimleri: Türkçe karşılığı yalnızca KA
     ("şüpheli faaliyet", "orta", r"şüpheli faaliyet", r"şüpheli|suspicious"),
     ("kayıtlı fon", "orta", r"kay[ıi]tl[ıi] fon", r"kayıtlı fon|registered fund|registered"),
     ("yatırım danışmanı", "orta", r"yat[ıi]r[ıi]m danışman", r"danışman|advis"),
-    ("saklama (custody)", "orta", r"saklama|emanet", r"saklama|custod"),
+    ("saklama (custody)", "orta", r"\bsaklama|\bemanet", r"\bsaklama|custod"),  # M10.53: 'yasaklama' saklama değil (#617)
 ]
 
 CONCEPTS = RISK + FEATURE + TERMS

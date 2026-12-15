@@ -36,6 +36,25 @@ function Cites({ refs, sources }: { refs: string[]; sources: AnalysisSourceRef[]
   )
 }
 
+// M10.53: an empty model section says why — guards removed what the model wrote, or there is no record of anything.
+type UnknownItem = EventAnalysis['content']['unknowns'][number]
+function EmptySectionStatus({ unknowns, layer, noun, testId }: { unknowns: UnknownItem[]; layer: string; noun: string; testId: string }) {
+  const removed = unknowns.filter((u) => u.origin === 'guard' && u.layer === layer)
+  if (removed.length === 0) {
+    return (
+      <p className="notice" role="note" data-testid={testId} data-removed={0}>
+        Model bu olay için {noun} üretmemiş görünüyor: korumaların çıkardığı bir {noun} kaydı da yok (nedeni kaydedilmemiş).
+      </p>
+    )
+  }
+  return (
+    <div className="notice" role="note" data-testid={testId} data-removed={removed.length}>
+      Model {removed.length} {noun} üretti; korumalar {removed.length === 1 ? 'bunu' : 'hepsini'} çıkardı (ayrıntı: 6. bölüm). Neden:
+      <ul>{[...new Set(removed.map((u) => u.reason))].map((r) => <li key={r}>{r}</li>)}</ul>
+    </div>
+  )
+}
+
 const BASIS_LABELS: Record<string, string> = {
   source_contradiction: 'Kaynak çelişkisi',
   logical_limit: 'Mantıksal sınırlama',
@@ -280,6 +299,7 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
             </div>
           )
         ))}
+        {c.interpretations.length === 0 && <EmptySectionStatus unknowns={c.unknowns} layer="interpretations" noun="yorum" testId="interp-empty-status" />}
       </div>
 
       <div className="reg reg-interp" data-testid="analysis-prediction">
@@ -287,7 +307,10 @@ export default function AnalysisPanel({ eventId, kind }: { eventId: number; kind
         {!c.prediction ? (
           <p className="muted" data-testid="prediction-legacy">{LEGACY_PREDICTION_NOTE}</p>
         ) : c.prediction.items.length === 0 ? (
-          <p className="muted" data-testid="prediction-unknown">{c.prediction.unknown || 'Tahmin üretilmedi.'}</p>
+          <>
+            <p className="muted" data-testid="prediction-unknown">{c.prediction.unknown || 'Tahmin üretilmedi.'}</p>
+            <EmptySectionStatus unknowns={c.unknowns} layer="prediction" noun="tahmin" testId="prediction-empty-status" />
+          </>
         ) : (
           <ul className="predictions">
             {c.prediction.items.map((p, n) => (

@@ -112,6 +112,9 @@ class Unknown(BaseModel):
     origin: str = ""  # code (kodla üretilen eksik bilgi) | guard (koruma çıkardı) | '' (eski)
     # M10.27: korumanın çıkardığı ifadenin TAMAMI (soru metninde yalnız ilk 120 karakter var). Eski analizlerde yok.
     removed_text: str | None = Field(default=None, max_length=2000)
+    # M10.53: koruma kaydının ait olduğu bölüm (interpretations | prediction | watch_items | facts | …). Eski kayıtlarda okuma anında
+    # soru etiketinden çıkarılır (service._guard_layer); çıkarılamazsa ''.
+    layer: str = ""
 
 
 Horizon = Literal["1 hafta", "1 ay", "3 ay"]

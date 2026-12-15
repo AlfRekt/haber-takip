@@ -284,7 +284,8 @@ export interface EventAnalysis {
     source_claims: { text: string; attributed_to: string; source_refs: string[]; verified: boolean; verification?: ClaimVerification | null }[]
     interpretations: { kind: InterpretationKind; text: string; basis_refs: string[]; confidence: 'low' | 'medium'; ungrounded_terms?: string[]; evidence?: string; evidence_ref?: string; speculative?: boolean; generic?: boolean }[]
     counterarguments: { text: string; source_refs: string[]; ungrounded_terms?: string[]; basis?: string }[]
-    unknowns: { question: string; reason: string; origin?: string }[]
+    // M10.53: `layer` = section a guard record belongs to (interpretations | prediction | watch_items | …)
+    unknowns: { question: string; reason: string; origin?: string; layer?: string }[]
     watch_items: string[]
     // M10.0 (schema 4): AI direction call. Missing/null = cached analysis from an older schema.
     prediction?: { items: PredictionItem[]; unknown: string } | null

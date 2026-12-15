@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     # M10.38: backend açılırken yerel Ollama kapalıysa `ollama serve` başlatılır (yalnız yerel adres). Boş yol = otomatik bul.
     ollama_autostart: bool = True
     ollama_exe_path: str = ""
+    # M10.51: yerel Ollama analizlerinin otomatik üretimi (`python -m app.tools.auto_analyze --apply`). Varsayılan KAPALI.
+    # Eşik 40 = arayüzdeki "orta" önem sınırı; gerçek veride (2026-12-15) son 7 günde 18 olay (~günde 3).
+    auto_analysis_enabled: bool = False
+    auto_analysis_min_score: float = 40.0
+    auto_analysis_max_per_run: int = 3
     # M3.9: kapalı kalıplı etki cümlesi (analysis/compose.py). Varsayılan KAPALI: kapalıyken modelin özgün yorum metni aynen saklanır.
     # Örnek incelemesinde (ollama-7) composer'ın bilgi değeri sınırlıydı ve bazı cümleler hedef–etki ilişkisini desteklemiyordu; etiketlemeden sonra yeniden karar.
     analysis_compose_enabled: bool = False
