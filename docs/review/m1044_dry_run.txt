@@ -1,0 +1,7 @@
+# M10.44 kuru çalıştırma — python -m app.tools.retitle_events (salt okunur), 2026-12-15, gerçek DB backend/haber_takip.db
+Değişecek olay: 1 | özeti de değişecek (özet = başlık): 1 | önbellekli YZ analizi olan (yeniden üretilir): 0
+Kontrol edin: seçilen başlık kuralla (şirket/tür/tarih) eklenmiş bir kaynaktan (1): [879]
+  #879   [news_aggregated/FinanzNachrichten, kural]
+         eski: NOK Stock Eyes Third Straight Annual Gain: Nokia Connects The Dots On AI-Native Networks With Nvidia, SK Telecom
+         yeni: Nokia Oyj: Nokia and SK Telecom collaborate on RAN Digital Twin using NVIDIA technology to advance AI-native networks
+Dry run: hiçbir şey yazılmadı (--apply ile yazılır).
