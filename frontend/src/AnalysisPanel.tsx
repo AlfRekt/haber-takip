@@ -12,6 +12,8 @@ const KIND_LABELS: Record<InterpretationKind, string> = {
   mechanism: 'Olası etki mekanizması',
   scenario_positive: 'Olası olumlu senaryo',
   scenario_negative: 'Olası olumsuz senaryo',
+  // M10.55: intent/cause/likelihood the source does not state; hedged, never attributed to the source
+  inference: 'Yapay zekâ çıkarımı (kaynakta yazmıyor)',
 }
 const SUPPORT_LABELS = { insufficient: 'Yetersiz', limited: 'Sınırlı (bağımsız teyit yok)', adequate: 'Yeterli (≥2 bağımsız kaynak)' }
 

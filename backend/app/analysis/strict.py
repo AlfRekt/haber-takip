@@ -33,7 +33,7 @@ ASSERTIVE = re.compile(
     r"her zaman|\bdaima|kesinlikle|[sş]üphesiz|aç[ıi]kça|mutlaka|kuşkusuz", re.I)
 
 # --- niyet / açıklayıcı neden-sonuç ---
-INTENT = re.compile(r"amaç|hedef|niyet|planla|\bplan\b|strateji|kasıt|çaba|gayret|istiyor|talep ed|(?:mak|mek)\s+için|doğrultusunda|"
+INTENT = re.compile(r"amaç|amac[ıi]|hedef|niyet|planla|\bplan\b|strateji|kasıt|çaba|gayret|istiyor|talep ed|(?:mak|mek)\s+için|doğrultusunda|"
                     r"(?:ma|me)\w{0,3}\s+yönelik|maksad[ıi]yla|(?:mak|mek)\s+(?:olabilir|olabilecek|olas[ıi])", re.I)
 # M3.8: 'sonucunda' ÇIKARILDI — "X sonucunda … etkilenebilir" çoğu kez etki yönündedir, açıklayıcı neden değil (v3'te 3 yanlış pozitif / 1 doğru engelleme)
 CAUSAL = re.compile(r"nedeniyle|yüzünden|çünkü|\w+[dt][ıiuü][ğg][ıiuü]\s+için|dolay[ıi]s[ıi]yla|bu yüzden|bu nedenle|sayesinde|kaynaklan|dolay[ıi]\b|etkisiyle|tetikle", re.I)
@@ -225,8 +225,16 @@ def evidence_ref(evidence: str, refs: list[str], ref_texts: dict[str, str]) -> s
     return None
 
 
-def intent_cause_problem(text: str, evidence: str) -> str | None:
+# M10.55: işaretli çıkarım ('inference' türü) kaynağa ATFEDİLEMEZ: kaynağın söylemediği bir niyet/neden "kaynak belirtiyor" diye sunulamaz.
+SOURCE_ATTRIB = re.compile(r"\bgöre\b|belirt(?!isi)|bildir(?:il|iyor|di|ir\b)|öne sürül|ifade ed|iddia ed|aç[ıi]kland[ıi]|kaynak\w*[^.]{0,60}?(?:söyl|aktar|yaz)")
+
+
+def intent_cause_problem(text: str, evidence: str, kind: str = "") -> str | None:
     f, ev = fold(text), fold(evidence)
+    if kind == "inference":
+        # Çıkarım türünde niyet/neden-sonuç serbesttir (çekince ayrıca `unqualified_sentences` ile zorunlu); yalnız kaynağa atfedilemez.
+        m = SOURCE_ATTRIB.search(f)
+        return f"çıkarım kaynağa atfedilmiş («{m.group()}»); kaynakta yazmayan çıkarım kaynak bilgisi gibi sunulamaz" if m else None
     if INTENT.search(f) and not INTENT_MARK.search(ev):
         return "niyet/amaç/strateji ifadesi var ama alıntıda amaç belirten bir dayanak yok"
     if CAUSAL.search(f) and not CAUSE_STRONG.search(ev):
@@ -235,6 +243,34 @@ def intent_cause_problem(text: str, evidence: str) -> str | None:
         if CAUSE_WEAK.search(ev) and REPORTED.search(f):
             return None
         return "açıklayıcı neden-sonuç ifadesi var ama alıntıda neden belirten bir dayanak yok (zamansal sıra 'sonrası/after' neden sayılmaz)"
+    return None
+
+
+# M10.55: kaynakta olmayan KARAR/SONUÇ (dar). Gerçek örnekler: A11/#18 ve #916 "FOMC bildirisiyle faiz oranlarını sabit tutma kararı aldı",
+# M10.54 #916 "faizlerin sabit kalacağı belirtilir" (kaynak yalnız "Federal Reserve issues FOMC statement"). Doğru olan: #1021 "faizleri artırarak"
+# (kaynak "Fed raises interest rates"). Yalnız faiz kararı kapsanır; başka kurum/karar fiili gerçek veride uydurma olarak görülmedi.
+RATE_DECISION = re.compile(r"\bfaiz\w*\s+(?:\w+\s+){0,2}?(sabit\s+(?:tut|kal|b[ıi]rak)|art[ıi]r|yükselt|indir|düşür)\w*")
+RATE_CATEGORY = {"sabit": "hold", "artır": "up", "artir": "up", "yükselt": "up", "indir": "down", "düşür": "down"}
+SRC_RATE = re.compile(r"\brates?\b|interest|fomc|\bfaiz")
+SRC_DECISION = {
+    "hold": re.compile(r"\b(?:holds?|held|keeps?|kept|leaves?|left|maintain\w*|unchanged|steady|pause[sd]?)\b|sabit"),
+    "up": re.compile(r"\b(?:raise[sd]?|raising|hikes?|hiked|hiking|increase[sd]?)\b|art[ıi]r|yükselt"),
+    "down": re.compile(r"\b(?:cuts?|cutting|lower\w*|reduce[sd]?|reducing)\b|indir|düşür"),
+}
+CLAUSE_SPLIT = re.compile(r"[.;,!?]|\s(?:ve|ama|fakat|ancak)\s")
+
+
+def fabricated_outcome(text: str, source_text: str) -> str | None:
+    """Yan tümcede çekincesiz/koşulsuz bir faiz kararı yazılmış ve atıf yapılan kaynak metninde aynı karar (faiz sözcüğü + aynı yön)
+    yoksa nedeni döner. Çekinceli/koşullu yan tümce ('faizleri artırırsa', 'artırabilir') olgu iddiası sayılmaz."""
+    src = fold(source_text)
+    for clause in CLAUSE_SPLIT.split(fold(text)):
+        m = RATE_DECISION.search(clause)
+        if not m or HEDGE.search(clause):
+            continue
+        cat = next(c for k, c in RATE_CATEGORY.items() if m.group(1).startswith(k))
+        if not (SRC_RATE.search(src) and SRC_DECISION[cat].search(src)):
+            return f"kaynakta olmayan faiz kararı («{m.group()[:60]}»); kaynak böyle bir kararı yazmıyor"
     return None
 
 

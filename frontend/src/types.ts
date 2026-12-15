@@ -262,7 +262,7 @@ export interface AnalysisMeta {
   excerpt_available?: boolean // M10.3: en az bir kaynağın kısa yayıncı özeti modele verildi
 }
 
-export type InterpretationKind = 'why_it_matters' | 'affected' | 'mechanism' | 'scenario_positive' | 'scenario_negative'
+export type InterpretationKind = 'why_it_matters' | 'affected' | 'mechanism' | 'scenario_positive' | 'scenario_negative' | 'inference'
 
 export type PredictionDirection = 'up' | 'down'
 

@@ -20,7 +20,8 @@ from .strict import sentences  # 'Inc. ile' gibi kısaltmalar cümle sonu sayıl
 
 SCHEMA_VERSION = "4"  # M10.0: AnalysisContent.prediction (eski kayıtlarda None); M3.9: Interpretation.effect_target/effect_direction/composed (varsayılanlı, eski kayıtlarla uyumlu); M3.8: evidence_ref/speculative, body_available
 
-InterpretationKind = Literal["why_it_matters", "affected", "mechanism", "scenario_positive", "scenario_negative"]
+# M10.55: "inference" = işaretli yapay zekâ çıkarımı (kaynakta yazmayan niyet/neden/olasılık; çekinceli, kaynağa atfedilmeden). Eski kayıtlarda yok.
+InterpretationKind = Literal["why_it_matters", "affected", "mechanism", "scenario_positive", "scenario_negative", "inference"]
 SupportLevel = Literal["insufficient", "limited", "adequate"]
 
 

@@ -25,7 +25,7 @@ from .errors import (InvalidProviderOutput, ProviderAuthFailed, ProviderError, P
 from .concepts import fold, process_concepts_in, ungrounded_concepts
 from .glossary import language_problem
 from .guards import TOKEN_RE, Corpus, unhedged_sentences, ungrounded_numbers, ungrounded_terms
-from .strict import (content_claim_problem, evidence_ref, inference_problem, intent_cause_problem, process_effect_problem,
+from .strict import (content_claim_problem, evidence_ref, fabricated_outcome, inference_problem, intent_cause_problem, process_effect_problem,
                      unqualified_sentences)
 from .permissions import exclusion_reason, local_excerpt_key
 from .predcheck import prediction_problem
@@ -156,7 +156,8 @@ def ground(content: AnalysisContent, valid_refs: set[str], level: SupportLevel, 
 LABELS = {"duplicate": "Tekrar eden yorum", "ref": "Dayanak bulunamadı", "evidence": "Dayanak bulunamadı (alıntı kaynakta yok)", "number": "Kaynakta olmayan sayı",
           "name": "Kaynakta olmayan özel isim", "concept": "Kaynakta dayanağı olmayan kavram", "intent": "Dayanaksız niyet/neden-sonuç ifadesi",
           "unhedged": "Çekincesiz ifade", "language": "Terminoloji/dil denetimi", "inference": "Kesin çıkarım fiili",
-          "process": "Dayanaksız süreç-etki iddiası", "content": "Haber içeriği bilgisi (gövde yok)", "other": "Çıkarıldı"}
+          "process": "Dayanaksız süreç-etki iddiası", "content": "Haber içeriği bilgisi (gövde yok)",
+          "outcome": "Kaynakta olmayan karar/sonuç", "other": "Çıkarıldı"}
 
 
 def ground_detailed(content: AnalysisContent, valid_refs: set[str], level: SupportLevel,
@@ -246,11 +247,15 @@ def ground_detailed(content: AnalysisContent, valid_refs: set[str], level: Suppo
                      f"Alıntının geldiği kaynakta ({ev_ref}) karşılığı olmayan kavram içeriyor ({', '.join(b[0] for b in bad[:3])}); "
                      "bu kavram başka bir kaynakta geçse bile bu kaynakla desteklenmediği için çıkarıldı.")
                 continue
+            why = fabricated_outcome(i.text, corpus.ref_texts[ev_ref])  # M10.55
+            if why:
+                drop("interpretations", i.text, "outcome", f"{why}; kaynakta olmayan bir olay/sonuç olmuş gibi yazılamaz, çıkarıldı.")
+                continue
             why = process_effect_problem(i.text, i.evidence, process_concepts_in(i.text))
             if why:
                 drop("interpretations", i.text, "process", f"{why}; kaynakta açık dayanak olmadığı için çıkarıldı.")
                 continue
-            why = intent_cause_problem(i.text, i.evidence)
+            why = intent_cause_problem(i.text, i.evidence, i.kind)
             if why:
                 drop("interpretations", i.text, "intent", f"{why}; kaynakta açık dayanak olmadığı için çıkarıldı.")
                 continue
@@ -353,6 +358,7 @@ def _ground_prediction(pred: Prediction | None, valid_refs: set[str], corpus: Co
                    or (f"kaynakta olmayan sayı ({', '.join(nums[:3])})" if nums else None)
                    or (f"kaynakta olmayan özel isim ({', '.join(terms[:3])})" if terms else None)
                    or (f"atıf yapılan kaynakta karşılığı olmayan kavram ({', '.join(b[0] for b in bad[:3])})" if bad else None)
+                   or fabricated_outcome(text, cited)  # M10.55: tahmin gerekçesinde/karşı argümanda uydurma faiz kararı
                    or content_claim_problem(text, "") or (f"Terminoloji/dil denetimi: {lang}" if lang else None))
             if why:
                 drop("prediction", it.rationale, "other", f"{why}; model bilgisi kaynaklı tahmin gibi sunulmaz, tahmin kaydedilmedi.", label)

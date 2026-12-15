@@ -145,7 +145,7 @@ def test_new_model_json_fields_are_parsed_and_unknown_direction_becomes_empty():
 
 
 def test_versions_and_response_schema_carry_the_new_controlled_fields():
-    assert SCHEMA_VERSION == "4" and prompts.PROMPT_VERSION == "ollama-13"  # M10.22 (ollama-12: M10.4)
+    assert SCHEMA_VERSION == "4" and prompts.PROMPT_VERSION == "ollama-15"  # M10.55 (ollama-14: M10.54)
     props = prompts.response_schema(["S1"])["properties"]["interpretations"]["items"]["properties"]
     assert props["effect_direction"]["enum"] == ["increase", "decrease", "change", "unclear"] and "effect_target" in props
     assert "effect_target" in prompts.SYSTEM and "Never guess a direction" in prompts.SYSTEM

@@ -71,6 +71,17 @@ def test_run_writes_analysis_and_second_selection_is_empty(session_factory):
         assert aa.candidates(db, TODAY, 40, {})[0] == []  # gereksiz yeniden üretim yok
 
 
+def test_prompt_version_change_does_not_trigger_bulk_regeneration(session_factory):
+    """M10.54: yeni PROMPT_VERSION önbellek anahtarını değiştirir; eski istemle analizi olan olay yine aday OLMAZ."""
+    with session_factory() as db:
+        mk(db, "a")
+        aa.run(db, provider(), aa.candidates(db, TODAY, 40, {})[0], {})
+        row = db.scalar(select(EventAnalysisRow))
+        row.prompt_version, row.input_hash = "ollama-13/ctx4096", "eski-istem-anahtari"
+        db.commit()
+        assert aa.candidates(db, TODAY, 40, {})[0] == []
+
+
 def test_invalid_output_counts_attempt_and_continues_unavailable_stops(session_factory):
     with session_factory() as db:
         a, b, c = mk(db, "a", score=50), mk(db, "b", score=45), mk(db, "c", score=41)

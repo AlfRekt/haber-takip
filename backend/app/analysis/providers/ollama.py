@@ -112,7 +112,11 @@ def parse_content(text: str) -> AnalysisContent:
                                             evidence=_clip(str(i.get("evidence") or ""), 200),
                                             effect_target=_clip(str(i.get("effect_target") or ""), 100),
                                             effect_direction=_direction(i.get("effect_direction")))
-                             for i in _list(obj, "interpretations")],
+                             for i in _list(obj, "interpretations")]
+                            # M10.55: işaretli çıkarım ayrı alanda gelir (zorunlu değil: eski çıktılar geçerli kalır)
+                            + [Interpretation(kind="inference", text=_clip(i["text"]), basis_refs=list(i["refs"]), confidence="low",
+                                              evidence=_clip(str(i.get("evidence") or ""), 200))
+                               for i in _list(obj, "inferences")],
             watch_items=[_clip(w, 200) for w in watch],
             prediction=_prediction(obj.get("prediction")),
         )

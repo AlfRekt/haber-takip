@@ -26,6 +26,7 @@ const analysis = (over: Partial<EventAnalysis['meta']> = {}): EventAnalysis => (
       { kind: 'why_it_matters', text: '[ŞABLON] Konu: Ürün ve teknoloji.', basis_refs: ['S1'], confidence: 'low' },
       { kind: 'scenario_positive', text: '[ŞABLON] Olumlu senaryo.', basis_refs: ['S1'], confidence: 'low' },
       { kind: 'scenario_negative', text: '[ŞABLON] Olumsuz senaryo.', basis_refs: ['S1'], confidence: 'low' },
+      { kind: 'inference', text: 'Şirket pazar payını korumak istiyor olabilir.', basis_refs: ['S1'], confidence: 'low' },
     ],
     counterarguments: [{ text: 'Tek kaynak kümesi.', source_refs: ['S1'] }],
     unknowns: [{ question: 'Olay bağımsız kaynaklarla teyit edildi mi?', reason: 'Bağımsız kaynak yok.' }],
@@ -80,6 +81,10 @@ describe('olay analizi (M3.3, mock)', () => {
     expect(screen.getByTestId('analysis-claims')).toHaveTextContent('doğrulanmadı')
     expect(screen.getByTestId('analysis-scenario_positive')).toHaveTextContent('[ŞABLON] Olumlu senaryo.')
     expect(screen.getByTestId('analysis-scenario_negative')).toBeInTheDocument()
+    // M10.55: marked AI inference has its own heading inside the AI section, not among facts/claims
+    const inf = screen.getByTestId('analysis-inference')
+    expect(inf).toHaveTextContent('Yapay zekâ çıkarımı (kaynakta yazmıyor)')
+    expect(screen.getByTestId('analysis-facts')).not.toHaveTextContent('pazar payını')
     expect(screen.getByTestId('analysis-counter')).toHaveTextContent('Tek kaynak kümesi.')
     expect(screen.getByTestId('analysis-unknowns')).toHaveTextContent('teyit edildi mi?')
   })
