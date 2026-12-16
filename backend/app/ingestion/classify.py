@@ -209,6 +209,10 @@ CONTENT: list[Rule] = [
     Rule("content.dividend", "dividend", "event",
          (_p(r"\b(declares?|raises?|increases?)\b.*\bdividend\b|\bshare (repurchase|buyback)\b|\bstock split\b"),), description="temettü/geri alım ifadesi"),
     Rule("content.product_tech", "product_tech", "event", (_PRODUCT_VERB, _PRODUCT_NOUN), description="ürün fiili + ürün/teknoloji adı"),
+    # M10.60: şirket duyurularında yayına alınma ifadesi tek başına özgül ("Apple HomeView available today", "Introducing Lyria 4")
+    Rule("content.product_available", "product_tech", "event",
+         (_p(r"\b(now available|available (today|starting today)|out now)\b|^\s*(introducing|meet the new)\b"),),
+         description="özgül yayına alınma ifadesi ('available today', 'out now', 'Introducing …', 'Meet the new …')"),
     Rule("content.product_announced", "product_tech", "event", (_PRODUCT_GENERIC_VERB, _PRODUCT_SPECIFIC_NOUN),
          description="'announces' + ÖZGÜL ürün adı"),
     # ---- M7.1: news_aggregated/company_pr sınıflandırılmamış başlıklarından çıkan kurallar ----
@@ -225,7 +229,8 @@ CONTENT: list[Rule] = [
          (_p(r"\b(reinstat\w*|resign(s|ed|ation)?|steps? down|stepped down|ousts?|ousted)\b"), _APPOINT_ROLE),
          description="göreve iade/istifa fiili + görev"),
     Rule("content.congress_hearing", "legal_regulatory", "event",
-         (_p(r"\b(testif\w*|testimon(y|ies)|hearings?|scrutiny|subpoena\w*|grill\w*|questioned|questioning|under oath|deposition)\b"),
+         (_p(r"\b(testif\w*|testimon(y|ies)|hearings?|scrutiny|subpoena\w*|grill\w*|questioned|questioning|under oath|deposition"
+             r"|queried|probing|answered questions|contradicted)\b"),  # M10.60
           _p(r"\b(congress(ional)?|senate|senators?|lawmakers?|capitol hill|house (committees?|panels?|intelligence|oversight)|by the house)\b")),
          description="ifade/oturum/denetim + Kongre (M10.29: testimony, questioned/questioning, under oath, congressional, House panel)"),
     Rule("content.layoff", "restructuring", "event",
@@ -328,7 +333,7 @@ COMMENTARY: list[Rule] = [
              r"|opened|positions?|holdings?|purchased)\b")),
          description="ünlü yatırımcı/fon pozisyonu yazısı (yatırımcı/13F + pozisyon işareti; 2 sinyal)"),
     Rule("commentary.pundit", "commentary", "document",
-         (_p(r"\b(jim cramer|cramer's|dan ives|gary black|suze orman|scott galloway|george noble|anthony scaramucci|zacks|motley fool)\b"),),
+         (_p(r"\b(jim cramer|cramer'?s?|dan ives|gary black|suze orman|scott galloway|george noble|anthony scaramucci|zacks|motley fool)\b"),),
          description="bilinen piyasa yorumcusu/öneri servisi adı"),
     Rule("commentary.personal_finance", "commentary", "document",
          (_p(r"\b\d{2}-year-old\b|\birs\b|\bkiddie tax\b|\bcapital gains tax\b|\byour \$[\d,]+|\byou'?d need\b"
@@ -345,6 +350,34 @@ COMMENTARY: list[Rule] = [
              r"|\bshould (worry|be worried)\b|\bquestions that matter\b|\bstocks that explain\b|\bchart of the day\b|\bthat's \$[\d.,]+"),),
          # 'Here's what that means' / 'Experts weigh in' EKLENMEDİ: kuru denemede gerçek haberin (10-Q gecikmesi) kuyruğunda görüldü
          description="yorum çerçevesi ('That's a big problem for…', 'Bad news for…', 'Chart of the Day', 'That's $90 billion')"),
+]
+
+# ---------------- M10.60: yalnız TÜRÜ BOŞ kalan news_aggregated başlıklar için yorum/fiyat hareketi kalıpları ----------------
+# İçerik kuralı bir tür verdiyse UYGULANMAZ (dolu tür hiçbir zaman değişmez): "TSMC Stocks Slide 2.62% as China Curbs…"
+# export_control kalır. Ölçüm: docs/review/m1060_empty_types.md (dolu türlü olaylarda eşleşen başlıklar orada).
+# M7.2/M7.5 kararları korunur: 'Why … shares fell today', 'Acme, 3 other chip stocks fall after …', 'Will Acme buy Widgetco?',
+# 'Is Acme under investigation?' olay kalır (soru kuralı why/how ile başlayanları ve M&A/dava sözcüklü soruları almaz).
+_STOCK_MOVE = (r"(sinks?|sank|slides?|slid|falls?|fell|drops?|dropped|jumps?|jumped|soars?|soared|surges?|surged|tumbles?|tumbled"
+               r"|plunges?|plunged|rall(y|ies|ied)|climbs?|climbed|gains?|gained|rises?|rose|slumps?|slumped|dips?|dipped|spikes?"
+               r"|spiked|pops?|popped|(is )?(up|down))")
+COMMENTARY_FALLBACK: list[Rule] = [
+    Rule("commentary.question_title", "commentary", "document", (_p(r"\?\s*['\"]?\s*$"),),
+         none_of=(_p(r"^\s*(why|how)\b|\b(acquir\w*|merg\w*|takeover|investigat\w*|probe|sued?|lawsuit|charged|indict\w*)\b"
+                     r"|\bbuys? (?!the dip\b|now\b|or\b)\w"),),
+         description="soru ile biten başlık (analiz/yorum yazısı; why/how ile başlayan ve M&A/dava sorusu hariç)"),
+    Rule("commentary.stock_price_move", "commentary", "document",
+         (_p(r"\b(stocks?|shares)\b"), _p(rf"\b{_STOCK_MOVE}\s+(as much as |nearly |over |about |up to )?\d+(\.\d+)?\s?%")),
+         description="hisse + yüzde fiyat hareketi ('Microsoft Stocks Fall 2.9% as …')"),
+    Rule("commentary.stock_in_focus", "commentary", "document",
+         (_p(r"\b(stocks?|shares) (in focus|faces?|puts?)\b|\bin focus\b|\bwatchlists?\b"),),
+         description="'… Stock In Focus' / 'Stock Faces …' / 'watchlist'"),
+    Rule("commentary.analyst_action", "commentary", "document",
+         (_p(r"\b(upgrades?|downgrades?|upgraded|downgraded|price target|focus list|initiates? coverage|reiterates?|overweight"
+             r"|buy rating|sell rating)\b"),),
+         description="analist notu (hedef fiyat, not artırma/indirme, odak listesi)"),
+    Rule("commentary.analyst_says", "commentary", "document",
+         (_p(r"\banalysts? says?\b|\b(per|according to) an? (investor|analyst)\b"),),
+         description="'Analysts Say' / 'per an Investor/Analyst'"),
 ]
 
 # ---------------- M7.4: haftalık özet/derleme yazıları (yalnız news_aggregated) ----------------
@@ -370,7 +403,8 @@ ROUNDUP: list[Rule] = [
     Rule("roundup.market_wrap", "roundup", "document",
          (_p(r"^\s*stock market (today|midday|close)\b|\blive coverage\b|\bdow jones futures\b|^\s*(dow|s&p 500|nasdaq)[\w ,&]* futures\b"
              r"|^\s*update:\s*(us )?equit|\b(asian|european) (stocks|shares)\b|\bwallstreetbets\b|^\s*social buzz\b"
-             r"|\bwhat'?s moving (the )?markets\b"),),  # M10.58: Investing.com günlük bülteni (#778)
+             r"|\bwhat'?s moving (the )?markets\b"  # M10.58: Investing.com günlük bülteni (#778)
+             r"|^\s*(s&p 500|nasdaq|dow( jones)?|wall street) today\b"),),  # M10.60
          description="günlük piyasa özeti ('Stock Market Today', 'Dow Jones Futures', 'Live Coverage', 'Asian stocks…', "
                      "'What's moving markets')"),
 ]
@@ -437,7 +471,7 @@ def classify_source(title: str, publisher: str | None, source_type: str | None) 
     if pub.casefold().replace(" ", "") in OPINION_PUBLISHERS:
         return Classification("commentary", "document", "commentary.publisher",
                               f"yayıncı görüş platformu: {pub}; olay listesine girmez")
-    for rule in COMMENTARY:
+    for rule in COMMENTARY + (COMMENTARY_FALLBACK if not base.event_type else []):
         if _matches(rule, t):
             return Classification("commentary", "document", rule.id,
                                   f"yorum/analiz yazısı ({rule.description}); olay listesine girmez")

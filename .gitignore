@@ -29,3 +29,7 @@ docs/review/m1054/*.json
 docs/review/m1055/*.json
 docs/review/m1056/
 docs/review/m1057/
+
+# M10.60: ölçüm ara çıktıları başlık listeleri içerir (Alpaca başlıkları dahil); git dışı
+docs/review/m1060/*.json
+docs/review/m1060/*.txt
