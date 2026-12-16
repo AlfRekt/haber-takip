@@ -70,6 +70,14 @@ def strip_stale_notes(db: Session, apply: bool = False) -> int:
     return n
 
 
+def _source_backed_type(e: Event, cls) -> bool:
+    """M10.59: birleşmiş/çok kaynaklı olayın dolu türü, yalnız korunan başlık tür vermiyor diye boşa çekilmez — kaynak
+    başlıklarından biri hâlâ aynı türü veriyorsa olay olduğu gibi kalır (tür ve birleşmede alınan `score_inputs` korunur).
+    `regroup.apply` kuralıyla tutarlı (#826/#839/#252). Hiçbir kaynak türü desteklemiyorsa (kural kaldırıldıysa) eski davranış."""
+    return (len(e.sources) > 1 and bool(e.event_type) and cls.kind == "event" and not cls.event_type
+            and any(classify_source(s.title or "", s.publisher, s.source_type).event_type == e.event_type for s in e.sources))
+
+
 def reclassify(db: Session, apply: bool = False, type_changes_only: bool = False) -> list[Change]:
     """`type_changes_only` (M10.29): yalnız olay türü/kind DEĞİŞEN olaylar. Yalnız puan girdisi değişenler atlanır; ör. M10.24'te
     duyuru türüne göre yeniden puanlanan resmî duyurular burada başlık-öncülü puana GERİ DÖNMEZ."""
@@ -80,6 +88,8 @@ def reclassify(db: Session, apply: bool = False, type_changes_only: bool = False
         # M7.2: yorum kuralları ancak TÜM kaynaklar aynı türdeyse (news_aggregated) ve yayıncı sinyali tek yayıncıysa
         types, pubs = {s.source_type for s in e.sources}, {s.publisher for s in e.sources}
         cls = classify_source(e.title, pubs.pop() if len(pubs) == 1 else None, types.pop() if len(types) == 1 else None)
+        if _source_backed_type(e, cls):
+            continue
         inputs = provisional_inputs_for_title(cls.event_type, bool(e.companies), e.title) if cls.kind == "event" else {}
         new_score, factors = score(inputs)
         if (e.event_type, e.kind, e.classification_note, e.score_inputs) == (cls.event_type, cls.kind, cls.note, inputs):

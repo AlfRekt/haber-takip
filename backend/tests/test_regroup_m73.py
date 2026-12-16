@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy import select
 
 from app.models import Event, EventAnalysisRow, MergeSuggestion, SourceArticle
-from app.regroup import MERGED_KIND, apply, ensure_merge_schema, event_merges, plan, resolve_event_id
+from app.regroup import MERGED_KIND, Plan, PlannedMerge, apply, ensure_merge_schema, event_merges, plan, resolve_event_id
 from app.scoring import score
 from app.tools import regroup_events
 from app.verification import verify
@@ -57,6 +57,18 @@ def test_type_known_later_pair_merges_without_losing_articles(sdb):
     target = sdb.get(Event, a.id)
     assert target.score_inputs["novelty"] == 0.9 and target.importance_score == score({"novelty": 0.9})[0]
     assert target.tickers == [{"ticker": "KRG", "basis": "demo"}]
+
+
+def test_merge_keeps_type_when_target_type_is_empty(sdb):
+    # M10.58 (#826): the kept event had no type, the merged one had a type -> the type survives
+    a = ev(sdb, "Kurgu Demo indicted", etype="")
+    b = ev(sdb, "Kurgu Demo exec charged", etype="legal_regulatory", publisher="Demo Yayın B")
+    c = ev(sdb, "Kurgu Demo shares fall", etype="earnings", publisher="Demo Yayın C")
+    sdb.commit()
+    apply(sdb, Plan(merges=[PlannedMerge(from_id=b.id, into_id=a.id, reasons=[])]))
+    assert sdb.get(Event, a.id).event_type == "legal_regulatory"
+    apply(sdb, Plan(merges=[PlannedMerge(from_id=c.id, into_id=a.id, reasons=[])]))
+    assert sdb.get(Event, a.id).event_type == "legal_regulatory"  # a known type is never overwritten
 
 
 @pytest.mark.parametrize("kw", [

@@ -192,6 +192,8 @@ def apply(db: Session, p: Plan, now: datetime | None = None) -> dict:
             a.sources.append(s)  # re-parents s (not an orphan, so cascade delete-orphan does not fire)
         a.companies, a.sectors = _union(list(a.companies or []), b.companies or []), _union(list(a.sectors or []), b.sectors or [])
         a.countries = _union(list(a.countries or []), b.countries or [])
+        if not a.event_type and b.event_type:  # M10.58: the kept event's empty type must not drop the merged one's (#826)
+            a.event_type = b.event_type
         a.tickers = merge_tickers(a.tickers, [(t["ticker"], t["basis"]) for t in b.tickers or []])
         a.score_inputs = merged_inputs(a.score_inputs or {}, b.score_inputs or {})
         a.importance_score, a.score_factors = score(a.score_inputs)

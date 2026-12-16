@@ -369,8 +369,10 @@ ROUNDUP: list[Rule] = [
     # M10.39: günlük piyasa özeti / gün içi akış. Birden çok hisseye değinir; başlıktaki şirket tek bir olayın öznesi değildir.
     Rule("roundup.market_wrap", "roundup", "document",
          (_p(r"^\s*stock market (today|midday|close)\b|\blive coverage\b|\bdow jones futures\b|^\s*(dow|s&p 500|nasdaq)[\w ,&]* futures\b"
-             r"|^\s*update:\s*(us )?equit|\b(asian|european) (stocks|shares)\b|\bwallstreetbets\b|^\s*social buzz\b"),),
-         description="günlük piyasa özeti ('Stock Market Today', 'Dow Jones Futures', 'Live Coverage', 'Asian stocks…')"),
+             r"|^\s*update:\s*(us )?equit|\b(asian|european) (stocks|shares)\b|\bwallstreetbets\b|^\s*social buzz\b"
+             r"|\bwhat'?s moving (the )?markets\b"),),  # M10.58: Investing.com günlük bülteni (#778)
+         description="günlük piyasa özeti ('Stock Market Today', 'Dow Jones Futures', 'Live Coverage', 'Asian stocks…', "
+                     "'What's moving markets')"),
 ]
 
 # ---------------- M10.8: iş ortağı / ekosistem basın bültenleri (yalnız news_aggregated) ----------------

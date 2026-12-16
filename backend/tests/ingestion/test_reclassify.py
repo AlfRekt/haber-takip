@@ -47,6 +47,38 @@ def test_dry_run_writes_nothing_and_apply_updates_only_classification_fields(ses
         assert reclassify(db, apply=True) == []  # idempotent
 
 
+def _merged(db, slug, moved_title):
+    """#826 benzeri: korunan olayın başlığı tür vermez; birleşmede taşınan kaynak tür verir (regroup.apply türü korumuştur)."""
+    kept = "Justice Department indicts Chinese executive in Nvidia chip smuggling case"
+    eid = mk(db, slug, kept, provider="gnews", etype="legal_regulatory")
+    e = db.get(Event, eid)
+    e.score_inputs = {"financial_magnitude": 0.7, "regulatory_impact": 0.5}
+    e.sources[0].source_type = "news_aggregated"
+    e.sources.append(SourceArticle(url=f"https://x/{slug}-moved", title=moved_title, publisher="Q", published_at=T,
+                                   ingested_at=T, source_type="news_aggregated", provider="gnews", attached_by_rule=True))
+    db.commit()
+    return eid
+
+
+def test_merged_event_keeps_source_backed_type_and_merged_score(session_factory):
+    """M10.59: dolu tür, kaynaklardan biri hâlâ onu veriyorsa boşa çekilmez; birleşik puan girdileri korunur."""
+    with session_factory() as db:
+        eid = _merged(db, "m", "DOJ links Megaspeed to alleged Nvidia chip smuggling")
+        assert reclassify(db, type_changes_only=True) == [] and reclassify(db) == []
+        assert reclassify(db, apply=True) == []
+        db.expire_all()
+        e = db.get(Event, eid)
+        assert (e.event_type, e.importance_score) == ("legal_regulatory", 99.0)
+        assert e.score_inputs == {"financial_magnitude": 0.7, "regulatory_impact": 0.5}
+
+
+def test_merged_event_without_source_support_is_still_reclassified(session_factory):
+    """Hiçbir kaynak başlığı türü desteklemiyorsa (ör. kural kaldırıldı) eski davranış: tür boşa çekilir."""
+    with session_factory() as db:
+        eid = _merged(db, "n", "Our thoughts on the future")
+        assert [(c.event_id, c.after[0]) for c in reclassify(db, type_changes_only=True)] == [(eid, "")]
+
+
 def _wire_event(db):
     """Eski kayıt: PR Newswire URL'li gnews kaydı `news_aggregated` olarak saklanmış + bağımsız bir haber → corroborated."""
     from app.verification import verify

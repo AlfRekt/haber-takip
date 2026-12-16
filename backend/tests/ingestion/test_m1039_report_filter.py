@@ -26,6 +26,9 @@ AGG = "news_aggregated"
     ("Stock Market Today: Dow Drops 1,000 Points On Inflation Data; Broadcom, Nvidia Are Key Movers (Live Coverage)", "roundup.market_wrap"),
     ("Dow Jones Futures Fall After Nvidia 10-Q Filing, Strong Broadcom Earnings; CPI Inflation Due", "roundup.market_wrap"),
     ("Asian stocks are mixed as the Nvidia inquiry widens in the US", "roundup.market_wrap"),
+    # M10.58 (#778): two days of this daily bulletin were grouped into one event
+    ("Nvidia filing uncertainty, Fed decision and oil prices - What’s moving markets", "roundup.market_wrap"),
+    ("Nvidia 10-Q filing deadline; Fed decision ahead - what's moving markets", "roundup.market_wrap"),
     ("Global Document AI Market Report - 2026 Edition: Size, Share, Trends and Forecast to 2030 Featuring ABBYY", "routine.market_research"),
     ("Trends & Strategies Shaping the $5.68 Billion AI Image Recognition Market 2026-2031 Featuring Google", "routine.market_research"),
 ])
