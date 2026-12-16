@@ -300,3 +300,73 @@ def process_effect_problem(text: str, evidence: str, risk_concepts: list[tuple[s
         return (f"'{missing[0]}' sürecine ilişkin somut bir etki iddiası var ama dayanak alıntıda bu süreç geçmiyor; "
                 "bir olgunun (ör. şirketin inkârı) sürecin gidişini etkilediği kaynaktan çıkmıyor")
     return None
+
+
+# ---- M10.56: çıkarım/senaryo kalite korumaları (dar; yalnız 'inference' ve 'scenario_*' türlerine uygulanır) ----
+# Gerçek örnek: analiz #41 (olay #1292) olumsuz senaryo "kısıtlamalar artarsa … pozitif etki". Yalnız AÇIK değerlendirme sözcükleri
+# ve hedef için iyi/kötü olduğu açık isim+yön çiftleri aranır (tek başına "azalabilir" hedefe göre iyi de kötü de olabilir).
+GOOD_WORDS = re.compile(r"\bolumlu|\bpozitif|de[gğ]er kazan|fayda")
+BAD_WORDS = re.compile(r"\bolumsuz|\bnegatif|bask[ıi] alt[ıi]nda|zarar gör")
+# Hedef için iyi/kötü olduğu açık (isim + yön) çiftleri. iter2 gerçek örnekleri: olumsuz senaryoda "maliyetleri azalabilir" (#668, #682).
+_UP, _DOWN = r"(?:art|yüksel)", r"(?:azal|düş|gerile)"
+_PLUS = r"(?:gelir|sat[ıi][sş]|kâr|kar(?:[ıi]\b|lar|l[ıi]l)|talep|yat[ıi]r[ıi]m|güven|de[gğ]er)\w*"
+_MINUS = r"(?:maliyet|risk|zarar|kay[ıi]p|kayb)\w*"
+GOOD_PAIR = re.compile(rf"{_PLUS}\s+(?:\w+\s+)?{_UP}|{_MINUS}\s+(?:\w+\s+)?{_DOWN}")
+BAD_PAIR = re.compile(rf"{_PLUS}\s+(?:\w+\s+)?{_DOWN}|{_MINUS}\s+(?:\w+\s+)?{_UP}")
+
+# Analiz #41 (olay #1292): olumlu senaryo "kısıtlamaları artarsa … pozitif etki", olumsuz senaryo "kısıtlamaları azalırsa … negatif etki".
+# Etkilenen şirket için yük olan bir kısıtlamanın ARTMASI olumlu senaryonun, KALKMASI olumsuz senaryonun koşulu olamaz (koşul = ilk virgüle kadar).
+_BURDEN = r"(?:k[ıi]s[ıi]tlama|yasak|yapt[ıi]r[ıi]m|tarife|gümrük vergi|soru[sş]turma|dava|ceza)\w*\s+(?:\w+\s+)?"
+BURDEN_UP = re.compile(_BURDEN + r"(?:art|yüksel|geni[sş]le|s[ıi]k[ıi]la[sş]|uza)")
+BURDEN_DOWN = re.compile(_BURDEN + r"(?:azal|kald[ıi]r[ıi]l|sona er|gev[sş]e|dü[sş])")
+
+
+def scenario_polarity_problem(kind: str, text: str) -> str | None:
+    """Senaryonun SONUÇ kısmı (ilk virgülden sonrası; yoksa tüm metin) etiketin tersi yönde açık bir değerlendirme ("olumlu", "olumsuz")
+    ya da açık bir isim+yön çifti ("maliyetleri azalabilir", "gelirleri artabilir") içeriyor ve etiket yönünde hiçbir işaret yoksa."""
+    if kind not in ("scenario_positive", "scenario_negative"):
+        return None
+    f = fold(text)
+    result = f.split(",", 1)[1] if "," in f else f
+    pos = kind == "scenario_positive"
+    wrong = (BAD_WORDS.search(result) or BAD_PAIR.search(result)) if pos else (GOOD_WORDS.search(result) or GOOD_PAIR.search(result))
+    right = (GOOD_WORDS.search(result) or GOOD_PAIR.search(result)) if pos else (BAD_WORDS.search(result) or BAD_PAIR.search(result))
+    if wrong and not right:
+        return f"{'olumlu' if pos else 'olumsuz'} senaryonun sonucu ters yönde («{wrong.group()}»): koşul ile etki yönü çelişiyor"
+    m = (BURDEN_UP if pos else BURDEN_DOWN).search(f.split(",", 1)[0])
+    if m:
+        return f"{'olumlu' if pos else 'olumsuz'} senaryonun koşulu ters yönde («{m.group()}»): kısıtlama/yaptırım koşulu ile etki yönü çelişiyor"
+    return None
+
+
+STOP = {"eğer", "eger", "bu", "ve", "ile", "için", "icin", "bir", "daha", "olabilir", "olarak", "gibi", "çok", "cok", "de", "da"}
+
+
+def _stems(text: str) -> set[str]:
+    return {w[:5] for w in re.findall(r"\w+", fold(text)) if len(w) >= 3 and w not in STOP}
+
+
+def near_duplicate(text: str, others: list[str], threshold: float = 0.6) -> str | None:
+    """Sözcük köklerinin (ilk 5 harf) Jaccard benzerliği eşiği aşan önceki bir yorum varsa (çıkarım/senaryo yeni bir şey söylemiyor)."""
+    a = _stems(text)
+    for o in others:
+        b = _stems(o)
+        if a and b and len(a & b) / len(a | b) >= threshold:
+            return f"önceki bir yorumla büyük ölçüde aynı («{o[:60]}»)"
+    return None
+
+
+# Yön bildirmeyen "etkileyebilir": kim/ne yönde belli değil (M10.56 iter1: "ABD ekonomik büyüme hızını etkileyebilir.").
+VAGUE_EFFECT = re.compile(r"etkile\w*|etki (?:ed|yarat|yap)\w*")
+DIRECTION = re.compile(r"art[ıia]|azal|düş|yüksel|kolaylaş|zorlaş|hızlan|yavaşla|genişle|daral|güçlen|zayıfla|kazan|kaybet|kayb|"
+                       r"başla|dur(?:dur|ur|abil)|kesil|olumlu|olumsuz|iyileş|kötüleş|gerile|sınırla|kısıtla")
+
+
+def vague_effect_problem(kind: str, text: str) -> str | None:
+    """Çıkarım/senaryo yalnız 'etkileyebilir' diyor ve hiçbir yön (artma/azalma/kolaylaşma…) bildirmiyorsa: yeni bilgi yok."""
+    if kind not in ("inference", "scenario_positive", "scenario_negative"):
+        return None
+    f = fold(text)
+    if VAGUE_EFFECT.search(f) and not DIRECTION.search(VAGUE_EFFECT.sub("", f)):
+        return "yalnız 'etkileyebilir' diyor; etkinin yönü (artma/azalma, kolaylaşma/zorlaşma…) yok"
+    return None

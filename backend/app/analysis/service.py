@@ -25,7 +25,8 @@ from .errors import (InvalidProviderOutput, ProviderAuthFailed, ProviderError, P
 from .concepts import fold, process_concepts_in, ungrounded_concepts
 from .glossary import language_problem
 from .guards import TOKEN_RE, Corpus, unhedged_sentences, ungrounded_numbers, ungrounded_terms
-from .strict import (content_claim_problem, evidence_ref, fabricated_outcome, inference_problem, intent_cause_problem, process_effect_problem,
+from .strict import (content_claim_problem, evidence_ref, fabricated_outcome, inference_problem, intent_cause_problem, near_duplicate,
+                     process_effect_problem, scenario_polarity_problem, vague_effect_problem,
                      unqualified_sentences)
 from .permissions import exclusion_reason, local_excerpt_key
 from .predcheck import prediction_problem
@@ -157,7 +158,8 @@ LABELS = {"duplicate": "Tekrar eden yorum", "ref": "Dayanak bulunamadı", "evide
           "name": "Kaynakta olmayan özel isim", "concept": "Kaynakta dayanağı olmayan kavram", "intent": "Dayanaksız niyet/neden-sonuç ifadesi",
           "unhedged": "Çekincesiz ifade", "language": "Terminoloji/dil denetimi", "inference": "Kesin çıkarım fiili",
           "process": "Dayanaksız süreç-etki iddiası", "content": "Haber içeriği bilgisi (gövde yok)",
-          "outcome": "Kaynakta olmayan karar/sonuç", "other": "Çıkarıldı"}
+          "outcome": "Kaynakta olmayan karar/sonuç", "polarity": "Senaryo yönü çelişkili", "vague": "Yönsüz/genel ifade",
+          "similar": "Yoruma çok benzeyen çıkarım/senaryo", "other": "Çıkarıldı"}
 
 
 def ground_detailed(content: AnalysisContent, valid_refs: set[str], level: SupportLevel,
@@ -272,6 +274,16 @@ def ground_detailed(content: AnalysisContent, valid_refs: set[str], level: Suppo
                 drop("interpretations", i.text, "unhedged",
                      f"Çekincesiz/genelleyici ifade içeriyor («{bad_sents[0][:80]}»); yorumlar 'olabilir/olası/eğer' gibi çekinceli olmalı.",
                      "Çekincesiz kesin yargı içeren yorum")
+                continue
+            # M10.56: çıkarım/senaryo kalite korumaları (yalnız inference/scenario_* türleri; diğer türlerde None döner)
+            why, code = scenario_polarity_problem(i.kind, i.text), "polarity"
+            if not why:
+                why, code = vague_effect_problem(i.kind, i.text), "vague"
+            if not why and i.kind in ("inference", "scenario_positive", "scenario_negative"):
+                # olumlu/olumsuz senaryo çifti bilerek ayna cümledir ("kaldırılırsa … artabilir" / "artarsa … azalabilir"): birbirine karşı denetlenmez
+                why, code = near_duplicate(i.text, [k.text for k in interps if not (i.kind.startswith("scenario") and k.kind.startswith("scenario"))]), "similar"
+            if why:
+                drop("interpretations", i.text, code, f"{why}; gösterilmedi.")
                 continue
             # M3.9: tüm mevcut denetimleri GEÇEN yorumda hedef/yön doğrulanırsa cümleyi kod kurar (dar grup; doğrulanamazsa model metni aynen kalır)
             # Varsayılan KAPALI (`settings.analysis_compose_enabled`; `compose` verilirse o geçerli): kapalıyken model metni aynen kalır, composed=False
