@@ -378,7 +378,64 @@ COMMENTARY_FALLBACK: list[Rule] = [
     Rule("commentary.analyst_says", "commentary", "document",
          (_p(r"\banalysts? says?\b|\b(per|according to) an? (investor|analyst)\b"),),
          description="'Analysts Say' / 'per an Investor/Analyst'"),
+    # M10.62: analist notu kalıpları genişletildi (docs/review/m1062_rules.md)
+    Rule("commentary.analyst_rating", "commentary", "document",
+         (_p(r"\b(kept|keeps|maintains?|maintained|reiterated) (its |a |the )?(buy|sell|hold|outperform|neutral|overweight"
+             r"|underweight) ?(rating)?\b|\b(stock|share) targets?\b"),),
+         description="analist notu ('kept its Buy', 'stock target')"),
+    Rule("commentary.bank_view", "commentary", "document",
+         (_p(r"\b(goldman( sachs)?|morgan stanley|jpmorgan|bofa|bank of america|citi|ubs|barclays|wedbush|bernstein|jefferies"
+             r"|wells fargo|evercore|mizuho|deutsche bank|hsbc)('s)?\b"),
+          _p(r"\b(tone|view|stance|bullish|bearish|target|rating)\b")),
+         description="banka/aracı kurum adı + görüş/hedef/not (2 sinyal; 'Goldman's tone on Nvidia shifted')"),
 ]
+
+# M10.62: yalnız TÜRÜ BOŞ news_aggregated başlıklar için piyasa özeti kalıpları (ajans köşe adları, çok endeksli başlık)
+ROUNDUP_FALLBACK: list[Rule] = [
+    Rule("roundup.wire_column", "roundup", "document",
+         (_p(r"^\s*morning bid\b|^\s*global markets\s*-|\basia (stocks|shares|markets)\b|\b(us|u\.s\.) (equity|stock) investors\b"),),
+         description="ajans piyasa köşesi ('MORNING BID', 'GLOBAL MARKETS-', 'Asia stocks …', 'US Equity Investors to Focus on …')"),
+    Rule("roundup.multi_index", "roundup", "document",
+         (_p(r"\b(nasdaq|dow|s&p 500)\b.*\b(?!\1\b)(nasdaq|dow|s&p 500)\b"),),
+         description="iki farklı endeks adı ('Nasdaq Snaps …; Dow Extends …')"),
+]
+
+# ---------------- M10.62: şirket blog/özellik yazıları (yalnız company_pr, yalnız TÜRÜ BOŞ) ----------------
+# Sinyal yayın kanalıdır (URL), başlık değil: aynı akış (Microsoft Source, NVIDIA Newsroom) hem blog hem basın bülteni yayımlar.
+# Blog sayılan kanallar: Google blog akışının tamamı (blog.google), blogs.nvidia.com, blogs.microsoft.com, blogs.windows.com,
+# LinkedIn yönetici paylaşımları, news.microsoft.com/source/…/features, microsoft.com/…/(research|education|security|
+# microsoft-cloud)/…, commandline/quantum/techcommunity.microsoft.com, microsoft.github.io.
+# Blog SAYILMAYAN (basın bülteni) kanallar: nvidianews.nvidia.com, ir.amd.com, apple.com/newsroom, news.microsoft.com/source/<yıl>/…,
+# news.microsoft.com/<duyuru>, microsoft.ai/news, news.xbox.com.
+_COMPANY_BLOG_URL = _p(r"^https?://(?:www\.)?(?:blog\.google|blogs\.nvidia\.com|blogs\.microsoft\.com|blogs\.windows\.com|linkedin\.com"
+                       r"|commandline\.microsoft\.com|quantum\.microsoft\.com|techcommunity\.microsoft\.com|microsoft\.github\.io"
+                       r"|microsoft\.com/[a-z]{2}-[a-z]{2}/(?:research|education|security|microsoft-cloud)"
+                       r"|news\.microsoft\.com/source/(?:[a-z]+/)?features)/")
+# Blog kanalında da bülten sözcüğü taşıyan başlık olay kalır ("NVIDIA Announces Model Risk Bench", "… comes to Google Pics")
+_PRESS_RELEASE_WORD = _p(r"\b(announc\w*|launch\w*|unveil\w*|introduc\w*|availab\w*|acquir\w*|acquisition|merger|dividends?|results"
+                         r"|earnings|appoint\w*|comes? to|out now|meet the new|expand\w*)\b")  # 'Microsoft to expand Maia chip'
+COMPANY_BLOG_SOURCE_TYPE = "company_pr"
+# M10.62 kurul kararı (2026-12-17, "9 olası olay hariç"): blog kanalında ama olay olarak KALAN yazılar. Kimlik yerine kaynak
+# URL'si: DB yeniden kurulsa da geçerli; toplama ve `reclassify` aynı listeyi görür. Yalnız blog kuralını kapatır (tür vermez).
+KEEP_AS_EVENT_URLS = frozenset({
+    "https://blogs.nvidia.com/blog/ocp-global-summit-vera-rubin-scale-ai-factories/",  # #28
+    "https://www.linkedin.com/feed/update/urn:li:activity:7528885100705402880/",  # #103
+    "https://blogs.nvidia.com/blog/us-quantum-groq-3-lpx-error-correction/",  # #310
+    "https://blog.google/innovation-and-ai/models-and-research/quantum-computing/google-quantum-computer-mit/",  # #880
+    "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/",  # #896
+    "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/",  # #980
+    "https://quantum.microsoft.com/en-us/insights/blogs/new-mexico-chooses-microsoft-as-quantum-software-provider",  # #1287
+    "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/",  # #1297
+    "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",  # #1346
+})
+
+
+def is_company_blog(title: str, url: str | None) -> bool:
+    """Ürün fiili (`_PRODUCT_VERB`: ships, open-source, rolls out…) de bülten işaretidir: son 30 günün türü dolu
+    bültenlerinde (#91, #311, #1188) blog kalıbı 0 eşleşsin diye (docs/review/m1062_rules.md)."""
+    t = straighten_quotes(title)
+    return (bool(url and _COMPANY_BLOG_URL.match(url)) and url not in KEEP_AS_EVENT_URLS
+            and not (_PRESS_RELEASE_WORD.search(t) or _PRODUCT_VERB.search(t)))
 
 # ---------------- M7.4: haftalık özet/derleme yazıları (yalnız news_aggregated) ----------------
 # Birden çok habere değinir; başlıktaki tutar/şirket tek bir olaya ait değildir. Yalnız ÖZGÜL başlık kalıpları:
@@ -451,10 +508,15 @@ OPINION_PUBLISHERS = {"seekingalpha"}
 COMMENTARY_SOURCE_TYPE = "news_aggregated"  # şirket duyurusu (company_pr) / resmî RSS hiçbir zaman commentary değil
 
 
-def classify_source(title: str, publisher: str | None, source_type: str | None) -> Classification:
+def classify_source(title: str, publisher: str | None, source_type: str | None, url: str | None = None) -> Classification:
     """`classify_title` + M7.4 derleme + M7.2 yorum kuralları. Bunlar yalnız `news_aggregated` kaynaklara ve içerik
-    kurallarından ÖNCE uygulanır (rutin kurallar yine önce gelir). Eşleştirme kıvrık tırnaklar düzleştirilerek yapılır."""
+    kurallarından ÖNCE uygulanır (rutin kurallar yine önce gelir). Eşleştirme kıvrık tırnaklar düzleştirilerek yapılır.
+    M10.62: `company_pr` + blog kanalı (`url`) + içerik kuralı tür vermedi -> belge."""
     base = classify_title(title)
+    if (source_type == COMPANY_BLOG_SOURCE_TYPE and not base.event_type and base.kind == "event"
+            and is_company_blog(title, url)):
+        return Classification("commentary", "document", "commentary.company_blog",
+                              "şirket blog/özellik yazısı (blog kanalı; içerik kuralı tür vermedi); olay listesine girmez")
     if source_type != COMMENTARY_SOURCE_TYPE or base.rule.startswith("routine."):
         return base
     t = straighten_quotes(title)
@@ -475,6 +537,11 @@ def classify_source(title: str, publisher: str | None, source_type: str | None) 
         if _matches(rule, t):
             return Classification("commentary", "document", rule.id,
                                   f"yorum/analiz yazısı ({rule.description}); olay listesine girmez")
+    # M10.62: yorum kurallarından SONRA: zaten yorum belgesi olan başlık (#270 'Asia shares … in focus') roundup'a geçmez
+    for rule in ROUNDUP_FALLBACK if not base.event_type else []:
+        if _matches(rule, t):
+            return Classification("roundup", "document", rule.id,
+                                  f"piyasa özeti ({rule.description}); olay listesine girmez")
     return base
 
 

@@ -28,7 +28,7 @@ from urllib.parse import urlsplit
 
 from ..grouping import ArticleCandidate
 from .base import RawRecord, SourceAdapter, Window
-from .classify import Classification, classify_title
+from .classify import Classification, classify_source
 from .errors import ProviderError, RateLimited
 from .http import HttpClient
 from .regulator_kind import apply_kind, note_for, regulator_kind
@@ -246,7 +246,8 @@ class OfficialRssAdapter(SourceAdapter):
             claim = (f"Kaynak akışı yalnızca güncelleme zamanı (updated) veriyor: {p['pub_date']}; "
                      "yayın tarihi akışta yok.")
 
-        cls = classify_title(title) if feed.classify else Classification("", "event", "unclassified", "sınıflandırma kapalı")
+        # M10.62: classify_source = classify_title + (company_pr) blog kanalı kuralı; regulator için classify_title ile aynı
+        cls = classify_source(title, feed.publisher, feed.source_type, link) if feed.classify else Classification("", "event", "unclassified", "sınıflandırma kapalı")
 
         if feed.company:  # şirketin kendi akışı: şirket akışın sahibidir
             comp = WATCHLIST[feed.company]

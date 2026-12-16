@@ -75,7 +75,7 @@ def _source_backed_type(e: Event, cls) -> bool:
     başlıklarından biri hâlâ aynı türü veriyorsa olay olduğu gibi kalır (tür ve birleşmede alınan `score_inputs` korunur).
     `regroup.apply` kuralıyla tutarlı (#826/#839/#252). Hiçbir kaynak türü desteklemiyorsa (kural kaldırıldıysa) eski davranış."""
     return (len(e.sources) > 1 and bool(e.event_type) and cls.kind == "event" and not cls.event_type
-            and any(classify_source(s.title or "", s.publisher, s.source_type).event_type == e.event_type for s in e.sources))
+            and any(classify_source(s.title or "", s.publisher, s.source_type, s.url).event_type == e.event_type for s in e.sources))
 
 
 def reclassify(db: Session, apply: bool = False, type_changes_only: bool = False) -> list[Change]:
@@ -87,7 +87,9 @@ def reclassify(db: Session, apply: bool = False, type_changes_only: bool = False
             continue
         # M7.2: yorum kuralları ancak TÜM kaynaklar aynı türdeyse (news_aggregated) ve yayıncı sinyali tek yayıncıysa
         types, pubs = {s.source_type for s in e.sources}, {s.publisher for s in e.sources}
-        cls = classify_source(e.title, pubs.pop() if len(pubs) == 1 else None, types.pop() if len(types) == 1 else None)
+        # M10.62: blog kanalı sinyali yalnız tek kaynaklı olayda (birleşmiş olayda bir bülten de olabilir)
+        url = e.sources[0].url if len(e.sources) == 1 else None
+        cls = classify_source(e.title, pubs.pop() if len(pubs) == 1 else None, types.pop() if len(types) == 1 else None, url)
         if _source_backed_type(e, cls):
             continue
         inputs = provisional_inputs_for_title(cls.event_type, bool(e.companies), e.title) if cls.kind == "event" else {}

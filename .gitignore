@@ -33,3 +33,14 @@ docs/review/m1057/
 # M10.60: ölçüm ara çıktıları başlık listeleri içerir (Alpaca başlıkları dahil); git dışı
 docs/review/m1060/*.json
 docs/review/m1060/*.txt
+
+# M10.61: kör örneklem ara çıktıları (başlık listeleri, kör anahtar, ham etiketler) git dışı; sample.py git'te
+docs/review/m1061/*.json
+docs/review/m1061/blind_items.md
+docs/review/m1061/key/
+docs/review/m1061/labels/
+docs/review/m1061/*.txt
+
+# M10.62: kuru çalıştırma / etki çıktıları başlık listeleri içerir; git dışı (betikler git'te)
+docs/review/m1062/*.txt
+__pycache__/

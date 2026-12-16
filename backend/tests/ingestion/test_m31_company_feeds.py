@@ -223,7 +223,8 @@ def test_runner_ingests_company_feeds_labels_single_source_and_keeps_routine_not
     assert "AMD to Report Fiscal Third Quarter 2026 Financial Results" not in titles  # rutin ilan listede yok
     assert "NVIDIA to Host Conference Call to Discuss Results" not in titles
     docs = {e["title"] for e in api.get("/api/events?demo=false&kind=document").json()}
-    assert docs == {"AMD to Report Fiscal Third Quarter 2026 Financial Results", "NVIDIA to Host Conference Call to Discuss Results"}
+    assert docs == {"AMD to Report Fiscal Third Quarter 2026 Financial Results", "NVIDIA to Host Conference Call to Discuss Results",
+                    "New on Google Play: More ways to create"}  # M10.62: blog kanalı (blog.google), türsüz -> belge
     apple = next(e for e in listed if "HomeView" in e["title"])
     assert apple["published_at"] is None  # Apple: yalnızca updated -> yayın tarihi mevcut değil
     d = api.get(f"/api/events/{apple['id']}").json()
