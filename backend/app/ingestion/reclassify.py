@@ -21,7 +21,8 @@ from sqlalchemy.orm import Session, sessionmaker
 from ..models import Event, SourceArticle
 from ..scoring import score
 from ..verification import AGGREGATED, PRESS_WIRE, aggregated_source_type, verify
-from .classify import _unclassified_amount_suffix, classify_source
+from .classify import (KEEP_AS_EVENT_URLS, PRICE_MOVE_HEADLINE, STATEMENT_HEADLINE, _unclassified_amount_suffix, classify_source,
+                       straighten_quotes)
 from .watchlist import UNCLASSIFIED_MAGNITUDE_CAP, provisional_inputs_for_title
 
 
@@ -78,6 +79,27 @@ def _source_backed_type(e: Event, cls) -> bool:
             and any(classify_source(s.title or "", s.publisher, s.source_type, s.url).event_type == e.event_type for s in e.sources))
 
 
+def rule_classification(e: Event):
+    # M7.2: yorum kuralları ancak TÜM kaynaklar aynı türdeyse (news_aggregated) ve yayıncı sinyali tek yayıncıysa
+    types, pubs = {s.source_type for s in e.sources}, {s.publisher for s in e.sources}
+    # M10.62: blog kanalı sinyali yalnız tek kaynaklı olayda (birleşmiş olayda bir bülten de olabilir)
+    url = e.sources[0].url if len(e.sources) == 1 else None
+    return classify_source(e.title, pubs.pop() if len(pubs) == 1 else None, types.pop() if len(types) == 1 else None, url)
+
+
+def llm_filter_eligible(e: Event) -> bool:
+    """M10.63: yerel model filtresi yalnız şu olaylara: canlı, türü boş `event`, kurallar da tür/belge VERMİYOR ve hiçbir kaynağı
+    kurulun korunan listesinde (`KEEP_AS_EVENT_URLS`) değil. Dolu tür hiçbir zaman filtreye girmez."""
+    if not (_eligible(e) and e.kind == "event" and not e.event_type):
+        return False
+    cls = rule_classification(e)
+    if cls.kind != "event" or cls.event_type or any(s.url in KEEP_AS_EVENT_URLS for s in e.sources):
+        return False
+    # M10.63b: fiyat hareketi ve resmî açıklama başlıkları filtreye girmez (olay başlığı ya da herhangi bir kaynak başlığı)
+    titles = [straighten_quotes(t) for t in [e.title, *(s.title or "" for s in e.sources)]]
+    return not any(PRICE_MOVE_HEADLINE.search(t) or STATEMENT_HEADLINE.search(t) for t in titles)
+
+
 def reclassify(db: Session, apply: bool = False, type_changes_only: bool = False) -> list[Change]:
     """`type_changes_only` (M10.29): yalnız olay türü/kind DEĞİŞEN olaylar. Yalnız puan girdisi değişenler atlanır; ör. M10.24'te
     duyuru türüne göre yeniden puanlanan resmî duyurular burada başlık-öncülü puana GERİ DÖNMEZ."""
@@ -85,11 +107,7 @@ def reclassify(db: Session, apply: bool = False, type_changes_only: bool = False
     for e in db.scalars(select(Event).order_by(Event.id)):
         if not _eligible(e):
             continue
-        # M7.2: yorum kuralları ancak TÜM kaynaklar aynı türdeyse (news_aggregated) ve yayıncı sinyali tek yayıncıysa
-        types, pubs = {s.source_type for s in e.sources}, {s.publisher for s in e.sources}
-        # M10.62: blog kanalı sinyali yalnız tek kaynaklı olayda (birleşmiş olayda bir bülten de olabilir)
-        url = e.sources[0].url if len(e.sources) == 1 else None
-        cls = classify_source(e.title, pubs.pop() if len(pubs) == 1 else None, types.pop() if len(types) == 1 else None, url)
+        cls = rule_classification(e)
         if _source_backed_type(e, cls):
             continue
         inputs = provisional_inputs_for_title(cls.event_type, bool(e.companies), e.title) if cls.kind == "event" else {}

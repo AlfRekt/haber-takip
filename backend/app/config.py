@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     auto_analysis_enabled: bool = False
     auto_analysis_min_score: float = 40.0
     auto_analysis_max_per_run: int = 3
+    # M10.63: kuralların tür vermediği olaylarda yerel model "olay mı?" kararı (analysis/event_filter.py). Varsayılan KAPALI.
+    # Kapalıyken `filter_from_settings` None döner; toplama yoluna bağlı değil, yalnız elle çalışan salt okunur araç var.
+    llm_event_filter_enabled: bool = False
     # M3.9: kapalı kalıplı etki cümlesi (analysis/compose.py). Varsayılan KAPALI: kapalıyken modelin özgün yorum metni aynen saklanır.
     # Örnek incelemesinde (ollama-7) composer'ın bilgi değeri sınırlıydı ve bazı cümleler hedef–etki ilişkisini desteklemiyordu; etiketlemeden sonra yeniden karar.
     analysis_compose_enabled: bool = False

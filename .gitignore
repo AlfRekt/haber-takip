@@ -43,4 +43,13 @@ docs/review/m1061/*.txt
 
 # M10.62: kuru çalıştırma / etki çıktıları başlık listeleri içerir; git dışı (betikler git'te)
 docs/review/m1062/*.txt
+
+# M10.63: yerel model ham çıktıları, yeni kör örneklem ve anahtarı git dışı (betikler git'te)
+docs/review/m1063/*.json
+docs/review/m1063/*.jsonl
+docs/review/m1063/*.txt
+docs/review/m1063/blind_items.md
+docs/review/m1063/key/
+docs/review/m1063/labels/
 __pycache__/
+docs/review/m1063/b/

@@ -360,6 +360,16 @@ COMMENTARY: list[Rule] = [
 _STOCK_MOVE = (r"(sinks?|sank|slides?|slid|falls?|fell|drops?|dropped|jumps?|jumped|soars?|soared|surges?|surged|tumbles?|tumbled"
                r"|plunges?|plunged|rall(y|ies|ied)|climbs?|climbed|gains?|gained|rises?|rose|slumps?|slumped|dips?|dipped|spikes?"
                r"|spiked|pops?|popped|(is )?(up|down))")
+# M10.63b: yerel model olay filtresine HİÇ girmeyen başlıklar (kurul kararı 2026-12-17). Bunlar kural değil ön koşuldur:
+# tür/kind vermez, yalnız `reclassify.llm_filter_eligible`'ı kapatır. (1) Fiyat hareketi haberleri M7.2/M7.5/M10.60 kararıyla
+# olay kalır: "Why … stock fell", "chip stocks fall after …", "NVDA, AVGO, MU Jump …" (3+ büyük harfli sembol listesi).
+PRICE_MOVE_HEADLINE = re.compile(
+    rf"(?i:^\s*why\b.*\b(stocks?|shares)\b|\b(stocks?|shares)\b.{{0,60}}(?<!-)\b{_STOCK_MOVE}\b(?!-))"  # 'wake-up' değil
+    r"|\b[A-Z]{2,5}(?:, [A-Z]{2,5}){2,}\b")
+# (2) Resmî kişi/kurum açıklaması ("X says/tells/warns/denies …", ifade, "reportedly"): M10.63 kayıplarının (#669, #837, #1319,
+# #1116) ortak kalıbı. Ölçüm: docs/review/m1063_llm_event_filter.md bölüm 6.
+STATEMENT_HEADLINE = _p(r"\b(says?|said|tells?|told|warns?|warned|testif(y|ies|ied)|testimony|admits?|admitted|denies|denied"
+                        r"|confirms?|confirmed|acknowledg\w*|claims?|claimed|urges?|urged|vows?|vowed|reportedly)\b")
 COMMENTARY_FALLBACK: list[Rule] = [
     Rule("commentary.question_title", "commentary", "document", (_p(r"\?\s*['\"]?\s*$"),),
          none_of=(_p(r"^\s*(why|how)\b|\b(acquir\w*|merg\w*|takeover|investigat\w*|probe|sued?|lawsuit|charged|indict\w*)\b"
