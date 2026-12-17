@@ -53,3 +53,10 @@ docs/review/m1063/key/
 docs/review/m1063/labels/
 __pycache__/
 docs/review/m1063/b/
+
+# M10.64: canlı analiz kör öğeleri, anahtar ve ham etiketler git dışı (betikler ve RUBRIC.md git'te)
+docs/review/m1064/blind_items.md
+docs/review/m1064/key/
+docs/review/m1064/labels/
+docs/review/m1064/*.json
+docs/review/m1064/*.txt
