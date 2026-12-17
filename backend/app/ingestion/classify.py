@@ -77,6 +77,7 @@ _TYPE_TO_TOPIC = {
     "scheduled_event": "routine_calendar",
     "periodic_report": "routine_document", "exhibits_only": "routine_document",
     "foreign_issuer_report": "routine_document", "energy_data": "routine_document",
+    "late_filing_notice": "routine_document",
     "market_research": "market_research",
     "export_control": "us_china_tech",
     "commentary": "commentary",

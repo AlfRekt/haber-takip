@@ -9,6 +9,7 @@ KAYIT TÜRLERİ (M2.6): bir SEC bildirimi bir haber olayı DEĞİLDİR; şirketi
   - 8-K, içeriği olan en az bir kalem taşıyorsa  -> kind="event"  (olay maddeleri korunur)
   - 8-K yalnızca 9.01 (ekler) taşıyorsa           -> kind="document"
   - 10-K / 10-Q / 6-K / 20-F                      -> kind="document" (rutin/genel belge; olay listesine girmez)
+  - NT 10-K / NT 10-Q (Form 12b-25, M10.66)        -> kind="document", tür `late_filing_notice` (geç dosyalama bildirimi)
 Belgeler kaynak kaydı olarak saklanır ve `kind=document` ile listelenir.
 
 Tarihler: olay tarihi (8-K'de `reportDate`, yalnızca TARİH) ile yayın zamanı (`acceptanceDateTime`) ayrı tutulur.
@@ -24,7 +25,7 @@ from .watchlist import WATCHLIST, parse_tickers, provisional_inputs
 
 TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
-DEFAULT_FORMS = ("8-K", "10-K", "10-Q", "6-K", "20-F")
+DEFAULT_FORMS = ("8-K", "10-K", "10-Q", "6-K", "20-F", "NT 10-K", "NT 10-Q")  # EDGAR form adı boşluklu, tam eşleşme
 
 # 8-K kalem kodu -> Türkçe etiket. Etiketler bize aittir, SEC metni değildir.
 ITEM_LABELS = {
@@ -71,6 +72,8 @@ def classify(form: str, items_csv: str) -> tuple[str, str, str]:
         return "periodic_report", "Yıllık rapor (10-K)", "document"
     if form == "10-Q":
         return "periodic_report", "Üç aylık rapor (10-Q)", "document"
+    if form in ("NT 10-K", "NT 10-Q"):
+        return "late_filing_notice", f"Geç dosyalama bildirimi ({form}, Form 12b-25)", "document"
     return "foreign_issuer_report", f"Yabancı ihraççı raporu ({form})", "document"
 
 
@@ -176,7 +179,7 @@ class SecEdgarAdapter(SourceAdapter):
         codes = [c.strip() for c in (p.get("items") or "").split(",") if c.strip()]
         if codes:
             claim += "; kalemler: " + ", ".join(f"{c} {item_label(c)}" for c in codes)
-        if p.get("report_date"):
+        if p.get("report_date") and event_type != "late_filing_notice":  # NT'de EDGAR reportDate = dosyalama günü, dönem sonu değil
             claim += f"; raporlanan tarih: {p['report_date']}"
         return ArticleCandidate(
             url=f"https://www.sec.gov/Archives/edgar/data/{p['cik']}/{acc_nodash}/{doc}",
